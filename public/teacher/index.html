@@ -256,7 +256,7 @@ let ASSIGN=[{t:'Logo redesign',cat:'Projects',max:50,due:'Dec 12'},{t:'Color the
 let W={Projects:.5,Quizzes:.25,'Warm-ups':.1,Classwork:.15};
 const SK=[['Helping others',1],['On task',1],['Great critique',2],['Creative risk',2],['Clean workspace',1],['Off task',-1],['Phone out',-1],['Late to class',-1]];
 const RANKS=[[0,'Rookie'],[150,'Explorer'],[350,'Achiever'],[650,'Pro'],[1000,'Legend']];
-const rank=p=>RANKS.filter(r=>p>=r[0]).pop()[1];
+const rank=p=>esc((RANKS.filter(r=>p>=r[0]).pop()||RANKS[0]||[0,''])[1]);
 const DB={};
 PERIODS.forEach((p,pi)=>{DB[p.id]=Array.from({length:p.n},(_,i)=>{const f=FIRST[(i*7+pi*5)%FIRST.length];const s={id:p.id+'-'+i,name:f+' '+L[(i*3+pi)%L.length]+'.',col:COLS[(i+pi)%COLS.length],pts:Math.round(rnd()*900),log:[],scores:ASSIGN.map(a=>{const x=rnd();return x<.08?null:x<.14?'late':Math.round(a.max*(.55+rnd()*.45))}),code:(1000+Math.round(rnd()*8999))};return s})});
 PERIODS.forEach(p=>{if(p.names&&p.names.length)DB[p.id].forEach((st,i)=>{st.name=p.names[i]})});

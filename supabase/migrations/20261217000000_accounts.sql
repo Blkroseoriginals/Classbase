@@ -606,7 +606,7 @@ begin
     last_name = left(coalesce(p ->> 'last', last_name), 60),
     title = left(coalesce(p ->> 'title', ''), 20),
     call_me = left(coalesce(nullif(p ->> 'callme', ''), ''), 60),
-    photo_url = nullif(p ->> 'photo', ''),
+    photo_url = case when coalesce(p ->> 'photo', '') ~ '^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$' then p ->> 'photo' end,
     avatar_color = coalesce(nullif(p ->> 'color', ''), avatar_color),
     school_name = left(coalesce(p ->> 'school', ''), 120),
     district = left(coalesce(p ->> 'district', ''), 120),
