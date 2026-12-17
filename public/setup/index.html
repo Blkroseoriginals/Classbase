@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Set up your ClassBase</title>
+<meta name="claude:search" content="ClassBase teacher setup wizard: a step-by-step onboarding form new teachers see after sign-up. Profile and photo, school, grades and subjects, class periods, student rosters with class codes, starting tabs, grading and points, then a review screen. Bold cream, black, yellow, red and blue design with thick outlines and hard shadows.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fraunces:ital,wght@1,700&family=Gochi+Hand&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light dark;--bg:light-dark(#FBF3E4,#121212);--card:light-dark(#fff,#1E1E1E);--ink:light-dark(#141414,#FBF3E4);--line:light-dark(#141414,#FBF3E4);--soft:light-dark(#F3E8D2,#2A2A2A);--y:#FFC83D;--r:#F2542D;--b:#2F4BF0;--m:#8EE6A6;--l:#B9A6FF;--p:#FF9EC7;--k:#141414}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Space Grotesk',system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:'Archivo Black',sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.2vw,48px);text-transform:uppercase}
+h2{font-size:22px;text-transform:uppercase}
+h3{font-size:18px}
+.serif{font-family:'Fraunces',serif;font-style:italic;font-weight:700;text-transform:none;color:var(--b)}
+.hand{font-family:'Gochi Hand',cursive}
+.box{background:var(--card);border:3px solid var(--line);border-radius:18px;box-shadow:5px 5px 0 var(--line)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:3px solid var(--line);border-radius:999px;padding:9px 18px;min-height:44px;font-weight:700;background:var(--card);box-shadow:3px 3px 0 var(--line);cursor:pointer;transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--line)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+a.btn{text-decoration:none}.btn.y{background:var(--y);color:var(--k)}.btn.r{background:var(--r);color:#fff}.btn.b{background:var(--b);color:#fff}.btn.m{background:var(--m);color:var(--k)}
+.btn.sm{min-height:36px;padding:5px 12px;font-size:14px;box-shadow:2px 2px 0 var(--line)}
+.chip{display:inline-flex;align-items:center;gap:6px;border:2.5px solid var(--line);border-radius:999px;padding:2px 11px;font-weight:700;font-size:13px;white-space:nowrap;background:var(--card)}
+.av{width:36px;height:36px;border-radius:50%;border:2.5px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;color:var(--k)}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 60px}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Archivo Black';font-size:24px;text-decoration:none;color:var(--ink)}
+.logo{width:40px;height:40px;border:3px solid var(--line);border-radius:12px;background:var(--y);display:grid;place-items:center;box-shadow:2px 2px 0 var(--line)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.steps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 22px;flex-wrap:wrap}
+.steps li{flex:1 1 80px}
+.steps button{width:100%;border:none;background:none;padding:0;cursor:pointer;text-align:left;font-size:12px;font-weight:700}
+.steps .bar{display:block;height:10px;border:2.5px solid var(--line);border-radius:999px;background:var(--card);margin-bottom:4px}
+.steps .done .bar{background:var(--m)}.steps .cur .bar{background:var(--y)}
+.steps button:disabled{cursor:default;opacity:.55}
+.card{padding:28px}
+.kicker{font-family:'Gochi Hand',cursive;font-size:22px;color:var(--r);transform:rotate(-2deg);display:inline-block}
+.card h1{margin:2px 0 6px}
+.lede{font-size:17px;margin:0 0 22px;max-width:620px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label.f{display:grid;gap:5px;font-weight:700;font-size:14px;margin-bottom:14px}
+label.f .opt{font-weight:500;opacity:.7}
+.in,select.in,textarea.in{border:2.5px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--bg);color:var(--ink);font-size:16px;width:100%}
+textarea.in{min-height:170px;resize:vertical;font-family:inherit}
+.in:focus{outline:3px solid var(--b);outline-offset:1px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.pick button{border:2.5px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:700;background:var(--card);cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--y);color:var(--k);box-shadow:2px 2px 0 var(--line)}
+.lbl{font-weight:700;font-size:14px;margin:0 0 6px}
+.photo{display:flex;gap:18px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.pav{width:96px;height:96px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font-family:'Archivo Black';font-size:32px;background:var(--y);color:var(--k);background-size:cover;background-position:center;box-shadow:3px 3px 0 var(--line)}
+.swatches{display:flex;gap:8px;margin-top:8px}.swatches button{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--line);cursor:pointer}
+.swatches button[aria-pressed=true]{outline:3px solid var(--line);outline-offset:2px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;align-items:center;flex-wrap:wrap}
+.skip{background:none;border:none;font-weight:700;text-decoration:underline;cursor:pointer;padding:8px}
+.per{border:2.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;background:var(--bg)}
+.per .row{grid-template-columns:1fr 1.2fr 135px 135px 40px;align-items:end;gap:10px}
+.per label.f{margin:0}
+.x{width:40px;height:44px;border:2.5px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font-weight:700}
+.tabsel{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabsel button{border:2.5px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:700;background:var(--card);cursor:pointer}
+.tabsel button[aria-pressed=true]{background:var(--k);color:#FBF3E4}
+.stu-count{font-weight:700}
+.code{font-family:'Archivo Black';font-size:24px;letter-spacing:.1em}
+.grp{margin-bottom:14px}.grp h3{font-size:14px;text-transform:uppercase;margin-bottom:6px}
+.tg{display:flex;flex-wrap:wrap;gap:8px}
+.tg label{display:flex;gap:8px;align-items:center;border:2.5px solid var(--line);border-radius:12px;padding:7px 11px;background:var(--card);font-weight:700;font-size:14px;cursor:pointer}
+.tg label:has(input:checked){background:var(--m);color:var(--k)}
+.tg label.lock{opacity:.7;cursor:default}
+.tg input{width:18px;height:18px;accent-color:#141414}
+.opts{display:grid;gap:10px;margin-bottom:16px}
+.opt-card{display:flex;gap:12px;align-items:flex-start;border:2.5px solid var(--line);border-radius:14px;padding:12px;background:var(--card);cursor:pointer}
+.opt-card:has(input:checked){background:var(--y);color:var(--k);box-shadow:3px 3px 0 var(--line)}
+.opt-card input{margin-top:4px;width:18px;height:18px;accent-color:#141414}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:2px solid var(--soft)}
+.sw input{width:22px;height:22px;accent-color:#141414}
+.wt{display:grid;grid-template-columns:1fr 90px 40px;gap:8px;align-items:center;margin-bottom:8px}
+.sum{display:grid;gap:12px}
+.sum .box{padding:16px}
+.sum dl{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;margin:8px 0 0}.sum dt{font-weight:700}.sum dd{margin:0}
+.codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.codes .box{padding:14px;text-align:center}
+.hint{font-size:14px;opacity:.8;margin:6px 0 0}
+.err{color:var(--r);font-weight:700;min-height:22px;margin:6px 0 0}
+.done-hero{text-align:center;padding:40px 24px}.done-hero .big{font-size:72px;line-height:1}
+.pop{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--k);color:#FBF3E4;border-radius:999px;padding:10px 18px;font-weight:700;transition:transform .2s;z-index:9}.pop.on{transform:translate(-50%,0)}
+@media(max-width:720px){.per .row{grid-template-columns:1fr 1fr}.card{padding:20px}.sum dl{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topbar"><a class="brand" href="#"><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.6"><rect x="4" y="4" width="16" height="5" rx="1.5" fill="#2F4BF0"/><rect x="4" y="11" width="16" height="5" rx="1.5" fill="#F2542D"/><path d="M6 19h12"/></svg></span>ClassBase</a><span class="chip">30-day free trial</span></div>
+<ol class="steps" id="steps" aria-label="Setup steps"></ol>
+<main class="box card" id="view"></main>
+<p class="hint" style="text-align:center;margin-top:16px">Prototype. Your answers are saved in this browser so you can come back later.</p>
+</div>
+<div class="pop" id="pop" role="status"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const p=$('pop');p.textContent=t;p.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>p.classList.remove('on'),1800)}
+const NAV=[
+['Daily',[['today','Today Studio'],['active','Active Classroom'],['warmups','Warm ups'],['todo','To Do List']]],
+['Students',[['students','Roster'],['studentview','Student View'],['requests','Account Requests'],['seating','Seating Charts']]],
+['Grades',[['grades','Grades'],['submissions','Assignment Submissions'],['cfas','CFAs'],['insights','Strengths & Weaknesses']]],
+['Behavior',[['behavior','Praises / Demerits'],['sotm','Student of the Month'],['gamification','Gamification']]],
+['Play & share',[['games','Arcade'],['qbank','Question Bank'],['feed','Class feed']]],
+['Plan',[['planner','Course Planner'],['calendar','Calendar'],['subplans','Sub Plans'],['school','School & Prep']]],
+['Resources',[['resources','Design Resources'],['google','Google Workspace'],['sitepages','Site Pages']]],
+['Account',[['features','My tabs'],['billing','Plan & billing']]]];
+const LOCK=new Set(['today','students','grades','features','billing']);
+const PRESETS={Everything:[],Essentials:['active','warmups','todo','requests','submissions','cfas','insights','sotm','gamification','games','qbank','calendar','subplans','school','resources','google','sitepages'],'Behavior and games':['submissions','cfas','insights','subplans','school','resources','google','sitepages','planner'],'Grades and data':['active','sotm','gamification','games','qbank','feed','sitepages','resources']};
+/* Where Finish sends the teacher. On the live site the hub is at /teacher. */
+const HUB=/claude\.ai|claudeusercontent|artifact/.test(location.href+' '+document.referrer)?'https://claude.ai/artifact/Hg5PtPVLdMvtWJe8SDGWPT':'/teacher';
+const STEPS=['You','School','Classes','Students','Tabs','Grading','Review'];
+const GRADES=['K','1','2','3','4','5','6','7','8','9','10','11','12','College'];
+const SUBJ=['Math','English / ELA','Science','Social Studies','Art','Graphic Design','Music','PE / Health','World Languages','Computer Science','CTE','Special Education'];
+const gl=g=>g==='K'||g==='College'?g:g+({1:'st',2:'nd',3:'rd'}[g]||'th');
+const COLORS=['#FFC83D','#F2542D','#2F4BF0','#8EE6A6','#B9A6FF','#FF9EC7'];
+const newCode=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
+const blankPer=(i,course)=>({name:'Period '+(i+1),course:course||'',start:'',end:'',students:[],code:newCode()});
+let D;try{D=JSON.parse(localStorage.getItem('cb-setup-draft')||'null')}catch(e){}
+D=D||{step:0,max:0,first:'',last:'',title:'',callme:'',photo:'',color:'#FFC83D',email:'',school:'',district:'',grades:[],subjects:[],periods:[blankPer(0),blankPer(1)],hidden:[],preset:'Essentials',scale:'letter',cats:[['Projects',50],['Quizzes',25],['Classwork',15],['Warm-ups',10]],points:true,ranks:true,feedApproval:true,parentReports:true,stuTab:0};
+if(!D.hidden.length&&D.preset)D.hidden=[...PRESETS[D.preset]];
+const save=()=>{try{localStorage.setItem('cb-setup-draft',JSON.stringify(D))}catch(e){}};
+const initials=()=>((D.first[0]||'')+(D.last[0]||'')).toUpperCase()||'?';
+const suggestCall=()=>D.title&&D.last?D.title+' '+D.last:'';
+
+const V=[];
+V[0]=()=>`<span class="kicker">Welcome!</span><h1>Let's set up your <span class="serif">classroom</span></h1><p class="lede">This takes about 5 minutes. You can skip anything and change it later in Settings.</p>
+<div class="photo"><div class="pav" id="pav" style="${D.photo?`background-image:url(${D.photo});color:transparent`:`background-color:${D.color}`}">${D.photo?'':esc(initials())}</div><div><p class="lbl">Profile picture <span class="opt" style="font-weight:500;opacity:.7">(optional)</span></p><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn sm y" style="cursor:pointer">Upload photo<input type="file" id="photoIn" accept="image/*" hidden></label>${D.photo?'<button class="btn sm" data-act="rmphoto">Remove</button>':''}</div>${D.photo?'':`<div class="swatches" aria-label="Initials color">${COLORS.map(c=>`<button style="background:${c}" aria-pressed="${D.color===c}" data-color="${c}" aria-label="Color ${c}"></button>`).join('')}</div>`}</div></div>
+<div class="row"><label class="f">First name<input class="in" data-k="first" value="${esc(D.first)}" autocomplete="given-name"></label><label class="f">Last name<input class="in" data-k="last" value="${esc(D.last)}" autocomplete="family-name"></label></div>
+<div class="row"><label class="f">Title <span class="opt">(optional)</span><select class="in" data-k="title">${['','Mr.','Ms.','Mrs.','Mx.','Dr.','Coach'].map(t=>`<option ${t===D.title?'selected':''} value="${t}">${t||'None'}</option>`).join('')}</select></label><label class="f">What students call you<input class="in" data-k="callme" value="${esc(D.callme)}" placeholder="${esc(suggestCall()||'e.g. Ms. Rivera')}"></label></div>
+<p class="hint">Students see this name on their Home page, the class feed and live games.</p><p class="err" id="err"></p>`;
+V[1]=()=>`<span class="kicker">Step 2</span><h1>Your <span class="serif">school</span></h1><p class="lede">This helps us set up the right grade levels and subjects for you.</p>
+<div class="row"><label class="f">School name<input class="in" data-k="school" value="${esc(D.school)}" placeholder="e.g. Lincoln High School"></label><label class="f">District <span class="opt">(optional)</span><input class="in" data-k="district" value="${esc(D.district)}"></label></div>
+<p class="lbl">Grade levels you teach</p><div class="pick">${GRADES.map(g=>`<button data-grade="${g}" aria-pressed="${D.grades.includes(g)}">${gl(g)}</button>`).join('')}</div>
+<p class="lbl">Subjects you teach</p><div class="pick" id="subjPick">${[...new Set([...SUBJ,...D.subjects])].map(s=>`<button data-subj="${esc(s)}" aria-pressed="${D.subjects.includes(s)}">${esc(s)}</button>`).join('')}</div>
+<form id="addSubj" style="display:flex;gap:8px;max-width:420px"><input class="in" id="subjIn" placeholder="Add another subject"><button class="btn sm">Add</button></form><p class="err" id="err"></p>`;
+V[2]=()=>`<span class="kicker">Step 3</span><h1>Your <span class="serif">classes</span></h1><p class="lede">Add each class period you teach. Every period gets its own roster, gradebook and class code.</p>
+${D.periods.map((p,i)=>`<div class="per"><div class="row"><label class="f">Period name<input class="in" data-pk="${i}:name" value="${esc(p.name)}"></label><label class="f">Course<input class="in" data-pk="${i}:course" value="${esc(p.course)}" list="courses" placeholder="e.g. Algebra 1"></label><label class="f">Starts <span class="opt">(optional)</span><input class="in" type="time" data-pk="${i}:start" value="${esc(p.start)}"></label><label class="f">Ends<input class="in" type="time" data-pk="${i}:end" value="${esc(p.end)}"></label><button class="x" data-rmper="${i}" aria-label="Remove ${esc(p.name)}" ${D.periods.length<2?'disabled':''}>✕</button></div></div>`).join('')}
+<datalist id="courses">${D.subjects.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
+<button class="btn sm y" data-act="addper">+ Add a period</button><p class="hint">Teach the same course in several periods? Give them the same course name and you can share assignments across them.</p><p class="err" id="err"></p>`;
+V[3]=()=>{const p=D.periods[D.stuTab]||D.periods[0];return `<span class="kicker">Step 4</span><h1>Add your <span class="serif">students</span></h1><p class="lede">Paste names, one per line, or upload a CSV from your school system. You can also skip this. Students can join with the class code instead and you approve them.</p>
+<div class="tabsel" role="tablist">${D.periods.map((q,i)=>`<button role="tab" aria-pressed="${i===D.stuTab}" data-stutab="${i}">${esc(q.name)} <span class="chip" style="margin-left:4px">${q.students.length}</span></button>`).join('')}</div>
+<label class="f">${esc(p.name)}${p.course?' · '+esc(p.course):''} roster<textarea class="in" id="stuIn" placeholder="Ava Brooks&#10;Ethan Diaz&#10;Emma Garcia">${esc(p.students.join('\n'))}</textarea></label>
+<div class="nav" style="margin-top:0"><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn sm" style="cursor:pointer">Upload CSV<input type="file" id="csvIn" accept=".csv,text/csv" hidden></label><button class="btn sm" data-act="clearstu">Clear</button></div><span class="stu-count" id="stuCount">${p.students.length} students</span></div>
+<div class="box" style="padding:14px;margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--m);color:var(--k)"><div><div class="lbl" style="margin:0">Class code for ${esc(p.name)}</div><div class="code">${p.code}</div></div><div class="hint" style="max-width:340px;margin:0">Students go to classbase.app/join, enter this code, then pick their name and set a 4-digit PIN.</div><button class="btn sm" data-act="newcode">New code</button></div>`};
+V[4]=()=>`<span class="kicker">Step 5</span><h1>Pick your <span class="serif">tabs</span></h1><p class="lede">Turn on only what you'll use. You can change this any time in My tabs, and rename any tab.</p>
+<p class="lbl">Start from</p><div class="pick">${Object.keys(PRESETS).map(k=>`<button data-preset="${k}" aria-pressed="${D.preset===k}">${k}</button>`).join('')}</div>
+${NAV.map(g=>`<div class="grp"><h3>${g[0]}</h3><div class="tg">${g[1].map(([id,n])=>`<label class="${LOCK.has(id)?'lock':''}"><input type="checkbox" data-tab="${id}" ${!D.hidden.includes(id)?'checked':''} ${LOCK.has(id)?'disabled':''}>${esc(n)}</label>`).join('')}</div></div>`).join('')}
+<p class="hint">Today Studio, Roster, Grades, My tabs and Plan &amp; billing are always on. Hiding a tab also hides the matching tab in your Student Hub.</p>`;
+V[5]=()=>{const tot=D.cats.reduce((a,c)=>a+(+c[1]||0),0);return `<span class="kicker">Step 6</span><h1>Grading &amp; <span class="serif">points</span></h1><p class="lede">Pick a starting setup. Each choice can change later.</p>
+<p class="lbl">How do you grade?</p><div class="opts">${[['letter','Letter grades (A–F)','Percent scores rolled into letter grades.'],['points','Total points','Grade is points earned out of points possible.'],['standards','Standards-based (1–4)','Score each standard as Approaching, Meets or Exceeds.']].map(o=>`<label class="opt-card"><input type="radio" name="scale" value="${o[0]}" ${D.scale===o[0]?'checked':''}><span><b>${o[1]}</b><br>${o[2]}</span></label>`).join('')}</div>
+${D.scale!=='points'?`<p class="lbl">Grade categories and weights</p>${D.cats.map((c,i)=>`<div class="wt"><input class="in" data-cat="${i}:0" value="${esc(c[0])}"><input class="in" type="number" min="0" max="100" data-cat="${i}:1" value="${c[1]}" aria-label="${esc(c[0])} weight"><button class="x" data-rmcat="${i}" aria-label="Remove ${esc(c[0])}">✕</button></div>`).join('')}<div class="nav" style="margin-top:4px"><button class="btn sm" data-act="addcat">+ Add category</button><b id="wtot" style="color:${tot===100?'inherit':'var(--r)'}">Total ${tot}%${tot===100?'':' (should add to 100)'}</b></div>`:''}
+<div style="margin-top:18px">${[['points','Praise and demerit points','Give students points for behavior and participation.'],['ranks','Rank ladder','Students level up as they earn points (Rookie, Explorer, Achiever, Pro, Legend).'],['feedApproval','Approve feed posts first','Student posts and comments wait for you before the class sees them.'],['parentReports','Parent meeting reports','Print or save a one-page PDF report for any student.']].map(o=>`<label class="sw"><span><b>${o[1]}</b><br><span class="hint" style="margin:0">${o[2]}</span></span><input type="checkbox" data-bool="${o[0]}" ${D[o[0]]?'checked':''}></label>`).join('')}</div>`};
+V[6]=()=>{const on=NAV.flatMap(g=>g[1]).filter(([id])=>!D.hidden.includes(id)).map(x=>x[1]);const stu=D.periods.reduce((a,p)=>a+p.students.length,0);return `<span class="kicker">Last step</span><h1>Looks <span class="serif">good?</span></h1><p class="lede">Check your setup, then head into your Teacher Hub. Click any section to change it.</p>
+<div class="sum">
+<div class="box"><div class="nav" style="margin:0"><h2>You</h2><button class="btn sm" data-go="0">Edit</button></div><dl><dt>Name</dt><dd>${esc((D.first+' '+D.last).trim()||'Not set')}</dd><dt>Students call you</dt><dd>${esc(D.callme||suggestCall()||D.first||'Not set')}</dd></dl></div>
+<div class="box"><div class="nav" style="margin:0"><h2>School</h2><button class="btn sm" data-go="1">Edit</button></div><dl><dt>School</dt><dd>${esc(D.school||'Not set')}</dd><dt>Grades</dt><dd>${esc(D.grades.join(', ')||'Not set')}</dd><dt>Subjects</dt><dd>${esc(D.subjects.join(', ')||'Not set')}</dd></dl></div>
+<div class="box"><div class="nav" style="margin:0"><h2>Classes · ${stu} students</h2><button class="btn sm" data-go="2">Edit</button></div><div class="codes" style="margin-top:10px">${D.periods.map(p=>`<div class="box"><b>${esc(p.name)}</b><div class="hint" style="margin:0">${esc(p.course||'No course yet')}${p.start?' · '+p.start+'–'+p.end:''}</div><div class="code">${p.code}</div><div class="hint" style="margin:0">${p.students.length?p.students.length+' students':'Students join with code'}</div></div>`).join('')}</div></div>
+<div class="box"><div class="nav" style="margin:0"><h2>Tabs · ${on.length} on</h2><button class="btn sm" data-go="4">Edit</button></div><p class="hint">${esc(on.join(', '))}</p></div>
+<div class="box"><div class="nav" style="margin:0"><h2>Grading</h2><button class="btn sm" data-go="5">Edit</button></div><dl><dt>Scale</dt><dd>${{letter:'Letter grades',points:'Total points',standards:'Standards-based'}[D.scale]}</dd>${D.scale!=='points'?`<dt>Categories</dt><dd>${esc(D.cats.map(c=>c[0]+' '+c[1]+'%').join(', '))}</dd>`:''}<dt>Points</dt><dd>${D.points?'Praise points on':'Off'}${D.ranks?' · rank ladder on':''}</dd></dl></div>
+</div>`};
+V[7]=()=>`<div class="done-hero"><div class="big">🎉</div><h1>You're all <span class="serif">set,</span> ${esc(D.first||'teacher')}!</h1><p class="lede" style="margin:12px auto 22px">Your classes, codes and tabs are ready. Share each class code with students so they can join.</p><a class="btn y" href="${HUB}" target="_top" id="goHub">Open my Teacher Hub</a><div style="margin-top:14px"><button class="skip" data-act="restart">Start setup over</button></div></div>`;
+
+function render(){const s=D.step;
+$('steps').innerHTML=s>6?'':STEPS.map((n,i)=>`<li class="${i<s?'done':i===s?'cur':''}"><button data-go="${i}" ${i>D.max?'disabled':''} ${i===s?'aria-current="step"':''}><span class="bar"></span>${i+1}. ${n}</button></li>`).join('');
+$('view').innerHTML=V[s]()+(s>6?'':`<div class="nav"><div>${s>0?'<button class="btn" data-act="back">Back</button>':''}</div><div style="display:flex;gap:8px;align-items:center">${[1,3,4,5].includes(s)?'<button class="skip" data-act="skip">Skip for now</button>':''}<button class="btn ${s===6?'r':'y'}" data-act="next">${s===6?'Finish setup':'Continue'}</button></div></div>`);
+save();const h=$('view').querySelector('h1');if(h&&render.moved){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}render.moved=false;window.scrollTo({top:0})}
+function go(n){D.step=n;D.max=Math.max(D.max,n);render.moved=true;render()}
+function parseNames(txt){return txt.split(/\r?\n/).map(l=>l.split(',').map(x=>x.trim().replace(/^"|"$/g,''))).filter(c=>c[0]).map(c=>{if(c.length>=2&&c[1]&&!/^\d/.test(c[1])&&!/@/.test(c[1]))return /last/i.test(c[0])?null:c[1]+' '+c[0];return c[0]}).filter(n=>n&&!/^(name|first|student|last)/i.test(n))}
+function finish(){const setup={...D};delete setup.step;delete setup.max;delete setup.stuTab;setup.callme=D.callme||suggestCall()||D.first;try{localStorage.setItem('cb-setup',JSON.stringify(setup));localStorage.setItem('cb-hidden',JSON.stringify(D.hidden))}catch(e){}go(7)}
+function validate(){const e=$('err');if(D.step===0&&!D.first.trim()){e.textContent='Add your first name so students know who you are.';return false}
+if(D.step===2&&D.periods.some(p=>!p.name.trim())){e.textContent='Every period needs a name.';return false}
+if(D.step===5&&D.scale!=='points'){const t=D.cats.reduce((a,c)=>a+(+c[1]||0),0);if(t!==100){toast('Category weights should add up to 100%');return false}}return true}
+
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+if(d.k){D[d.k]=t.value;if(D.step===0&&(d.k==='first'||d.k==='last'||d.k==='title')){const p=$('pav');if(p&&!D.photo)p.textContent=initials();const c=document.querySelector('[data-k=callme]');if(c)c.placeholder=suggestCall()||'e.g. Ms. Rivera'}save()}
+if(d.pk){const[i,k]=d.pk.split(':');D.periods[i][k]=t.value;save()}
+if(t.id==='stuIn'){D.periods[D.stuTab].students=parseNames(t.value);$('stuCount').textContent=D.periods[D.stuTab].students.length+' students';const c=document.querySelector(`[data-stutab="${D.stuTab}"] .chip`);if(c)c.textContent=D.periods[D.stuTab].students.length;save()}
+if(d.cat){const[i,k]=d.cat.split(':');D.cats[i][k]=k==='1'?+t.value:t.value;const tot=D.cats.reduce((a,c)=>a+(+c[1]||0),0);const w=$('wtot');if(w){w.textContent='Total '+tot+'%'+(tot===100?'':' (should add to 100)');w.style.color=tot===100?'inherit':'var(--r)'}save()}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+if(t.name==='scale'){D.scale=t.value;render()}
+if(d.tab){const id=d.tab;D.hidden=t.checked?D.hidden.filter(x=>x!==id):[...D.hidden,id];D.preset='';document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed','false'));save()}
+if(d.bool){D[d.bool]=t.checked;save()}
+if(t.id==='photoIn'&&t.files[0]){const f=t.files[0];if(f.size>5e6){toast('Pick a photo under 5 MB');return}const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=240;const x=c.getContext('2d');const m=Math.min(img.width,img.height);x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,240,240);D.photo=c.toDataURL('image/jpeg',.85);render()};img.src=r.result};r.readAsDataURL(f)}
+if(t.id==='csvIn'&&t.files[0]){const r=new FileReader();r.onload=()=>{const n=parseNames(r.result);D.periods[D.stuTab].students=n;render();toast(n.length+' students added to '+D.periods[D.stuTab].name)};r.readAsText(t.files[0])}});
+document.addEventListener('submit',e=>{if(e.target.id==='addSubj'){e.preventDefault();const v=$('subjIn').value.trim();if(v&&!D.subjects.includes(v)){D.subjects.push(v);render()}}});
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+if(d.go!==undefined){go(+d.go)}
+if(d.color){D.color=d.color;render()}
+if(d.grade){const g=d.grade;D.grades=D.grades.includes(g)?D.grades.filter(x=>x!==g):[...D.grades,g];t.setAttribute('aria-pressed',D.grades.includes(g));save()}
+if(d.subj){const s=d.subj;D.subjects=D.subjects.includes(s)?D.subjects.filter(x=>x!==s):[...D.subjects,s];t.setAttribute('aria-pressed',D.subjects.includes(s));save()}
+if(d.rmper){D.periods.splice(+d.rmper,1);D.stuTab=0;render()}
+if(d.stutab){D.stuTab=+d.stutab;render()}
+if(d.preset){D.preset=d.preset;D.hidden=[...PRESETS[d.preset]];render()}
+if(d.rmcat){D.cats.splice(+d.rmcat,1);render()}
+const a=d.act;if(!a)return;
+if(a==='rmphoto'){D.photo='';render()}
+if(a==='addper'){D.periods.push(blankPer(D.periods.length,D.subjects[0]));render();const ins=document.querySelectorAll('[data-pk$=":name"]');ins[ins.length-1].focus()}
+if(a==='newcode'){D.periods[D.stuTab].code=newCode();render()}
+if(a==='clearstu'){D.periods[D.stuTab].students=[];render()}
+if(a==='addcat'){D.cats.push(['New category',0]);render()}
+if(a==='back')go(D.step-1);
+if(a==='skip')go(D.step+1);
+if(a==='next'){if(!validate())return;if(D.step===6)finish();else go(D.step+1)}
+if(a==='restart'){try{localStorage.removeItem('cb-setup-draft')}catch(e){}location.reload()}});
+render();
+}
+</script>
+</body>
+</html>
