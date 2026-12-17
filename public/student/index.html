@@ -242,7 +242,7 @@ const I={home:'<path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1
 const TABS=[['home','Home'],['feed','Feed'],['classwork','Classwork'],['warmups','Warm ups'],['slides','Slide decks'],['calendar','Calendar'],['resources','Resources'],['arcade','Arcade'],['profile','Profile'],['social','Social Media']];
 const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
 const COLS=['var(--y)','var(--m)','var(--l)','var(--p)','#9ED8FF','#FFB38A'];
-const RANKS=[[0,'Pixel Rookie'],[150,'Basic by Design'],[350,'Junior Layer Player'],[650,'Bézier Boss'],[1000,'Prints Charming']];
+const RANKS=[[0,'Rookie'],[150,'Explorer'],[350,'Achiever'],[650,'Pro'],[1000,'Legend']];
 const rankOf=p=>{const i=RANKS.findLastIndex(r=>p>=r[0]);const n=RANKS[i+1];return{i,t:RANKS[i][1],next:n,prog:n?(p-RANKS[i][0])/(n[0]-RANKS[i][0]):1}};
 const badgeSvg=i=>`<svg viewBox="0 0 64 64" fill="#fff" stroke="#141414" stroke-width="3" stroke-linejoin="round">${['<rect x="18" y="18" width="28" height="28" rx="3"/>','<circle cx="32" cy="32" r="16"/><path d="M16 32h32" fill="none"/>','<path d="M12 44l20-26 20 26z"/>','<path d="M12 46C20 14 44 14 52 46" fill="none"/><circle cx="12" cy="46" r="4"/><circle cx="52" cy="46" r="4"/><circle cx="32" cy="16" r="4"/>','<path d="M32 8l7 15 16 2-12 11 3 16-14-8-14 8 3-16L9 25l16-2z"/>'][i]}</svg>`;
 const RES={Slides:'var(--l)',Video:'var(--p)',Template:'var(--m)',Rubric:'var(--y)'};
