@@ -231,3 +231,13 @@ footer li a:hover{opacity:1;text-decoration:underline}
   .fgrid{grid-template-columns:1fr}
   .btn.lg{width:100%}
 }
+
+/* Accounts */
+.form-msg{border:3px solid #B3261E;background:#FFF1EF;color:#7A1A14;border-radius:14px;padding:12px 14px;font-weight:700;font-size:15px}
+.form-msg.ok{border-color:var(--ink);background:#E6FAEC;color:var(--ink)}
+.btn.google{background:#fff;display:flex;align-items:center;justify-content:center;gap:10px}
+.or{display:flex;align-items:center;gap:12px;font-weight:700;font-size:14px;opacity:.7}
+.or::before,.or::after{content:"";flex:1;height:3px;background:var(--ink);opacity:.25;border-radius:2px}
+html:not(.is-live) [data-live-only]{display:none!important}
+.is-live [data-preview-only]{display:none!important}
+.pin-input{font-family:'Archivo Black';letter-spacing:.4em;font-size:22px!important}

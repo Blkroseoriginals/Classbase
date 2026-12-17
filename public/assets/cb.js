@@ -1,0 +1,273 @@
+// ClassBase data layer: accounts, sign-in and the Supabase calls the pages make.
+//
+// Pages load, in order:
+//   <script src="/config.js"></script>                      (served by src/worker.js)
+//   <script src="/assets/vendor/supabase-2.120.1.js"></script>
+//   <script src="/assets/cb.js"></script>
+//
+// When /config.js has no Supabase project (local preview, claude.ai artifact
+// previews), CB.live is false and the pages keep their sample-data preview mode.
+(function () {
+  const cfg = window.CLASSBASE_CONFIG || {};
+  const live = !!(cfg.supabaseUrl && cfg.supabaseKey && window.supabase && window.supabase.createClient);
+  if (cfg.warning) console.warn('ClassBase config:', cfg.warning);
+
+  const sb = live
+    ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce', storageKey: 'cb-auth' },
+      })
+    : null;
+
+  const STUDENT_KEY = 'cb-student-session';
+  const origin = location.origin;
+
+  // Turn Supabase / Postgres errors into sentences a teacher can act on.
+  function friendly(err) {
+    if (!err) return 'Something went wrong. Try again.';
+    const m = String(err.message || err.error_description || err);
+    if (/Invalid login credentials/i.test(m)) return 'That email and password don\u2019t match. Try again or reset your password.';
+    if (/Email not confirmed/i.test(m)) return 'Confirm your email first. We sent you a link when you signed up.';
+    if (/User already registered/i.test(m)) return 'There\u2019s already an account with that email. Log in instead.';
+    if (/Password should be/i.test(m)) return 'Pick a longer password (at least 8 characters).';
+    if (/rate limit|too many/i.test(m)) return 'Too many tries. Wait a minute and try again.';
+    if (/trial has ended|row-level security|42501/i.test(m + (err.code || ''))) return 'Your free trial has ended, so changes can\u2019t be saved. Pick a plan in Plan & billing to keep editing.';
+    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Can\u2019t reach ClassBase right now. Check your connection.';
+    return m;
+  }
+  function check({ data, error }) {
+    if (error) throw Object.assign(new Error(friendly(error)), { cause: error });
+    return data;
+  }
+
+  // Supabase returns at most 1,000 rows per request, so page through bigger results.
+  async function fetchAll(build, pageSize = 1000) {
+    const out = [];
+    for (let from = 0; ; from += pageSize) {
+      const rows = check(await build().range(from, from + pageSize - 1));
+      out.push(...rows);
+      if (rows.length < pageSize) return out;
+    }
+  }
+
+  const go = (path) => { location.href = path; };
+
+  // ---------------------------------------------------------------- teachers
+
+  async function session() {
+    if (!sb) return null;
+    const { data } = await sb.auth.getSession();
+    return data.session || null;
+  }
+
+  async function signUp({ email, password, first, last, grade }) {
+    const data = check(await sb.auth.signUp({
+      email, password,
+      options: {
+        emailRedirectTo: origin + '/setup/',
+        data: { first_name: first || '', last_name: last || '', grade_band: grade || '' },
+      },
+    }));
+    return { needsConfirm: !data.session, user: data.user };
+  }
+
+  async function signIn(email, password) {
+    return check(await sb.auth.signInWithPassword({ email, password }));
+  }
+
+  async function google(next) {
+    check(await sb.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: origin + (next || '/teacher/'), queryParams: { prompt: 'select_account' } },
+    }));
+  }
+
+  async function resetPassword(email) {
+    check(await sb.auth.resetPasswordForEmail(email, { redirectTo: origin + '/reset.html' }));
+  }
+
+  async function updatePassword(password) {
+    check(await sb.auth.updateUser({ password }));
+  }
+
+  async function signOut() {
+    if (sb) await sb.auth.signOut();
+    go('/login.html');
+  }
+
+  async function account() {
+    return check(await sb.rpc('my_account'));
+  }
+
+  // Use on teacher pages. Sends signed-out visitors to log in, and teachers who
+  // haven't finished setup to the wizard (unless this is the wizard).
+  async function requireTeacher({ allowUnonboarded = false } = {}) {
+    const s = await session();
+    if (!s) { go('/login.html?next=' + encodeURIComponent(location.pathname + location.hash)); return new Promise(() => {}); }
+    const acct = await account();
+    if (!acct) {
+      // Signed in but no teacher row (for example a student device): start over.
+      await sb.auth.signOut();
+      go('/login.html'); return new Promise(() => {});
+    }
+    if (!acct.onboarded && !allowUnonboarded) { go('/setup/'); return new Promise(() => {}); }
+    sb.rpc('touch_teacher').then(() => {}, () => {});
+    return { session: s, account: acct };
+  }
+
+  async function requireOwner() {
+    const r = await requireTeacher({ allowUnonboarded: true });
+    if (r.account.role !== 'owner') { go('/teacher/'); return new Promise(() => {}); }
+    return r;
+  }
+
+  async function teacherProfile() {
+    const uid = (await session()).user.id;
+    return check(await sb.from('teachers')
+      .select('id,email,first_name,last_name,title,call_me,photo_url,avatar_color,school_name,district,grade_levels,subjects,onboarding_step,onboarded_at')
+      .eq('id', uid).single());
+  }
+
+  async function saveSetup(d) {
+    const payload = {
+      first: d.first, last: d.last, title: d.title, callme: d.callme, photo: d.photo, color: d.color,
+      school: d.school, district: d.district, grades: d.grades, subjects: d.subjects,
+      periods: (d.periods || []).map((p) => ({ name: p.name, course: p.course, start: p.start, end: p.end, code: p.code, students: p.students })),
+      hidden: d.hidden, scale: d.scale, cats: d.cats, points: d.points, ranks: d.ranks,
+      feedApproval: d.feedApproval, parentReports: d.parentReports,
+    };
+    return check(await sb.rpc('save_setup', { p: payload }));
+  }
+
+  // Everything the Teacher Hub shows for the signed-in teacher's own classes.
+  async function loadHub() {
+    const s = await session();
+    const uid = s.user.id;
+    const [acct, me, settings, ranks, skills, classes] = await Promise.all([
+      account(),
+      teacherProfile(),
+      sb.from('hub_settings').select('hidden_tabs,tab_names,grading_scale,points_on,ranks_on,feed_approval,parent_reports').eq('teacher_id', uid).maybeSingle().then(check),
+      sb.from('rank_levels').select('level,title,threshold').eq('teacher_id', uid).order('threshold').then(check),
+      sb.from('behavior_skills').select('id,name,points,sort_order').eq('teacher_id', uid).order('sort_order').then(check),
+      sb.from('classes').select('id,name,course,join_code,sort_order,start_time,end_time').eq('teacher_id', uid).is('archived_at', null).order('sort_order').then(check),
+    ]);
+    const ids = classes.map((c) => c.id);
+    let enrollments = [], categories = [], assignments = [], submissions = [], points = [];
+    if (ids.length) {
+      [enrollments, categories, assignments, submissions, points] = await Promise.all([
+        fetchAll(() => sb.from('enrollments').select('class_id,seat_index,students(id,first_name,last_name,avatar_color,pin_set_at)').in('class_id', ids).eq('status', 'active').order('student_id')),
+        fetchAll(() => sb.from('grade_categories').select('id,class_id,name,weight,sort_order').in('class_id', ids).order('sort_order')),
+        fetchAll(() => sb.from('assignments').select('id,class_id,category_id,title,points_possible,due_at,kind,sort_order,created_at').in('class_id', ids).order('created_at')),
+        fetchAll(() => sb.from('submissions').select('assignment_id,student_id,status,score,feedback,submitted_at,assignments!inner(class_id)').in('assignments.class_id', ids).order('id')),
+        fetchAll(() => sb.from('student_points').select('student_id,class_id,points,points_today').in('class_id', ids)),
+      ]);
+    }
+    return { account: acct, me, settings, ranks, skills, classes, enrollments, categories, assignments, submissions, points };
+  }
+
+  // v: number = graded score, 'late', null = missing, '' = not graded yet (row removed)
+  async function saveScore(assignmentId, studentId, v) {
+    if (v === '' || v === undefined) {
+      return check(await sb.from('submissions').delete().eq('assignment_id', assignmentId).eq('student_id', studentId));
+    }
+    const row = { assignment_id: assignmentId, student_id: studentId, status: 'graded', score: null, graded_at: new Date().toISOString() };
+    if (v === null) Object.assign(row, { status: 'missing', graded_at: null });
+    else if (v === 'late') Object.assign(row, { status: 'late', graded_at: null });
+    else row.score = v;
+    return check(await sb.from('submissions').upsert(row, { onConflict: 'assignment_id,student_id' }));
+  }
+
+  async function addAssignment(classId, { title, categoryId, points, due }) {
+    return check(await sb.from('assignments').insert({
+      class_id: classId, title, category_id: categoryId || null, points_possible: points,
+      due_at: due ? new Date(due + 'T23:59:00').toISOString() : null,
+    }).select('id,class_id,category_id,title,points_possible,due_at,kind,sort_order,created_at').single());
+  }
+
+  async function addStudents(classId, names) {
+    return check(await sb.rpc('add_students', { p_class: classId, p_names: names }));
+  }
+
+  async function removeStudent(classId, studentId) {
+    return check(await sb.from('enrollments').update({ status: 'removed' }).eq('class_id', classId).eq('student_id', studentId));
+  }
+
+  async function resetPins(classId, studentIds, onlyMissing) {
+    return check(await sb.rpc('reset_student_pins', { p_class: classId, p_students: studentIds || null, p_only_missing: !!onlyMissing }));
+  }
+
+  async function givePoints(classId, studentIds, skill) {
+    const rows = studentIds.map((id) => ({ class_id: classId, student_id: id, skill_id: skill.id || null, label: skill.name, points: skill.points }));
+    return check(await sb.from('behavior_events').insert(rows));
+  }
+
+  async function saveTabs(hidden, names) {
+    const uid = (await session()).user.id;
+    return check(await sb.from('hub_settings').update({ hidden_tabs: hidden, tab_names: names, updated_by: 'teacher' }).eq('teacher_id', uid));
+  }
+
+  async function saveRanks(ranks) {
+    const uid = (await session()).user.id;
+    const rows = ranks.map((r, i) => ({ teacher_id: uid, level: i + 1, title: r[1], threshold: r[0] }));
+    return check(await sb.from('rank_levels').upsert(rows, { onConflict: 'teacher_id,level' }));
+  }
+
+  // ---------------------------------------------------------------- students
+
+  function studentToken() {
+    try {
+      const s = JSON.parse(sessionStorage.getItem(STUDENT_KEY) || 'null');
+      if (s && s.token && new Date(s.expires_at) > new Date()) return s;
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+
+  let studentClient = null;
+  function studentSb() {
+    const s = studentToken();
+    if (!live || !s) return null;
+    if (!studentClient || studentClient._cbToken !== s.token) {
+      studentClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'cb-student-auth' },
+        global: { headers: { 'x-student-token': s.token } },
+      });
+      studentClient._cbToken = s.token;
+    }
+    return studentClient;
+  }
+
+  // Returns { ok: true, student } or { ok: false, error, message }.
+  async function studentSignIn(code, name, pin) {
+    const anon = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'cb-student-auth' },
+    });
+    const { data, error } = await anon.rpc('student_sign_in', { p_code: code, p_name: name, p_pin: pin });
+    if (error) return { ok: false, error: 'network', message: friendly(error) };
+    if (data.error) return { ok: false, error: data.error, message: data.message };
+    sessionStorage.setItem(STUDENT_KEY, JSON.stringify({ token: data.token, expires_at: data.expires_at, student: data.student }));
+    return { ok: true, student: data.student };
+  }
+
+  async function studentMe() {
+    const c = studentSb();
+    if (!c) return null;
+    const { data, error } = await c.rpc('student_me');
+    if (error) throw new Error(friendly(error));
+    if (!data) sessionStorage.removeItem(STUDENT_KEY);   // expired, removed, or teacher paused
+    return data;
+  }
+
+  async function studentSignOut() {
+    const c = studentSb();
+    if (c) await c.rpc('student_sign_out').then(() => {}, () => {});
+    sessionStorage.removeItem(STUDENT_KEY);
+    studentClient = null;
+  }
+
+  window.CB = {
+    live, sb, friendly,
+    session, signUp, signIn, google, resetPassword, updatePassword, signOut,
+    account, requireTeacher, requireOwner, teacherProfile, saveSetup,
+    loadHub, saveScore, addAssignment, addStudents, removeStudent, resetPins, givePoints, saveTabs, saveRanks,
+    studentToken, studentSignIn, studentMe, studentSignOut,
+  };
+})();

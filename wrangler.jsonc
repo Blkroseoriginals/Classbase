@@ -1,10 +1,16 @@
 {
-  // ClassBase: static site served by Cloudflare Workers static assets.
+  // ClassBase: static site in ./public, plus a small Worker (src/worker.js)
+  // that serves /config.js with the Supabase project URL and publishable key.
   "name": "classbase",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
+  // Keep the SUPABASE_* variables set in the Cloudflare dashboard on every deploy.
+  "keep_vars": true,
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/config.js"]
   }
 }
