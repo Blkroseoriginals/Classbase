@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start your free month · ClassBase</title>
+<meta name="description" content="Create your ClassBase teacher account. Free for 30 days, then $25/month.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+<div class="wrap auth">
+  <div>
+    <div class="eyebrow">30 days free · then $25/month</div>
+    <h1 class="disp" style="font-size:clamp(50px,6vw,90px);margin:14px 0 22px">Your free month <span class="serif" style="color:var(--blue)">starts now.</span></h1>
+    <ul class="checks"><li><i style="background:var(--yellow)">✓</i>No credit card to start</li><li><i style="background:var(--mint)">✓</i>Every feature, unlimited students</li><li><i style="background:var(--pink)">✓</i>Cancel anytime in two clicks</li></ul>
+  </div>
+  <div class="box auth-card">
+    <span class="chip" style="background:var(--yellow)">TEACHER SIGN UP</span>
+    <form class="form" data-validate data-go="teacher/" data-success="#signup-done" novalidate>
+      <div class="two">
+        <div class="field"><label for="first">First name</label><input id="first" name="first" autocomplete="given-name" required><div class="err">Add your first name</div></div>
+        <div class="field"><label for="last">Last name</label><input id="last" name="last" autocomplete="family-name" required><div class="err">Add your last name</div></div>
+      </div>
+      <div class="field"><label for="email">School email</label><input id="email" name="email" type="email" autocomplete="email" required><div class="err">Enter a valid email</div></div>
+      <div class="field"><label for="grade">What do you teach?</label>
+        <select id="grade" name="grade" required><option value="">Choose one</option><option>K–2</option><option>3–5</option><option>6–8</option><option>9–12</option><option>Other</option></select><div class="err">Pick a grade band</div></div>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required><div class="err">At least 8 characters</div></div>
+      <label class="small" style="display:flex;gap:10px;align-items:flex-start;font-weight:600"><input type="checkbox" name="terms" style="margin-top:4px;width:18px;height:18px"> I agree to the Terms and the Privacy &amp; Student Safety policy.</label>
+      <p class="note small">Testing preview: nothing is saved yet. This opens the Teacher Hub prototype.</p>
+      <button class="btn r full lg" type="submit">Start my free month →</button>
+      <p class="small muted" style="text-align:center">Already have an account? <a class="link" href="login.html">Log in</a></p>
+    </form>
+    <div class="success" id="signup-done" tabindex="-1">
+      <div style="font-size:64px">🎉</div>
+      <h2 class="disp" style="font-size:44px;margin:10px 0">You're in!</h2>
+      <p class="note">Preview only: accounts aren't connected yet, so nothing was saved. Once the backend is live, this step will create your account and open your Teacher Hub.</p>
+    </div>
+  </div>
+</div>
+</main>
+<footer id="site-footer"></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

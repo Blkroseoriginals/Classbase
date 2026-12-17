@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Games · ClassBase</title>
+<meta name="description" content="Arcade-style review games for Math, ELA, Science and Social Studies. Scores flow into the ClassBase gradebook.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+<div class="wrap">
+  <div class="page-hero">
+    <div class="pill"><b>NEW</b> Fresh games added every month</div>
+    <h1 class="disp">Games that <span class="serif" style="color:var(--blue)">teach.</span></h1>
+    <p>Pick a subject, pick a skill, hit assign. Every score lands in your gradebook automatically.</p>
+  </div>
+  <div class="filters" role="group" aria-label="Filter games by subject">
+    <button data-filter="all" aria-pressed="true">All</button>
+    <button data-filter="math" aria-pressed="false">Math</button>
+    <button data-filter="ela" aria-pressed="false">ELA</button>
+    <button data-filter="science" aria-pressed="false">Science</button>
+    <button data-filter="social" aria-pressed="false">Social Studies</button>
+  </div>
+  <div class="game-grid" style="padding-bottom:100px">
+    <div class="box game" data-subject="math" style="background:var(--yellow)"><div class="art">🍕</div><span class="chip" style="background:#fff;align-self:start">MATH · GR 3–6</span><h3>Fraction Frenzy</h3><p>Slice, match and compare fractions against the clock.</p></div>
+    <div class="box game" data-subject="math" style="background:var(--mint)"><div class="art">🚀</div><span class="chip" style="background:#fff;align-self:start">MATH · GR 2–5</span><h3>Times Table Turbo</h3><p>Multiplication facts power a rocket race to the moon.</p></div>
+    <div class="box game" data-subject="ela" style="background:var(--pink)"><div class="art">🏃</div><span class="chip" style="background:#fff;align-self:start">ELA · GR 3–8</span><h3>Word Sprint</h3><p>Vocabulary, synonyms and spelling in a fast-paced dash.</p></div>
+    <div class="box game" data-subject="ela" style="background:var(--lilac)"><div class="art">🕵️</div><span class="chip" style="background:#fff;align-self:start">ELA · GR 4–8</span><h3>Grammar Detective</h3><p>Hunt down the errors hiding in each case file.</p></div>
+    <div class="box game" data-subject="science" style="background:var(--mint)"><div class="art">🧪</div><span class="chip" style="background:#fff;align-self:start">SCIENCE · GR 4–8</span><h3>Lab Dash</h3><p>Sort elements, states of matter and lab safety calls.</p></div>
+    <div class="box game" data-subject="social" style="background:var(--yellow)"><div class="art">🗺️</div><span class="chip" style="background:#fff;align-self:start">SOCIAL STUDIES · GR 3–8</span><h3>Map Quest</h3><p>Pin states, capitals and landmarks to level up.</p></div>
+  </div>
+</div>
+<div class="cta">
+  <svg class="deco1" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 2l7 18 19-4-12 15 12 15-19-4-7 18-7-18-19 4 12-15L6 16l19 4z" fill="#FFC83D" stroke="#141414" stroke-width="2.5" stroke-linejoin="round"/><circle cx="26" cy="30" r="2.6" fill="#141414"/><circle cx="38" cy="30" r="2.6" fill="#141414"/><path d="M26 37c3 3 9 3 12 0" fill="none" stroke="#141414" stroke-width="2.4" stroke-linecap="round"/></svg>
+  <svg class="deco2" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#2F4BF0" stroke="#141414" stroke-width="3"/><path d="M30 52l14 14 28-30" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="wrap">
+    <div class="eyebrow" style="color:var(--yellow)">Ready when you are</div>
+    <h2 class="disp">One platform.<br><span class="serif">Every lesson.</span></h2>
+    <p>30 days free, then $25/month. Set up takes less time than taking attendance.</p>
+    <div class="ctas" style="justify-content:center"><a class="btn y lg" href="signup.html">Start free trial →</a><a class="btn lg" href="pricing.html#schools">Book a demo</a></div>
+  </div>
+</div>
+</main>
+<footer id="site-footer"></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

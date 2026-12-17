@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in · ClassBase</title>
+<meta name="description" content="Log in to your ClassBase Teacher Hub or Student Hub.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+<div class="wrap auth">
+  <div>
+    <h1 class="disp" style="font-size:clamp(50px,6vw,90px);margin:14px 0 22px">Welcome <span class="serif" style="color:var(--red)">back.</span></h1>
+    <p style="font-size:19px;max-width:440px">Teachers log in with email. Students use the class code from their teacher.</p>
+    <div class="sticker" style="position:relative;display:inline-block;margin-top:30px;background:var(--mint);transform:rotate(-4deg)">ready, set, teach!</div>
+  </div>
+  <div class="box auth-card">
+    <div class="role-toggle" role="group" aria-label="I am a">
+      <button type="button" data-role="teacher" aria-pressed="true">I'm a teacher</button>
+      <button type="button" data-role="student" aria-pressed="false">I'm a student</button>
+    </div>
+    <form class="form" data-validate data-go="teacher/" data-success="#login-done" novalidate>
+      <div data-for-role="teacher">
+        <div class="field"><label for="lemail">Email</label><input id="lemail" name="email" type="email" autocomplete="email" required><div class="err">Enter your email</div></div>
+        <div class="field" style="margin-top:16px"><label for="lpass">Password</label><input id="lpass" name="lpass" type="password" autocomplete="current-password" required><div class="err">Enter your password</div></div>
+        <p class="small" style="margin-top:10px"><a class="link" href="#">Forgot password?</a></p>
+      </div>
+      <div data-for-role="student" hidden>
+        <div class="field"><label for="code">Class code</label><input id="code" name="code" placeholder="e.g. FOX-204" required style="text-transform:uppercase;font-family:'Archivo Black';letter-spacing:.06em"><div class="err">Enter your class code</div></div>
+        <div class="field" style="margin-top:16px"><label for="sname">Your first name</label><input id="sname" name="sname" required><div class="err">Enter your first name</div></div>
+      </div>
+      <p class="note small">Testing preview: any details work. Accounts aren't live yet, so this opens the hub prototype.</p>
+      <button class="btn b full lg" type="submit">Log in →</button>
+      <p class="small muted" style="text-align:center">New teacher? <a class="link" href="signup.html">Start a free month</a></p>
+    </form>
+    <div class="success" id="login-done" tabindex="-1">
+      <div style="font-size:64px">👋</div>
+      <h2 class="disp" style="font-size:44px;margin:10px 0">Almost there</h2>
+      <p class="note">Preview only: log in isn't connected yet. Once accounts are live, this opens the Teacher Hub or Student Hub.</p>
+    </div>
+  </div>
+</div>
+</main>
+<footer id="site-footer"></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>
