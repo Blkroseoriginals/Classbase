@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ClassBase Student Hub prototype</title>
-<meta name="claude:search" content="A clickable prototype of the ClassBase Student Hub, modeled on a working classroom hub. Students sign in with a class code and PIN, then use a sidebar of tabs: a home dashboard with grade, points, rank, seat and school-day progress, classwork by section with list and grid views, warm-ups, live slide decks, a month calendar, resources, an arcade with a Jeopardy board, a profile and a moderated social feed. Bold cream, black, yellow, red and blue design with thick outlines and hard shadows.">
+<meta name="claude:search" content="A clickable prototype of the ClassBase Student Hub, modeled on a working classroom hub. Students sign in with a class code and PIN, then use a sidebar of tabs: a home dashboard with grade, points, rank, seat and school-day progress, classwork by section with list and grid views, warm-ups, live slide decks, a month calendar, resources, an arcade where students join live games with a code, a profile and a moderated social feed. Bold cream, black, yellow, red and blue design with thick outlines and hard shadows.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fraunces:ital,wght@1,700&family=Gochi+Hand&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -142,6 +142,19 @@ label.f input{border:2.5px solid var(--line);border-radius:12px;padding:10px 12p
 .room{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:600px){.g4,.g3,.g2{grid-template-columns:minmax(0,1fr)}.stat .n{font-size:32px}}
+/* live play */
+.join-card{background:var(--y);color:var(--k)}.join-card p{margin:4px 0 12px}
+
+.code-in::placeholder{font-family:'Space Grotesk';font-size:17px;letter-spacing:0}.code-in{border:3px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--card);color:var(--ink);font-family:'Archivo Black';font-size:26px;letter-spacing:.12em;width:220px}
+.play-wait{text-align:center;padding:40px 20px}.play-wait .big{font-family:'Archivo Black';font-size:clamp(36px,6vw,64px)}
+.dots{display:flex;gap:10px;justify-content:center;margin-top:16px}.dots span{width:14px;height:14px;border-radius:50%;background:var(--ink);animation:bl 1s infinite}.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes bl{50%{opacity:.2}}
+.pq{font-size:clamp(20px,3vw,30px);font-weight:700;margin:12px 0}
+.pans{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pans button{border:3px solid var(--line);border-radius:16px;padding:22px 16px;font:inherit;font-weight:700;font-size:19px;color:var(--k);display:flex;gap:12px;align-items:center;box-shadow:4px 4px 0 var(--line);cursor:pointer;text-align:left}
+.pans button .sh{font-size:24px}.pans button.dim{opacity:.35}.pans button.wrong{opacity:.6;text-decoration:line-through}.pans button.right{outline:4px solid var(--line);outline-offset:3px}
+.pfb{font-weight:700;font-size:18px}
+@media(max-width:640px){.pans{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -239,7 +252,7 @@ const SECTIONS=[
 {n:'Section 3 · Logos',items:[['Logo sketches','Day 1',['Slides'],'Graded','10/10'],['Logo redesign','Day 4',['Template','Rubric'],'Graded','46/50']]},
 {n:'Section 4 · Typography',items:[['Type anatomy notes','Day 1',['Slides','Video'],'Turned in',''],['Type poster','Day 3',['Template','Rubric'],'Turned in',''],['Pen tool practice','Day 4',['Video'],'Assigned',''],['Grid flyer','Day 5',['Template'],'Assigned','']]},
 {n:'Section 5 · Layout',items:[['Layout critique','Day 1',['Slides'],'Upcoming',''],['Magazine spread','Day 3',['Template','Rubric'],'Upcoming','']]}];
-const S={signed:false,name:'Ava B.',pts:585,arcade:7420,seat:14,bg:'',mini:false,cwView:'list',cwFilter:'All',open:{3:true},section:4,
+const S={play:null,arcadeLive:0,signed:false,name:'Ava B.',pts:585,arcade:7420,seat:14,bg:'',mini:false,cwView:'list',cwFilter:'All',open:{3:true},section:4,
 feed:[{who:'Mr. F',when:'Today, 8:02 AM',text:'Warm-up is up! Find one logo that uses negative space and tell us what is hidden in it.',col:'var(--y)',likes:14,liked:false,comments:['Mateo R.: the FedEx arrow!'],pinned:true,unread:true},{who:'Mr. F',when:'Yesterday',text:'Student of the Month voting closes Friday. Keep the critiques coming.',col:'var(--y)',likes:20,liked:true,comments:[]},{who:'Liam D.',when:'Yesterday',text:'Final logo for the robotics team. Feedback welcome!',col:'var(--l)',likes:9,liked:false,comments:['You: the gear works so well'],art:'var(--b)'}],
 social:[{t:'Type poster v3',c:'var(--r)',likes:22,st:'Posted'},{t:'Bakery logo',c:'var(--b)',likes:15,st:'Posted'},{t:'Neon gradient study',c:'var(--l)',likes:0,st:'Waiting for Mr. F'}],
 fav:1,warm:{Mon:'The "Oo" in Google feels too wide.',Tue:'The price is the biggest so you see it first.',Thu:''},rating:{0:4},
@@ -291,13 +304,18 @@ V.resources=()=>{const R=[['Free font pairings','Typography',['Template']],['Col
 return `<div class="head"><div><h1>Resources</h1><p>Guides, templates and rubrics from Mr. F, grouped by topic.</p></div></div><div class="periods" style="margin-bottom:16px" role="group" aria-label="Filter resources">${['All',...cats].map(c=>`<button aria-pressed="${f===c}" data-resf="${c}">${c}</button>`).join('')}</div>
 ${cats.filter(c=>f==='All'||f===c).map(c=>`<h2 style="margin:18px 0 10px">${c}</h2><div class="grid g3">${R.filter(r=>r[1]===c).map(r=>`<div class="box pad"><h3>${r[0]}</h3><div class="acts" style="margin:8px 0">${r[2].map(t=>`<span class="tag" style="background:${RES[t]}">${t}</span>`).join('')}</div><button class="btn sm">Open</button></div>`).join('')}</div>`).join('')}`};
 
-const QS=[['Which logo works better at 16px?','Detailed crest','Simple monogram',1,'Simple shapes stay readable when they are tiny.'],['Which headline has clearer hierarchy?','Everything bold','One bold line, one light',1,'Contrast in weight tells the eye where to start.'],['Which palette is analogous?','Blue, teal, green','Blue, orange, pink',0,'Analogous colors sit next to each other on the wheel.']];
-let q=0,answered=false;
-const JP={cats:['Color','Type','Logos','Layout','Tools'],vals:[100,200,300,400]};
-V.arcade=()=>`<div class="head"><div><h1>Arcade</h1><p>Every 1,000 game points earns 10 praise points. You have <b>${S.arcade.toLocaleString()}</b>.</p></div><form class="acts" id="joinF"><input id="joinCode" inputmode="numeric" placeholder="Live game code" aria-label="Live game code" style="border:2.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);font-size:16px;width:160px"><button class="btn sm y">Join</button></form></div>
-<section class="box pad"><div class="sec"><h2>Design Jeopardy</h2><span class="chip">CFA 4 review</span></div><div class="scroll"><div class="jp">${JP.cats.map(c=>`<div class="hd">${c}</div>`).join('')}${JP.vals.map(v=>JP.cats.map(c=>`<button data-jp="${c}:${v}" class="${S.jp.has(c+':'+v)?'done':''}">${v}</button>`).join('')).join('')}</div></div></section>
-<div class="grid g21" style="margin-top:22px"><section class="box pad"><div class="sec"><h2>This or That</h2><span class="chip">${q+1} / ${QS.length}</span></div><p style="font-size:20px;font-weight:700;margin:0">${QS[q][0]}</p><div class="qcard">${[1,2].map(n=>`<button data-ans="${n-1}">${QS[q][n]}</button>`).join('')}</div><p id="why" style="min-height:24px;font-weight:700"></p><button class="btn b" id="nextQ" hidden>Next question</button></section>
-<div class="grid" style="align-content:start">${[['Pen Showdown','Live race Thursday','var(--r)'],['Anchor Point','Best 1,240','var(--m)'],['Icon Builder','Best 980','var(--l)']].map(g=>`<div class="box pad" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h3>${g[0]}</h3><div class="sub">${g[1]}</div></div><button class="btn sm" style="background:${g[2]};color:var(--k)">Play</button></div>`).join('')}</div></div>`;
+
+
+const PLAYQ=[['Which tool draws smooth curves with anchor points?',['Pen tool','Brush','Lasso','Eyedropper'],0],['Which color mode is for print?',['RGB','HEX','CMYK','HSL'],2],['What does kerning adjust?',['Line spacing','Space between two letters','Font weight','Text color'],1]];
+const SH=['▲','◆','●','■'],SC=['var(--r)','var(--b)','var(--y)','var(--m)'];
+V.arcade=()=>{const P=S.play;if(P)return playView(P);return `<div class="head"><div><h1>Arcade</h1><p>Every 1,000 game points earns 10 praise points. You have <b>${S.arcade.toLocaleString()}</b>.</p></div></div>
+<section class="box pad join-card"><h2>Join a live game</h2><p>When Mr. F hosts a game, the code shows on the board. Type it here.</p><form class="acts" id="joinF"><input id="joinCode" inputmode="numeric" maxlength="6" placeholder="6-digit code" aria-label="Live game code" class="code-in"><button class="btn y">Join</button></form></section>
+<div class="grid g2" style="margin-top:22px"><section class="box pad"><div class="sec"><h2>Assigned practice</h2></div><p class="sub" style="margin:0">Nothing assigned yet. When Mr. F assigns a Solo Practice game, it shows up here and you can play it any time.</p></section>
+<section class="box pad"><div class="sec"><h2>My game scores</h2></div><p class="sub" style="margin:0">Play a live game or practice to see your scores here.</p></section></div>`};
+function playView(P){const top=`<div class="head"><div><h1>Live game</h1><p>Game ${P.code} · playing as <b>${esc(S.name)}</b></p></div><button class="btn" data-leave>Leave game</button></div>`;
+if(P.stage==='wait')return top+`<section class="box pad play-wait"><div class="big">You're in!</div><p>Look up at the board. The game starts when Mr. F hits Start.</p><div class="dots"><span></span><span></span><span></span></div></section>`;
+if(P.stage==='q'){const q=PLAYQ[P.qi];return top+`<section class="box pad"><div class="sec"><span class="chip">Question ${P.qi+1} of ${PLAYQ.length}</span><span class="chip">${S.arcadeLive.toLocaleString()} pts</span></div><p class="pq">${esc(q[0])}</p><div class="pans">${q[1].map((a,k)=>`<button data-pick="${k}" style="background:${SC[k]}" ${P.picked!=null?'disabled':''} class="${P.picked!=null?(k===q[2]?'right':(k===P.picked?'wrong':'dim')):''}"><span class="sh">${SH[k]}</span>${esc(a)}</button>`).join('')}</div>${P.picked!=null?`<p class="pfb">${P.picked===q[2]?'Correct! +'+P.gain:'Not this time. The answer was '+esc(q[1][q[2]])+'.'}</p><button class="btn y" data-pnext>${P.qi+1<PLAYQ.length?'Next question':'See results'}</button>`:''}</section>`}
+return top+`<section class="box pad play-wait"><div class="big">${S.arcadeLive.toLocaleString()} pts</div><p>You placed <b>#${S.arcadeLive>1500?2:6}</b> in your class. Game points were added to your Arcade total.</p><button class="btn y" data-leave>Back to Arcade</button></section>`}
 
 V.feed=()=>`<div class="head"><div><h1>Class feed</h1><p>Posts from Mr. F and your class. Comments show after Mr. F approves them.</p></div></div>
 <div class="grid" style="max-width:760px">${S.feed.map((f,i)=>`<article class="box post"><div class="who">${avatar(f.who,f.col)}<div><b>${esc(f.who)}</b> ${f.unread?'<span class="dot" title="New"></span>':''} ${f.pinned?'<span class="chip" style="background:var(--y);color:var(--k)">Pinned</span>':''}<br><small>${esc(f.when)}</small></div></div><div>${esc(f.text)}</div>${f.art?`<div class="img" style="background:${f.art}"><span class="sticker">student work</span></div>`:''}<div class="acts" style="margin-top:10px"><button class="btn sm ${f.liked?'r':''}" data-like="${i}">♥ ${f.likes}</button><span>${f.comments.length} comments</span></div>${f.comments.map(c=>`<div class="sub" style="margin-top:8px;padding:8px 12px;background:var(--soft);border-radius:10px">${esc(c)}</div>`).join('')}<form data-cm="${i}" style="display:flex;gap:8px;margin-top:10px"><input aria-label="Write a comment" placeholder="Write a kind, useful comment" style="flex:1;border:2.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);font-size:16px"><button class="btn sm">Send</button></form></article>`).join('')}</div>`;
@@ -325,7 +343,7 @@ addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
 if(f.id==='loginF'){S.name=$('who').value;S.signed=true;if(!location.hash)location.hash='home';render();toast('Welcome back!')}
 if(f.dataset.cm!==undefined){const i=f.querySelector('input');if(i.value.trim()){i.value='';toast('Comment sent to Mr. F for approval')}}
-if(f.id==='joinF'){const v=$('joinCode').value.trim();toast(/^\d{6}$/.test(v)?'Joining game '+v+'…':'Enter the 6-digit code on the board')}});
+if(f.id==='joinF'){const v=$('joinCode').value.trim();if(!/^\d{6}$/.test(v)){toast('Enter the 6-digit code on the board');return}S.play={code:v,stage:'wait',qi:0,picked:null};S.arcadeLive=0;render();setTimeout(()=>{if(S.play&&S.play.stage==='wait'){S.play.stage='q';render()}},2500)}});
 document.addEventListener('input',e=>{if(e.target.id==='secRange'){S.section=+e.target.value;S.open={[S.section-1]:true};render();$('secRange')?.focus()}});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
 if(t.id==='out'){S.signed=false;render()}
@@ -350,12 +368,11 @@ if(d.wsave){const ta=document.querySelector(`[data-wu="${d.wsave}"]`);if(!ta.val
 if(d.shot)modal('<h2>Add screenshot</h2><input type="file" accept="image/*">');
 if(t.id==='wPrev'||t.id==='wNext'){const w=$('wsc');w.scrollBy({left:(t.id==='wNext'?1:-1)*w.clientWidth*.8,behavior:'smooth'})}
 if(d.sl){const n=$('sn');n.textContent=Math.min(12,Math.max(1,+n.textContent+ +d.sl))}
-if(d.day){const day=+d.day;modal(`<h2>December ${day}</h2><p>${{4:'Mood board due',12:'Logo redesign due',16:'Type poster due',17:'Pen tool practice due · This or That live game',18:'Grid flyer due · Student of the Month announced',21:'Winter break starts'}[day]||'Nothing due. Keep working on current classwork.'}</p>`)}
+if(d.day){const day=+d.day;modal(`<h2>December ${day}</h2><p>${{4:'Mood board due',12:'Logo redesign due',16:'Type poster due',17:'Pen tool practice due · Live review game',18:'Grid flyer due · Student of the Month announced',21:'Winter break starts'}[day]||'Nothing due. Keep working on current classwork.'}</p>`)}
 if(d.resf){S.resF=d.resf;render()}
-if(d.jp&&!S.jp.has(d.jp)){const[c,v]=d.jp.split(':');modal(`<h2>${c} for ${v}</h2><p style="font-size:20px">${{Color:'Colors across from each other on the wheel are called…',Type:'The space between two letters is adjusted with…',Logos:'A logo made only of letters is a…',Layout:'The empty space between columns is the…',Tools:'The tool that draws smooth curves with anchor points is the…'}[c]}</p><div class="acts"><button class="btn m" data-jpa="${d.jp}">Show answer</button></div>`)}
-if(d.jpa){S.jp.add(d.jpa);const[c,v]=d.jpa.split(':');S.arcade+=+v;$('dlg').close();render();toast(`${{Color:'Complementary',Type:'Kerning',Logos:'Wordmark',Layout:'Gutter',Tools:'Pen tool'}[c]}! +${v}`)}
-if(d.ans!==undefined&&!answered){answered=true;const ok=+d.ans===QS[q][3];t.classList.add(ok?'right':'wrong');if(ok)S.arcade+=500;$('why').textContent=(ok?'Correct! +500. ':'Not quite. ')+QS[q][4];$('nextQ').hidden=false}
-if(t.id==='nextQ'){q=(q+1)%QS.length;answered=false;render()}
+if(d.pick!==undefined&&S.play&&S.play.picked==null){const P=S.play,q=PLAYQ[P.qi];P.picked=+d.pick;P.gain=P.picked===q[2]?800+Math.floor(Math.random()*180):0;S.arcadeLive+=P.gain;render()}
+if('pnext' in d){const P=S.play;if(P.qi+1<PLAYQ.length){P.qi++;P.picked=null}else{P.stage='done';S.arcade+=S.arcadeLive}render()}
+if('leave' in d){S.play=null;render()}
 if(d.like){const f=S.feed[d.like];f.liked=!f.liked;f.likes+=f.liked?1:-1;f.unread=false;render()}
 if(d.fav!==undefined){S.fav=+d.fav;render();toast('Favorite work updated on your home page')}
 if(t.id==='restoreFav'){S.fav=-1;render()}
