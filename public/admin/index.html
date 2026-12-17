@@ -546,7 +546,7 @@ announcements     text, tone, link, audience, live
 auditLog          actor, action, teacherId, at</div></div>
 <div class="box pad"><h2>Decisions this console leans on</h2><div class="list">
 <div class="li"><div class="grow"><b>Owner sign-in</b><div class="sub">/admin must require your account with an owner role, checked on the server for every action. Whichever backend you pick, never trust the page alone.</div></div></div>
-<div class="li"><div class="grow"><b>Backend (Convex or Supabase)</b><div class="sub">Both fit. Convex gives live updates for the inbox and chat box with no extra work. Supabase gives SQL reporting for revenue and churn, plus Realtime for chat.</div></div></div>
+<div class="li"><div class="grow"><b>Backend: Supabase</b><div class="sub">Postgres tables with row-level security, Realtime for the inbox and chat box, SQL views for finance, Edge Functions for payments, email, invoice PDFs and the AI bot.</div></div></div>
 <div class="li"><div class="grow"><b>Payments</b><div class="sub">Extend trial, comp, refund and cancel map to the provider’s API. Stripe Billing and Paddle both handle trials without a card. Webhooks keep status in sync.</div></div></div>
 <div class="li"><div class="grow"><b>Email</b><div class="sub">A sending service (for example Resend, Postmark or Cloudflare Email Sending) plus a verified domain. Automatic emails run on a daily scheduled job.</div></div></div>
 <div class="li"><div class="grow"><b>AI bot</b><div class="sub">A server function that sends the teacher’s message and the FAQ to a Claude model and hands off when unsure. Needs an Anthropic API key stored as a secret.</div></div></div>

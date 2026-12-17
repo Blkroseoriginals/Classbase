@@ -27,7 +27,7 @@ Everything is sample data saved in the browser's localStorage. Nothing is charge
 
 ## Data model additions
 
-These extend the tables in the feature map and data model artifact. Field names are a suggestion; both Convex and Supabase can hold them as-is.
+These extend the tables in the feature map and data model artifact. The backend is Supabase (Postgres), so each block below becomes a table. Field names are a suggestion; use snake_case columns in Postgres.
 
 ```
 teachers (existing, add)
@@ -117,10 +117,10 @@ auditLog  (append-only)
 ## What each live feature needs
 
 - **Owner sign-in.** `/admin` must require a signed-in account with `role = 'owner'`, checked on the server for every query and action. Hiding the link is not enough.
-- **Backend.** Either choice works. Convex gives live updates for the inbox and the chat box without extra setup. Supabase gives SQL for revenue and churn reports and uses Realtime for chat. The console only needs the tables above.
+- **Backend: Supabase.** Postgres tables for everything above. Row Level Security gives teachers access to their own rows only, and the owner role (`teachers.role = 'owner'`, checked in policies and Edge Functions) gets everything. Supabase Realtime pushes new `messages` to the admin inbox and the hub chat box. Finance reports are SQL views over `payments`, `invoices` and `mrr_snapshots`; a `pg_cron` job writes the nightly snapshot and the trial-reminder emails. Payment webhooks, sending email, rendering invoice PDFs and calling the AI bot run in Edge Functions, with API keys kept as Supabase secrets.
 - **Payments.** Extend trial, comp, refund, cancel and retry map to calls on the payment provider's API. Stripe Billing and Paddle both support a free trial without a card, which matches the pricing page. Webhooks (payment succeeded, payment failed, subscription canceled) keep `teachers.status` in sync.
 - **Email.** A sending service (for example Resend, Postmark or Cloudflare Email Sending) and a verified sending domain. A daily scheduled job sends the trial reminders. Receipts can come from the payment provider.
-- **AI chat bot.** A server endpoint takes the teacher's message, sends it with the FAQ answers to a Claude model, and returns either an answer or a hand-off. Store the Anthropic API key as a server secret, never in the page. The keyword matcher in `support-chat.js` stays as the fallback.
+- **AI chat bot.** A Supabase Edge Function takes the teacher's message, sends it with the FAQ answers to a Claude model, and returns either an answer or a hand-off. Store the Anthropic API key as a server secret, never in the page. The keyword matcher in `support-chat.js` stays as the fallback.
 - **Invoices.** Either render the PDF yourself (a server function with the same layout) and email it, or create the invoice in the payment provider so districts can pay by card or ACH from a hosted page. Paying by check stays a manual "Mark paid". Teachers covered by a plan must be skipped by the $25/month billing job.
 - **Finance.** Exact history needs the `mrrSnapshots` job; the prototype rebuilds history from sign-up, paid and cancel dates. Processor fees come from the provider; the prototype estimates 2.9% + $0.30 per card payment.
 - **View as teacher.** A short-lived, read-only session for that teacher's hub, written to the audit log.
