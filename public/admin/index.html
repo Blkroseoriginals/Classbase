@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ClassBase owner console</title>
+<meta name="claude:search" content="A clickable owner and admin console for ClassBase, a subscription platform for teachers. See paying subscribers, free trials, revenue and trials ending soon, manage each teacher's account and hub setup, answer support chats, send emails, post announcements, tune the help chat bot, build district invoices and read finance charts. Bold cream, black, yellow, red and blue design with thick outlines and hard shadows, like a playful SaaS admin dashboard.">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fraunces:ital,wght@1,700&family=Gochi+Hand&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FBF3E4,#121212);--card:light-dark(#fff,#1E1E1E);--ink:light-dark(#141414,#FBF3E4);--line:light-dark(#141414,#FBF3E4);--soft:light-dark(#F3E8D2,#2A2A2A);--y:#FFC83D;--r:#F2542D;--b:#2F4BF0;--m:#8EE6A6;--l:#B9A6FF;--p:#FF9EC7;--k:#141414;--bt:light-dark(#2F4BF0,#8FA0FF)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Space Grotesk',system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:'Archivo Black',sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4vw,46px);text-transform:uppercase}
+h2{font-size:20px;text-transform:uppercase}
+h3{font-size:17px}
+.serif{font-family:'Fraunces',serif;font-style:italic;font-weight:700;text-transform:none;color:var(--bt)}
+.hand{font-family:'Gochi Hand',cursive}
+a{color:var(--bt)}
+.box{background:var(--card);border:3px solid var(--line);border-radius:18px;box-shadow:5px 5px 0 var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:3px solid var(--line);border-radius:999px;padding:8px 18px;min-height:44px;font-weight:700;background:var(--card);box-shadow:3px 3px 0 var(--line);cursor:pointer;transition:transform .1s,box-shadow .1s;text-decoration:none;color:var(--ink)}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--line)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.btn.y{background:var(--y);color:var(--k)}.btn.r{background:var(--r);color:#fff}.btn.b{background:var(--b);color:#fff}.btn.m{background:var(--m);color:var(--k)}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px;box-shadow:2px 2px 0 var(--line)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:6px;border:2.5px solid var(--line);border-radius:999px;padding:1px 10px;font-weight:700;font-size:13px;white-space:nowrap;background:var(--card);color:var(--ink)}
+.s-trial{background:var(--l);color:var(--k)}.s-active{background:var(--m);color:var(--k)}.s-past_due{background:var(--r);color:#fff}.s-paused{background:var(--soft)}.s-canceled{background:var(--k);color:#FBF3E4;border-color:var(--line)}.s-comped{background:var(--y);color:var(--k)}.s-school{background:#9ED8FF;color:var(--k)}
+.av{width:38px;height:38px;border-radius:50%;border:2.5px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;color:var(--k)}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--k);color:#FBF3E4;padding:20px 14px;display:flex;flex-direction:column;gap:16px;position:sticky;top:0;height:100vh;overflow:auto}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Archivo Black';font-size:22px;padding:0 6px}
+.logo .mk{width:40px;height:40px;background:var(--y);border:3px solid #FBF3E4;border-radius:11px;display:grid;place-items:center;transform:rotate(-6deg);flex:none}
+.logo small{display:block;font:700 12px 'Space Grotesk';color:var(--y);letter-spacing:.02em}
+.side nav{display:grid;gap:4px}
+.side nav a{display:flex;align-items:center;gap:12px;padding:8px 12px;font-size:15px;border-radius:12px;font-weight:700;color:#FBF3E4;text-decoration:none;border:2.5px solid transparent}
+.side nav a:hover{border-color:#555}
+.side nav a[aria-current]{background:var(--y);color:var(--k);border-color:#FBF3E4;box-shadow:3px 3px 0 #FBF3E4}
+.side nav svg{width:20px;height:20px;flex:none}
+.side nav .n{margin-left:auto;background:var(--r);color:#fff;border:2px solid #FBF3E4;border-radius:99px;font-size:12px;padding:0 7px}
+.side .foot{margin-top:auto;border:2.5px dashed #666;border-radius:14px;padding:12px;font-size:13px}
+.side .foot a{color:var(--y)}
+main{padding:18px clamp(14px,3vw,34px) 60px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.top .grow{flex:1}
+.pv{background:var(--y);color:var(--k);border:2.5px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:700;font-size:13.5px}
+.search{border:2.5px solid var(--line);border-radius:999px;padding:8px 16px;background:var(--card);min-height:44px;width:260px;font-size:16px}
+.menu{display:none}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.head p{margin:6px 0 0;max-width:640px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.grid{display:grid;gap:22px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g21{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}.g12{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}
+.pad{padding:18px 20px}
+.mt{margin-top:22px}
+.stat{position:relative}
+.stat small{font-weight:700;font-size:13.5px}
+.stat .n{font-family:'Archivo Black';font-size:40px;line-height:1.1}
+.stat .d{font-size:14px;font-weight:700}
+.stat.c1{background:var(--m);color:var(--k)}.stat.c2{background:var(--l);color:var(--k)}.stat.c3{background:var(--y);color:var(--k)}.stat.c4{background:var(--b);color:#fff}
+.sub{font-size:14px;opacity:.75}
+.list{display:grid}
+.li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:2px dashed var(--soft)}
+.li:last-child{border-bottom:0}
+.li .grow{flex:1}
+.bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end;height:190px;margin-top:14px}
+.bars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px;font-size:13px;font-weight:700}
+.bars i{display:block;width:100%;background:var(--y);border:2.5px solid var(--line);border-radius:10px 10px 4px 4px}
+.bars div:last-child i{background:var(--r)}
+.funnel{display:grid;gap:8px;margin-top:12px}
+.funnel div{display:grid;grid-template-columns:120px minmax(0,1fr) 46px;gap:10px;align-items:center;font-weight:700;font-size:14px}
+.funnel span{height:24px;border:2.5px solid var(--line);border-radius:8px;background:var(--soft);overflow:hidden}
+.funnel span i{display:block;height:100%;background:var(--b)}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-size:13px;padding:10px 12px;border-bottom:3px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:2px solid var(--soft);vertical-align:middle;font-size:15px}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--soft)}
+.scroll{overflow-x:auto}
+.who{display:flex;align-items:center;gap:10px}
+.who b{display:block;line-height:1.2}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.filters button{border:2.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 13px;min-height:40px;font-weight:700;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--k);color:#FBF3E4}
+:root[data-theme=dark] .filters button[aria-pressed=true]{background:var(--y);color:var(--k)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .filters button[aria-pressed=true]{background:var(--y);color:var(--k)}}
+.sel,.inp,textarea.inp{border:2.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);min-height:44px;font-size:16px;width:100%;font-weight:500}
+textarea.inp{min-height:110px;resize:vertical;line-height:1.45}
+label.f{display:grid;gap:4px;font-weight:700;font-size:14px}
+.form{display:grid;gap:14px;align-content:start}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:3px solid var(--line);margin-bottom:20px}
+.tabs button{border:3px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;background:var(--soft);padding:8px 16px;font-weight:700;cursor:pointer;margin-bottom:-3px;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--card);box-shadow:inset 0 -3px 0 var(--card)}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:36px;height:36px;border-radius:50%;border:3px solid var(--line);cursor:pointer}
+.sw button[aria-pressed=true]{outline:3px solid var(--b);outline-offset:2px}
+.pick{display:flex;gap:6px;flex-wrap:wrap}
+.pick button{border:2.5px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;min-height:38px;font-weight:700;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--y);color:var(--k)}
+.tg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:2px dashed var(--soft)}
+.tg .grp{font-size:12px;opacity:.6}
+.sw2{position:relative;width:52px;height:30px;flex:none}
+.sw2 input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer;z-index:1}
+.sw2 span{position:absolute;inset:0;border:2.5px solid var(--line);border-radius:99px;background:var(--soft);transition:background .15s}
+.sw2 span::after{content:'';position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:var(--card);border:2.5px solid var(--line);transition:transform .15s}
+.sw2 input:checked+span{background:var(--m)}
+.sw2 input:checked+span::after{transform:translateX(22px)}
+.sw2 input:focus-visible+span{outline:3px solid var(--b);outline-offset:2px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;font-size:15px}
+.kv dt{font-weight:700;opacity:.7}.kv dd{margin:0}
+.spark{display:flex;gap:3px;align-items:end;height:60px;margin-top:8px}
+.spark i{flex:1;background:var(--b);border:2px solid var(--line);border-radius:4px 4px 0 0;min-height:4px}
+.inbox{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:22px;align-items:start}
+.cv{display:flex;gap:10px;padding:12px;border-bottom:2px solid var(--soft);cursor:pointer;align-items:flex-start;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+.cv:hover,.cv[aria-current]{background:var(--soft)}
+.cv .grow{flex:1}
+.cv .t{font-size:13.5px;opacity:.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--r);border:2px solid var(--line);flex:none;margin-top:6px}
+.msgs{display:flex;flex-direction:column;gap:10px;padding:16px;background:var(--soft);border-radius:14px;max-height:440px;overflow:auto;border:2.5px solid var(--line)}
+.msg{max-width:78%;padding:9px 13px;border:2.5px solid var(--line);border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.msg small{display:block;font-size:12px;font-weight:700;opacity:.7}
+.msg.teacher{align-self:flex-start;background:var(--card);border-bottom-left-radius:4px}
+.msg.bot{align-self:flex-end;background:var(--l);color:var(--k);border-bottom-right-radius:4px}
+.msg.owner{align-self:flex-end;background:var(--y);color:var(--k);border-bottom-right-radius:4px}
+.msg.sys{align-self:center;border-style:dashed;font-size:13px;background:transparent}
+.email{border:3px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;color:#141414}
+.email .eh{background:var(--k);color:#FBF3E4;padding:10px 14px;font-size:13px}
+.email .eb{padding:18px;white-space:pre-wrap;font-size:15px}
+.email .ebrand{font-family:'Archivo Black';font-size:20px;margin-bottom:10px}
+.banner{border:3px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:700;text-align:center}
+.faq{border:2.5px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px;background:var(--card)}
+.log li{padding:8px 0;border-bottom:2px dashed var(--soft);list-style:none;display:flex;gap:12px;flex-wrap:wrap}
+.log{padding:0;margin:0}
+.log time{font-weight:700;font-size:13px;opacity:.7;min-width:120px}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;white-space:pre;line-height:1.45}
+.note{font-size:13px;opacity:.7;margin-top:28px}
+.empty{padding:30px;text-align:center;opacity:.7}
+.pop{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--k);color:#FBF3E4;border:3px solid var(--y);border-radius:14px;padding:12px 18px;font-weight:700;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+.pop.on{opacity:1}
+dialog{border:3px solid var(--line);border-radius:20px;box-shadow:6px 6px 0 var(--line);background:var(--card);color:var(--ink);padding:24px;max-width:min(560px,94vw);width:100%;max-height:90vh}
+dialog::backdrop{background:#0008}
+dialog h2{margin-bottom:6px}
+dialog .acts{margin-top:18px;justify-content:flex-end}
+.sticker{font-family:'Gochi Hand';font-size:20px;background:var(--m);border:3px solid var(--line);border-radius:12px;padding:2px 12px;transform:rotate(-3deg);display:inline-block;box-shadow:3px 3px 0 var(--line);color:var(--k)}
+.inv{position:relative;background:#fff;color:#141414;border:3px solid var(--line);border-radius:18px;box-shadow:5px 5px 0 var(--line);padding:28px;font-size:14.5px;overflow:hidden}
+.inv .ih{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:3px solid #141414;padding-bottom:16px}
+.inv .ilogo{display:flex;align-items:center;gap:10px;font-family:'Archivo Black';font-size:22px}
+.inv .ilogo .mk{width:38px;height:38px;background:#FFC83D;border:3px solid #141414;border-radius:10px;display:grid;place-items:center;transform:rotate(-6deg)}
+.inv .ititle{font-family:'Archivo Black';font-size:28px;text-transform:uppercase;line-height:1}
+.inv .imeta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:16px 0}
+.inv small{display:block;font-weight:700;font-size:12px;opacity:.6}
+.inv dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:0}.inv dt{font-weight:700;opacity:.6;font-size:13px}.inv dd{margin:0}
+.itab{width:100%;border-collapse:collapse}.itab th{background:#141414;color:#FBF3E4;border:0;padding:8px 10px;font-size:12.5px}.itab th:first-child{border-radius:8px 0 0 8px}.itab th:last-child{border-radius:0 8px 8px 0}.itab td{border-bottom:2px solid #F3E8D2;padding:9px 10px;font-size:14px}.itab .num{text-align:right;white-space:nowrap}
+.itot{margin:12px 0 0 auto;max-width:300px;display:grid;gap:4px}.itot div{display:flex;justify-content:space-between;gap:12px}.itot .grand{background:#FFC83D;border:3px solid #141414;border-radius:10px;padding:8px 12px;font-size:17px;margin-top:4px}.itot .grand b{font-family:'Archivo Black';font-weight:400}
+.inotes{margin-top:16px;background:#F3E8D2;border-radius:10px;padding:10px 12px;white-space:pre-wrap;font-size:13.5px}
+.ifoot{margin-top:16px;font-size:12px;opacity:.6}
+.stamp{position:absolute;bottom:110px;left:28px;transform:rotate(-12deg);border:4px solid;border-radius:10px;padding:2px 12px;font-family:'Archivo Black';font-size:26px;opacity:.85;pointer-events:none}
+#printArea{display:none}
+@media print{.app,.pop,dialog,#cb-support-root{display:none!important}#printArea{display:block}#printArea .inv{border:0;box-shadow:none;padding:0}body{background:#fff}}
+:root{--s1:light-dark(#2F4BF0,#6F82FF);--s2:#F2542D}
+.ch{width:100%;display:block;margin-top:10px;overflow:visible}
+.ch .gl{stroke:var(--soft);stroke-width:1.5}.ch .gl.zero{stroke:var(--line);stroke-width:1.5}
+.ch .ax{fill:var(--ink);opacity:.7;font-size:12px;font-weight:700}
+.ch .l1{fill:none;stroke:var(--s1);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.ch .l1.dash{stroke-dasharray:6 5;opacity:.8}
+.ch .dot1{fill:var(--s1);stroke:var(--card);stroke-width:2}
+.ch .lbl{fill:var(--ink);font-size:13px;font-weight:700}
+.ch .cross{stroke:var(--ink);stroke-width:1;opacity:.5}
+.ch .f1{fill:var(--s1)}.ch .f2{fill:var(--s2)}
+.ch .bar:hover rect,.ch .bar:focus rect{opacity:.85}.ch .bar:focus{outline:none}.ch .bar:focus rect:last-child{stroke:var(--b);stroke-width:2}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:700}.lg span{display:inline-flex;align-items:center;gap:6px}
+.lg .sq{width:12px;height:12px;border-radius:3px;display:inline-block}.lg .sq.s1{background:var(--s1)}.lg .sq.s2{background:var(--s2)}
+.ln{display:inline-block;width:16px;height:0;border-top:2.5px solid var(--s1);vertical-align:middle;margin-right:6px}.ln.dash{border-top-style:dashed}.ln.c1{border-color:var(--s1)}.ln.c2{border-color:var(--s2)}
+.tip{position:fixed;display:none;z-index:30;background:var(--card);color:var(--ink);border:2.5px solid var(--line);border-radius:12px;box-shadow:3px 3px 0 var(--line);padding:8px 12px;font-size:13px;pointer-events:none}
+.tip b{font-size:14px}.tip span{opacity:.7}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.g21,.g12{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{position:fixed;inset:0 auto 0 0;width:250px;z-index:8;transform:translateX(-105%);transition:transform .2s}.side.open{transform:none;box-shadow:6px 0 0 #0006}.menu{display:inline-flex}.search{width:100%;order:9}.inbox{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.g4,.g3,.g2{grid-template-columns:minmax(0,1fr)}.stat .n{font-size:32px}.tg{grid-template-columns:minmax(0,1fr) auto}.tg .ren{grid-column:1/-1}
+table.stack{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--soft)}.stack td{display:flow-root;border:0;padding:3px 8px;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:700;font-size:12.5px;opacity:.7}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+<aside class="side" id="side">
+  <div class="logo"><span class="mk"><svg viewBox="0 0 32 32" width="26" height="26"><rect x="6" y="20" width="20" height="6" rx="2" fill="#2F4BF0" stroke="#141414" stroke-width="2"/><rect x="8" y="13" width="17" height="6" rx="2" fill="#F2542D" stroke="#141414" stroke-width="2"/><rect x="7" y="6" width="15" height="6" rx="2" fill="#fff" stroke="#141414" stroke-width="2"/></svg></span><div>ClassBase<small>Owner console</small></div></div>
+  <nav id="nav" aria-label="Admin"></nav>
+  <div class="foot">Preview mode: sample customers, saved only in this browser. Nothing is charged or emailed.<br><button class="btn sm" id="reset" style="margin-top:8px;background:transparent;color:#FBF3E4;border-color:#FBF3E4;box-shadow:none">Reset sample data</button></div>
+</aside>
+<main>
+  <div class="top">
+    <button class="btn sm menu" id="menu" aria-label="Open menu">Menu</button>
+    <span class="pv">Preview mode</span>
+    <div class="grow"></div>
+    <input class="search" id="q" type="search" placeholder="Find a teacher, email or school" aria-label="Find a teacher">
+    <button class="btn y sm" data-act="newTeacher">+ New teacher</button>
+  </div>
+  <div id="view"></div>
+  <p class="note">Sample teachers, schools and conversations for the prototype. Real accounts, payments and email need the backend described under Backend notes.</p>
+</main>
+</div>
+<div class="pop" id="pop" role="status"></div>
+<dialog id="dlg"></dialog>
+<div id="printArea"></div>
+<script src="/assets/support-chat.js" data-preview defer></script>
+<script>
+{
+/* ================= helpers ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5;
+const T0=(()=>{const d=new Date();d.setHours(12,0,0,0);return d.getTime()})();
+const ago=n=>T0-n*DAY;
+const fmt=t=>t?new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'–';
+const fmtY=t=>t?new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'–';
+const fmtT=t=>new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const rel=t=>{const d=Math.round((T0-t)/DAY);return d<=0?'Today':d===1?'Yesterday':d<30?d+' days ago':d<60?'1 month ago':Math.round(d/30)+' months ago'};
+const daysTo=t=>Math.ceil((t-T0)/DAY);
+const money=n=>'$'+n.toLocaleString(undefined,{maximumFractionDigits:0});
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v??d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function toast(t){const p=$('pop');p.textContent=t;p.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>p.classList.remove('on'),2200)}
+const PRICE=25, TRIAL_DAYS=30;
+const COLS=['#FFC83D','#8EE6A6','#B9A6FF','#FF9EC7','#9ED8FF','#FFB38A'];
+const STATUS={trial:'Free trial',active:'Paying',past_due:'Past due',paused:'Paused',canceled:'Canceled',comped:'Comped'};
+
+/* Keep in sync with NAV and PRESETS in public/teacher/index.html */
+const HUBNAV=[
+['Daily',[['today','Today Studio'],['active','Active Classroom'],['warmups','Warm ups'],['todo','To Do List']]],
+['Students',[['students','Roster'],['studentview','Student View'],['requests','Account Requests'],['seating','Seating Charts']]],
+['Grades',[['grades','Grades'],['submissions','Assignment Submissions'],['cfas','CFAs'],['insights','Strengths & Weaknesses']]],
+['Behavior',[['behavior','Praises / Demerits'],['sotm','Student of the Month'],['gamification','Gamification']]],
+['Play & share',[['games','Arcade'],['qbank','Question Bank'],['feed','Class feed']]],
+['Plan',[['planner','Course Planner'],['calendar','Calendar'],['subplans','Sub Plans'],['school','School & Prep']]],
+['Resources',[['resources','Design Resources'],['google','Google Workspace'],['sitepages','Site Pages']]],
+['Account',[['features','My tabs'],['billing','Plan & billing']]]];
+const PRESETS={Everything:[],Essentials:['active','warmups','todo','requests','submissions','cfas','insights','sotm','gamification','games','qbank','calendar','subplans','school','resources','google','sitepages'],'Behavior and games':['submissions','cfas','insights','subplans','school','resources','google','sitepages','planner'],'Grades and data':['active','sotm','gamification','games','qbank','feed','sitepages','resources']};
+const LOCKED=['today','features','billing'];
+const GRADES=['K','1','2','3','4','5','6','7','8','9','10','11','12'];
+
+/* ================= sample data ================= */
+function sample(){
+  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const pick=a=>a[Math.floor(rnd()*a.length)];const between=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+  const FN=['Maria','James','Alicia','David','Priya','Marcus','Jen','Carlos','Hannah','Andre','Leah','Tom','Rosa','Kevin','Grace','Luis','Nina','Ben','Tasha','Omar','Claire','Victor','Dana','Eli','Monica','Sam','Rachel','Jorge','Kim','Derek','Ivy','Nate','Paula','Raj','Sofia','Greg','Tanya','Hector','Lily','Mike','Erin','Ahmed','Beth','Diego','Wendy','Jay','Olivia','Frank'];
+  const LN=['Lopez','Kim','Nguyen','Patel','Johnson','Garcia','Brooks','Rivera','Chen','Walker','Ortiz','Bell','Reyes','Shah','Turner','Morales','Price','Flores','Hughes','Ramos','Ward','Diaz','Foster','Cruz','Hayes','Long','Ruiz','Myers','Ford','Silva','Grant','Pham','Cole','Vega','Stone','Marsh','Park','Lane','West','Banks','Rowe','Haddad','Moss','Soto','Wolfe','Reed','Ali','Dunn'];
+  const SCH=[['Roosevelt High','Bay Unified'],['Lincoln Middle','Bay Unified'],['Cesar Chavez High','Valley USD'],['Westview Elementary','Valley USD'],['Oak Grove Middle','Northside ISD'],['Harbor View High','Coastal USD'],['Maple Ridge Elementary','Northside ISD'],['Del Norte High','Valley USD']];
+  const SUBJ=[['Art','Art 1'],['Graphic Design','Graphic Design 1'],['Math','Algebra 1'],['English','English 9'],['Science','Biology'],['History','US History'],['Spanish','Spanish 1'],['Computer Science','Intro to CS'],['Music','Band'],['Science','Chemistry']];
+  const plan=[...Array(26).fill('active'),...Array(12).fill('trial'),'past_due','past_due','paused','paused','paused','canceled','canceled','canceled','comped','comped'];
+  const teachers=plan.map((st,i)=>{
+    const first=FN[i],last=LN[i],[school,district]=pick(SCH),sj=pick(SUBJ);const title=pick(['Mr.','Ms.','Mrs.','Dr.','Mx.']);
+    let signup=st==='trial'?between(1,29):st==='paused'?between(35,80):st==='canceled'?between(90,260):between(40,330);
+    if(i<4&&st==='active')signup=between(31,36);
+    const trialEnds=ago(signup)+TRIAL_DAYS*DAY;
+    const t={id:'t'+(i+1),first,last,title,callme:title+' '+last,email:(first[0]+last).toLowerCase()+'@'+school.toLowerCase().replace(/[^a-z]/g,'').slice(0,10)+'.edu',school,district,
+      grades:school.includes('High')?['9','10','11','12'].filter(()=>rnd()>.35):school.includes('Middle')?['6','7','8']:['3','4','5'],subjects:[sj[0]],color:pick(COLS),status:st,plan:'teacher',schoolId:null,
+      signup:ago(signup),trialEnds,paidSince:null,canceledAt:null,compReason:'',card:null,
+      lastActive:ago(st==='active'||st==='past_due'?between(0,6):st==='trial'?between(0,9):st==='comped'?between(0,4):between(18,70)),
+      logins30:st==='active'?between(10,28):st==='trial'?between(2,18):st==='past_due'?between(4,12):between(0,2),games:between(0,40),grades30:between(0,220),
+      periods:Array.from({length:between(2,6)},(_,k)=>({name:'Period '+(k+1),course:sj[1],code:(sj[0].slice(0,3)+between(100,999)).toUpperCase(),n:between(14,32)})),
+      hidden:[...PRESETS[pick(['Essentials','Essentials','Everything','Behavior and games','Grades and data'])]],names:{},scale:pick(['letter','letter','points']),notes:'',tags:[]};
+    if(st==='active'||st==='past_due'||st==='canceled'){t.paidSince=trialEnds;t.card={brand:pick(['Visa','Mastercard','Amex']),last4:String(between(1000,9999)),exp:between(1,12)+'/'+between(27,30)}}
+    if(st==='canceled')t.canceledAt=ago(between(4,55));
+    if(st==='past_due'){t.failedAt=ago(between(1,5))}
+    if(st==='comped')t.compReason=i%2?'Beta tester':'Ambassador at '+school;
+    if(st==='trial'&&t.logins30<5)t.tags.push('Low activity');
+    return t});
+  teachers[0].notes='Asked about a district plan for her whole department.';
+  // a school plan: 4 teachers at Lincoln Middle covered by one invoice
+  const schools=[{id:'s1',name:'Lincoln Middle',district:'Bay Unified',contact:'Principal Ward',email:'office@lincolnms.edu',seats:6,monthly:120,renews:T0+between(40,120)*DAY,status:'active',note:'Sample quote: 6 seats on one invoice'}];
+  teachers.filter(t=>t.status==='active').slice(4,8).forEach(t=>{t.plan='school';t.schoolId='s1';t.school='Lincoln Middle';t.district='Bay Unified';t.email=t.email.split('@')[0]+'@lincolnms.edu'});
+  const leads=[{id:'l1',name:'Del Norte High',contact:'Asst. Principal Soto',email:'asoto@delnorte.edu',teachers:14,at:ago(2),stage:'New'},{id:'l2',name:'Northside ISD',contact:'Curriculum office',email:'curriculum@northside.org',teachers:60,at:ago(9),stage:'Quote sent'}];
+  const templates=[
+    {id:'welcome',name:'Welcome',auto:'On sign up',subject:'Welcome to ClassBase, {callme}!',body:'Hi {first},\n\nYour ClassBase hub is ready. You have 30 days free with every feature, so set up your classes, invite students with your class codes and try a game on Friday.\n\nReply to this email or use the chat in your hub if you get stuck. I read every message.\n\nTyler\nClassBase'},
+    {id:'trial7',name:'Trial ends in 7 days',auto:'7 days before trial ends',subject:'One week left in your free month',body:'Hi {first},\n\nYour free trial ends on {trial_end} ({days_left} days). Add a card in Plan & billing to keep everything running for $25/month. If you do nothing, your account pauses and your classes stay saved.\n\nTyler'},
+    {id:'trial2',name:'Trial ends in 2 days',auto:'2 days before trial ends',subject:'Your free month ends {trial_end}',body:'Hi {first},\n\nJust a heads-up: your trial ends on {trial_end}. Add a card any time in Plan & billing to keep your hub, grades and games.\n\nTyler'},
+    {id:'paused',name:'Trial ended (paused)',auto:'When a trial ends without a card',subject:'Your ClassBase hub is paused (nothing is lost)',body:'Hi {first},\n\nYour free month is over, so your hub is paused. Every class, grade and game is saved. Add a card in Plan & billing to pick up right where you left off.\n\nTyler'},
+    {id:'failed',name:'Payment failed',auto:'When a charge fails',subject:'Your ClassBase payment did not go through',body:'Hi {first},\n\nYour last $25 payment was declined. Please update your card in Plan & billing so your hub stays on.\n\nTyler'},
+    {id:'winback',name:'Win-back',auto:'',subject:'We saved your classes, {first}',body:'Hi {first},\n\nIt has been a while! Your classes are still saved in ClassBase, and we have added new games since you left. Come back any time.\n\nTyler'},
+    {id:'news',name:'Product update',auto:'',subject:'New in ClassBase this month',body:'Hi {first},\n\nHere is what is new in your hub this month:\n\n• \n• \n\nTyler'}];
+  const auto={welcome:true,trial7:true,trial2:true,paused:true,failed:true,receipt:true};
+  const sent=[{at:ago(6),subject:'New in ClassBase this month',to:'All paying (26)',n:26},{at:ago(13),subject:'Welcome to ClassBase, {callme}!',to:'Automatic: 3 new sign-ups',n:3}];
+  const audit=[{at:ago(3),who:'Tyler',what:'Extended trial by 7 days',tid:'t30'},{at:ago(8),who:'Tyler',what:'Comped account (Beta tester)',tid:'t46'},{at:ago(12),who:'Tyler',what:'Created school plan for Lincoln Middle (6 seats)',tid:null}];
+  return {v:1,teachers,schools,leads,templates,auto,sent,audit,announces:[]};
+}
+function sampleConvos(D){
+  const t=id=>D.teachers.find(x=>x.id===id);const tt=id=>({name:t(id).callme,email:t(id).email,school:t(id).school});
+  const m=(from,text,h)=>({from,text,at:T0-h*36e5});
+  return {convos:[
+    {id:'cv1',teacherId:'t29',teacher:tt('t29'),status:'open',adminUnread:true,teacherUnread:false,msgs:[m('bot',"Hi! I'm the ClassBase helper. Ask me anything about your hub.",5),m('teacher','Can I import my roster from Google Classroom?',5),m('bot',"I'm not sure about that one. Want me to pass it to Tyler? You will get the answer right here.",5),m('teacher','yes please',4.9),m('sys','Passed to Tyler. You will see the reply here and by email.',4.9)],lastBotMiss:true},
+    {id:'cv2',teacherId:'t39',teacher:tt('t39'),status:'open',adminUnread:true,teacherUnread:false,msgs:[m('teacher','My card was declined but I have money in the account. Will I lose my grades?',20),m('bot','Open Plan & billing in the left menu (under Account). You can add or change a card there and download receipts for reimbursement.',20),m('teacher','I would like to talk to Tyler.',19.8),m('sys','Passed to Tyler. You will see the reply here and by email.',19.8)]},
+    {id:'cv3',teacherId:'t31',teacher:tt('t31'),status:'bot',adminUnread:false,teacherUnread:false,msgs:[m('teacher','How do students join my class?',30),m('bot','Each period has a class code. Students open the Student Hub, choose Join a class and type the code. They never need an email or a payment.',30),m('teacher','perfect thanks',29.9)]},
+    {id:'cv4',teacherId:'t1',teacher:tt('t1'),status:'closed',adminUnread:false,teacherUnread:false,msgs:[m('teacher','Do you do pricing for a whole department? There are 8 of us.',70),m('sys','Passed to Tyler.',70),m('owner','Yes! I can set up one invoice for your department. What school email should the quote go to?',66),m('teacher','Our office manager, I will send it over. Thanks!',60)]},
+    {id:'cv5',teacherId:'t33',teacher:tt('t33'),status:'bot',adminUnread:false,teacherUnread:false,msgs:[m('teacher','can i print report cards',48),m('bot',"I'm not sure about that one. Want me to pass it to Tyler? You will get the answer right here.",48)],lastBotMiss:true}
+  ]};
+}
+
+/* ================= state ================= */
+let D=load('cb-admin',null);
+if(!D||D.v!==1){D=sample();store('cb-admin',D)}
+let MIGRATE=!D.invoices;
+if(!load('cb-support',null))store('cb-support',sampleConvos(D));
+const save=()=>store('cb-admin',D);
+const tById=id=>D.teachers.find(t=>t.id===id);
+const ui={f:'all',sort:'new',ctab:'setup',ib:'needs',cv:null,sel:new Set(),q:'',seg:'trial7d',tpl:'trial7',to:null};
+const support=()=>load('cb-support',{convos:[]});
+const botCfg=()=>{const b=load('cb-bot',null);const d=window.CBChat?window.CBChat.DEFAULT_BOT:{on:true,name:'ClassBase helper',owner:'Tyler',greeting:'',hours:'',faq:[]};return b?{...d,...b}:JSON.parse(JSON.stringify(d))};
+function log(what,tid){D.audit.unshift({at:Date.now(),who:'Tyler',what,tid:tid||null});save()}
+
+/* ================= metrics ================= */
+const isPaying=t=>(t.status==='active'||t.status==='past_due');
+const indivPaying=()=>D.teachers.filter(t=>isPaying(t)&&t.plan!=='school');
+const schoolMRR=()=>D.schools.filter(s=>s.status==='active').reduce((a,s)=>a+s.monthly,0);
+const mrr=()=>indivPaying().length*PRICE+schoolMRR();
+function mrrAt(time){const n=D.teachers.filter(t=>t.plan!=='school'&&t.paidSince&&t.paidSince<=time&&(!t.canceledAt||t.canceledAt>time)&&t.status!=='comped').length;return n*PRICE+(time>ago(75)?schoolMRR():0)}
+function conversion(){const ended=D.teachers.filter(t=>t.trialEnds<=T0&&t.trialEnds>ago(120)&&t.status!=='comped');const won=ended.filter(t=>t.paidSince).length;return {won,total:ended.length,pct:ended.length?Math.round(won/ended.length*100):0}}
+function churn(){const c=D.teachers.filter(t=>t.canceledAt&&t.canceledAt>ago(30)).length;const base=indivPaying().length+c;return {c,pct:base?(c/base*100):0}}
+const trials=()=>D.teachers.filter(t=>t.status==='trial');
+const ending=(n=7)=>trials().filter(t=>daysTo(t.trialEnds)<=n).sort((a,b)=>a.trialEnds-b.trialEnds);
+const students=t=>t.periods.reduce((a,p)=>a+(+p.n||0),0);
+const health=t=>{if(t.status==='canceled'||t.status==='paused')return['Inactive','var(--soft)'];const s=t.logins30+(t.games>5?4:0)-(daysTo(t.lastActive)<-7?8:0);return s>=16?['Healthy','var(--m)']:s>=7?['OK','var(--y)']:['At risk','var(--r)']};
+const unreadCount=()=>support().convos.filter(c=>c.adminUnread).length;
+
+/* ================= nav ================= */
+const I={overview:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',customers:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',inbox:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z"/>',email:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',announce:'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM17 8a5 5 0 0 1 0 8"/>',bot:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01"/>',schools:'<path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-5h6v5"/>',invoices:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h5"/>',finance:'<path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-7"/>',audit:'<path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/>',backend:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'};
+const NAV=[['overview','Overview'],['customers','Customers'],['inbox','Support inbox'],['email','Email'],['announce','Announcements'],['bot','Chat bot'],['finance','Finance'],['schools','Schools & districts'],['invoices','Invoices'],['audit','Audit log'],['backend','Backend notes']];
+const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+function nav(cur){const u=unreadCount();$('nav').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" ${k===cur?'aria-current="page"':''}>${ic(k)}${l}${k==='inbox'&&u?`<span class="n">${u}</span>`:''}</a>`).join('')}
+
+/* ================= shared bits ================= */
+const av=t=>`<span class="av" style="background:${esc(t.color||'#FFC83D')}">${esc((t.first[0]||'')+(t.last[0]||''))}</span>`;
+const chipS=t=>t.plan==='school'&&isPaying(t)?'<span class="chip s-school">School plan</span>':`<span class="chip s-${t.status}">${STATUS[t.status]}</span>`;
+function nextDate(t){if(t.status==='trial')return 'Trial ends '+fmt(t.trialEnds)+` (${daysTo(t.trialEnds)}d)`;if(t.status==='active'&&t.plan!=='school'){let d=t.paidSince;while(d<=T0)d+=30*DAY;return 'Renews '+fmt(d)}if(t.status==='past_due')return 'Retrying payment';if(t.status==='canceled')return 'Canceled '+fmt(t.canceledAt);if(t.status==='paused')return 'Paused since '+fmt(t.trialEnds);if(t.status==='comped')return 'Free: '+t.compReason;return 'Covered by school'}
+function matchQ(t){const q=ui.q;return !q||[t.first,t.last,t.callme,t.email,t.school,t.district].join(' ').toLowerCase().includes(q)}
+function custTable(list,opts={}){
+  if(!list.length)return '<div class="empty">No teachers match.</div>';
+  return `<div class="scroll"><table class="stack"><thead><tr>${opts.sel?'<th><span class="sub">Pick</span></th>':''}<th>Teacher</th><th>School</th><th>Status</th><th>Billing</th><th>Last active</th><th>Students</th></tr></thead><tbody>${list.map(t=>`<tr data-open="${t.id}">${opts.sel?`<td><input type="checkbox" aria-label="Select ${esc(t.first)}" data-pick="${t.id}" ${ui.sel.has(t.id)?'checked':''} style="width:20px;height:20px"></td>`:''}<td><div class="who">${av(t)}<div><b>${esc(t.callme)}</b><span class="sub">${esc(t.email)}</span></div></div></td><td>${esc(t.school)}<br><span class="sub">${esc(t.district)}</span></td><td>${chipS(t)}${t.tags.map(g=>` <span class="chip">${esc(g)}</span>`).join('')}</td><td>${nextDate(t)}</td><td>${rel(t.lastActive)}</td><td>${students(t)}</td></tr>`).join('')}</tbody></table></div>`}
+
+/* ================= views ================= */
+const V={};
+V.overview=()=>{
+  const paying=indivPaying().length,seats=D.teachers.filter(t=>t.plan==='school'&&isPaying(t)).length,tr=trials().length,cv=conversion(),ch=churn();
+  const months=[5,4,3,2,1,0].map(k=>{const d=new Date(T0);d.setMonth(d.getMonth()-k+1,0);const end=k===0?T0:d.getTime();return [new Date(end).toLocaleDateString(undefined,{month:'short'}),mrrAt(end)]});
+  const mx=Math.max(...months.map(m=>m[1]),1);
+  const signups=D.teachers.filter(t=>t.signup>ago(30)).length;
+  const end7=ending(7);
+  const pd=D.teachers.filter(t=>t.status==='past_due');
+  const conv=support().convos.filter(c=>c.adminUnread);
+  const quiet=D.teachers.filter(t=>(t.status==='active'||t.status==='trial')&&t.lastActive<ago(6));
+  return `<div class="head"><div><h1>Good ${new Date().getHours()<12?'morning':'afternoon'}, <span class="serif">Tyler</span></h1><p>${paying} paying teachers and ${tr} on free trials. ${end7.length} trial${end7.length===1?'':'s'} end this week${conv.length?` and ${conv.length} teacher${conv.length===1?' is':'s are'} waiting on you in the inbox`:''}.</p></div><div class="acts"><a class="btn" href="#email">Email teachers</a><a class="btn b" href="#inbox">Open inbox</a></div></div>
+  <div class="grid g4">
+    <a class="box pad stat c1" href="#customers" data-filter="paying" style="text-decoration:none"><small>Paying subscribers</small><div class="n">${paying}</div><div class="d">+ ${seats} school seats</div></a>
+    <a class="box pad stat c2" href="#customers" data-filter="trial" style="text-decoration:none"><small>On free trial</small><div class="n">${tr}</div><div class="d">${signups} new sign-ups in 30 days</div></a>
+    <div class="box pad stat c3"><small>Monthly revenue (MRR)</small><div class="n">${money(mrr())}</div><div class="d">${money(mrr()*12)} a year at this rate</div></div>
+    <div class="box pad stat c4"><small>Trial to paid</small><div class="n">${cv.pct}%</div><div class="d">${cv.won} of ${cv.total} trials, last 120 days · churn ${ch.pct.toFixed(1)}%/mo</div></div>
+  </div>
+  <div class="grid g21 mt">
+    <div class="box pad"><div class="row" style="justify-content:space-between"><h2>Monthly revenue</h2><span class="sub">Individual plans at $25 plus school invoices</span></div>
+      <div class="bars">${months.map(m=>`<div><span>${money(m[1])}</span><i style="height:${Math.max(4,m[1]/mx*100)}%"></i><span>${esc(m[0])}</span></div>`).join('')}</div></div>
+    <div class="box pad"><h2>Where teachers are</h2><div class="funnel">${[['Free trial',tr,'var(--l)'],['Paying',paying,'var(--m)'],['School plan',seats,'#9ED8FF'],['Past due',pd.length,'var(--r)'],['Paused',D.teachers.filter(t=>t.status==='paused').length,'var(--soft)'],['Canceled',D.teachers.filter(t=>t.status==='canceled').length,'var(--k)'],['Comped',D.teachers.filter(t=>t.status==='comped').length,'var(--y)']].map(([l,n,c])=>`<div><b>${l}</b><span><i style="width:${n/D.teachers.length*100}%;background:${c}"></i></span><b>${n}</b></div>`).join('')}</div></div>
+  </div>
+  <div class="grid g3 mt">
+    <div class="box pad"><h2>Trials ending soon</h2><p class="sub">Nudge them before day 30.</p><div class="list">${end7.length?end7.map(t=>`<div class="li">${av(t)}<div class="grow"><b>${esc(t.callme)}</b><div class="sub">${daysTo(t.trialEnds)<=0?'Ends today':'In '+daysTo(t.trialEnds)+' days'} · ${t.logins30} logins</div></div><button class="btn sm" data-mail="${t.id}" data-tplid="trial2">Email</button></div>`).join(''):'<p class="sub">None this week.</p>'}</div></div>
+    <div class="box pad"><h2>Needs attention</h2><div class="list">${D.invoices.filter(v=>invStatus(v)==='overdue').map(v=>`<div class="li"><span class="av" style="background:var(--r);color:#fff">$</span><div class="grow"><b>${esc(v.num)} overdue</b><div class="sub">${esc(v.billTo.name)} · ${money2(invTot(v).total)} was due ${fmt(v.due)}</div></div><button class="btn sm" data-inv="${v.id}">Open</button></div>`).join('')}${pd.map(t=>`<div class="li">${av(t)}<div class="grow"><b>${esc(t.callme)}</b><div class="sub">Payment failed ${rel(t.failedAt).toLowerCase()}</div></div><button class="btn sm" data-open="${t.id}">Open</button></div>`).join('')}${quiet.slice(0,4).map(t=>`<div class="li">${av(t)}<div class="grow"><b>${esc(t.callme)}</b><div class="sub">${STATUS[t.status]}, quiet for ${Math.round((T0-t.lastActive)/DAY)} days</div></div><button class="btn sm" data-open="${t.id}">Open</button></div>`).join('')}</div></div>
+    <div class="box pad"><h2>Support inbox</h2><div class="list">${conv.length?conv.map(c=>`<div class="li"><span class="dot"></span><div class="grow"><b>${esc(c.teacher.name)}</b><div class="sub">${esc((c.msgs.filter(m=>m.from==='teacher').pop()||{text:''}).text).slice(0,80)}</div></div><button class="btn sm" data-cv="${c.id}">Reply</button></div>`).join(''):'<p class="sub">All caught up.</p>'}</div></div>
+  </div>
+  <div class="box pad mt"><div class="row" style="justify-content:space-between"><h2>Newest teachers</h2><a class="btn sm" href="#customers">All customers</a></div>${custTable([...D.teachers].sort((a,b)=>b.signup-a.signup).slice(0,5))}</div>`};
+
+V.customers=()=>{
+  const groups=[['all','All'],['paying','Paying'],['trial','Free trial'],['ending','Trial ends ≤ 7 days'],['past_due','Past due'],['paused','Paused'],['canceled','Canceled'],['comped','Comped'],['school','School plan']];
+  const by={all:()=>true,paying:t=>isPaying(t)&&t.plan!=='school',trial:t=>t.status==='trial',ending:t=>t.status==='trial'&&daysTo(t.trialEnds)<=7,past_due:t=>t.status==='past_due',paused:t=>t.status==='paused',canceled:t=>t.status==='canceled',comped:t=>t.status==='comped',school:t=>t.plan==='school'};
+  const sorts={new:(a,b)=>b.signup-a.signup,active:(a,b)=>b.lastActive-a.lastActive,name:(a,b)=>a.last.localeCompare(b.last),trial:(a,b)=>a.trialEnds-b.trialEnds};
+  const list=D.teachers.filter(by[ui.f]).filter(matchQ).sort(sorts[ui.sort]);
+  return `<div class="head"><div><h1>Customers</h1><p>Every teacher account. Open one to change their hub, billing and setup.</p></div><div class="acts"><button class="btn" data-act="csv">Copy CSV</button><button class="btn b" data-act="mailSel" ${ui.sel.size?'':'disabled'}>Email ${ui.sel.size||''} selected</button><button class="btn y" data-act="newTeacher">+ New teacher</button></div></div>
+  <div class="filters" role="group" aria-label="Filter">${groups.map(([k,l])=>`<button aria-pressed="${ui.f===k}" data-f="${k}">${l} <span class="sub">${D.teachers.filter(by[k]).length}</span></button>`).join('')}<span style="flex:1"></span><label class="sub" for="sortSel">Sort</label><select id="sortSel" class="sel" style="width:auto">${[['new','Newest'],['active','Last active'],['name','Last name'],['trial','Trial ending']].map(([k,l])=>`<option value="${k}" ${ui.sort===k?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div class="box pad">${ui.q?`<p class="sub">Matching “${esc(ui.q)}”</p>`:''}${custTable(list,{sel:true})}</div>`};
+
+/* ---------- customer detail ---------- */
+function teacherView(id){
+  const t=tById(id);if(!t)return '<div class="empty">That teacher was not found. <a href="#customers">Back to customers</a></div>';
+  const tabs=[['setup','Hub setup'],['tabs','Hub tabs'],['billing','Billing'],['activity','Activity'],['support','Messages'],['notes','Notes']];
+  const body={setup:tSetup,tabs:tTabs,billing:tBilling,activity:tActivity,support:tSupport,notes:tNotes}[ui.ctab](t);
+  return `<p><a href="#customers">← Customers</a></p><div class="head"><div class="who">${av(t).replace('class="av"','class="av" style="width:64px;height:64px;font-size:22px;background:'+esc(t.color)+'"')}<div><h1 style="font-size:clamp(26px,3.4vw,38px)">${esc(t.callme)}</h1><p>${esc(t.first+' '+t.last)} · ${esc(t.email)} · ${esc(t.school)} ${chipS(t)}</p></div></div>
+  <div class="acts"><button class="btn" data-act="viewAs" data-id="${t.id}">View as teacher</button><button class="btn" data-mail="${t.id}">Email</button><button class="btn b" data-act="msgT" data-id="${t.id}">Message in hub</button></div></div>
+  <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${ui.ctab===k}" data-ctab="${k}">${l}</button>`).join('')}</div>${body}`}
+
+function tSetup(t){
+  return `<form class="form" id="setupF" data-id="${t.id}"><div class="grid g2">
+  <div class="box pad form"><h2>Profile</h2>
+    <div class="grid g3" style="gap:12px"><label class="f">Title<select class="sel" name="title">${['Mr.','Ms.','Mrs.','Mx.','Dr.',''].map(x=>`<option ${t.title===x?'selected':''} value="${x}">${x||'None'}</option>`).join('')}</select></label><label class="f">First name<input class="inp" name="first" value="${esc(t.first)}" required></label><label class="f">Last name<input class="inp" name="last" value="${esc(t.last)}"></label></div>
+    <label class="f">Students call them<input class="inp" name="callme" value="${esc(t.callme)}"></label>
+    <label class="f">Email<input class="inp" type="email" name="email" value="${esc(t.email)}"></label>
+    <div class="grid g2" style="gap:12px"><label class="f">School<input class="inp" name="school" value="${esc(t.school)}"></label><label class="f">District<input class="inp" name="district" value="${esc(t.district)}"></label></div>
+    <div><b style="font-size:14px">Hub color</b><div class="sw" style="margin-top:6px">${COLS.map(c=>`<button type="button" style="background:${c}" aria-label="Color ${c}" aria-pressed="${t.color===c}" data-color="${c}"></button>`).join('')}</div></div>
+  </div>
+  <div class="box pad form"><h2>Teaching</h2>
+    <div><b style="font-size:14px">Grades</b><div class="pick" style="margin-top:6px">${GRADES.map(g=>`<button type="button" aria-pressed="${t.grades.includes(g)}" data-grade="${g}">${g}</button>`).join('')}</div></div>
+    <label class="f">Subjects (comma separated)<input class="inp" name="subjects" value="${esc(t.subjects.join(', '))}"></label>
+    <label class="f">Grading scale<select class="sel" name="scale"><option value="letter" ${t.scale==='letter'?'selected':''}>Letter grades (A–F, weighted categories)</option><option value="points" ${t.scale==='points'?'selected':''}>Total points</option></select></label>
+    <div><div class="row" style="justify-content:space-between"><b style="font-size:14px">Class periods</b><button type="button" class="btn sm" data-act="addPer">+ Period</button></div>
+    <div class="scroll"><table style="margin-top:6px"><thead><tr><th>Name</th><th>Course</th><th>Code</th><th>Students</th><th></th></tr></thead><tbody>${t.periods.map((p,i)=>`<tr style="cursor:default"><td><input class="inp" aria-label="Period name" data-per="${i}" data-k="name" value="${esc(p.name)}"></td><td><input class="inp" aria-label="Course" data-per="${i}" data-k="course" value="${esc(p.course)}"></td><td><input class="inp" aria-label="Class code" data-per="${i}" data-k="code" value="${esc(p.code)}" style="width:110px"></td><td><input class="inp" aria-label="Students" type="number" min="0" data-per="${i}" data-k="n" value="${p.n}" style="width:84px"></td><td><button type="button" class="btn sm" aria-label="Remove period" data-delper="${i}">✕</button></td></tr>`).join('')}</tbody></table></div></div>
+  </div></div>
+  <div class="row"><button class="btn r" type="submit">Save setup</button><span class="sub">Saves to their account. Their hub picks it up the next time it loads.</span></div></form>`}
+
+function tTabs(t){
+  return `<div class="grid g21"><div class="box pad"><div class="row" style="justify-content:space-between"><h2>Tabs in their hub</h2><span class="sub">${HUBNAV.flatMap(g=>g[1]).length-t.hidden.length} on</span></div>
+  <p class="sub">The same switches the teacher sees under My tabs. Rename a tab to change its label in their sidebar.</p>
+  ${HUBNAV.map(([g,items])=>`<h3 style="margin-top:14px">${esc(g)}</h3>${items.map(([k,l])=>`<div class="tg"><div><b>${esc(t.names[k]||l)}</b>${t.names[k]?`<div class="grp">Default: ${esc(l)}</div>`:''}</div><input class="inp ren" aria-label="Rename ${esc(l)}" placeholder="Rename…" data-rename="${k}" value="${esc(t.names[k]||'')}"><label class="sw2" title="${LOCKED.includes(k)?'Always on':''}"><input type="checkbox" aria-label="Show ${esc(l)}" data-tab="${k}" ${t.hidden.includes(k)?'':'checked'} ${LOCKED.includes(k)?'disabled':''}><span></span></label></div>`).join('')}`).join('')}</div>
+  <div class="box pad" style="align-self:start"><h2>Presets</h2><p class="sub">Replace their tab choices with a starting set.</p><div class="form">${Object.keys(PRESETS).map(p=>`<button class="btn" data-preset="${esc(p)}">${esc(p)} <span class="sub">${HUBNAV.flatMap(g=>g[1]).length-PRESETS[p].length} tabs</span></button>`).join('')}<button class="btn sm" data-act="clearNames">Clear all renames</button></div></div></div>`}
+
+function payments(t){if(!t.paidSince||t.plan==='school')return [];const out=[];let d=t.paidSince;const end=t.canceledAt||T0;while(d<=end){out.push({at:d,amt:PRICE,ok:true,refunded:(t.refunds||[]).includes(d)});d+=30*DAY}if(t.status==='past_due'&&out.length)out[out.length-1].ok=false;return out.reverse()}
+function tBilling(t){
+  const pays=payments(t);
+  const acts=[];
+  if(t.status==='trial')acts.push(['extend','Extend trial'],['convert','Mark as paid'],['comp','Comp account']);
+  if(t.status==='paused')acts.push(['extend','Reopen trial'],['convert','Mark as paid'],['comp','Comp account']);
+  if(t.status==='active'&&t.plan!=='school')acts.push(['comp','Comp account'],['refund','Refund last payment'],['cancel','Cancel subscription']);
+  if(t.status==='past_due')acts.push(['retry','Retry payment'],['extend','Grace period'],['cancel','Cancel subscription']);
+  if(t.status==='canceled')acts.push(['convert','Reactivate'],['comp','Comp account']);
+  if(t.status==='comped')acts.push(['uncomp','End comp, start trial']);
+  if(t.plan!=='school')acts.push(['school','Move to a school plan']);else acts.push(['leaveSchool','Remove from school plan']);
+  return `<div class="grid g2"><div class="box pad"><h2>Subscription</h2><dl class="kv" style="margin-top:12px">
+  <dt>Status</dt><dd>${chipS(t)}</dd><dt>Plan</dt><dd>${t.plan==='school'?'School plan: '+esc((D.schools.find(s=>s.id===t.schoolId)||{}).name||''):'ClassBase Teacher, $25/month'}</dd>
+  <dt>Signed up</dt><dd>${fmtY(t.signup)}</dd><dt>Trial ${t.trialEnds>T0?'ends':'ended'}</dt><dd>${fmtY(t.trialEnds)}</dd><dt>Next</dt><dd>${nextDate(t)}</dd>
+  <dt>Card</dt><dd>${t.card?esc(t.card.brand+' •••• '+t.card.last4+' · exp '+t.card.exp):'None on file'}</dd><dt>Lifetime paid</dt><dd>${money(pays.filter(p=>p.ok&&!p.refunded).length*PRICE)}</dd></dl>
+  <div class="acts" style="margin-top:18px">${acts.map(([k,l])=>`<button class="btn sm ${k==='cancel'?'r':k==='extend'||k==='convert'?'y':''}" data-bill="${k}" data-id="${t.id}">${l}</button>`).join('')}</div>
+  <p class="sub" style="margin-top:12px">Preview: these change sample data only. Live, each button calls the payment provider and is written to the audit log.</p></div>
+  <div class="box pad"><h2>Payments</h2>${pays.length?`<div class="list">${pays.slice(0,12).map(p=>`<div class="li"><div class="grow"><b>${fmtY(p.at)}</b><div class="sub">ClassBase Teacher · monthly</div></div>${p.refunded?'<span class="chip">Refunded</span>':p.ok?'<span class="chip s-active">Paid</span>':'<span class="chip s-past_due">Failed</span>'}<b>${money(p.amt)}</b></div>`).join('')}</div>`:`<p class="sub">${t.plan==='school'?'Billed to the school invoice.':'No payments yet.'}</p>`}</div></div>`}
+
+function tActivity(t){
+  let seed=+t.id.slice(1)*97;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const days=Array.from({length:21},(_,i)=>{const d=20-i;return T0-d*DAY<t.signup||T0-d*DAY>t.lastActive+DAY/2?0:Math.round(rnd()*t.logins30/3)});
+  const [h,hc]=health(t);
+  return `<div class="grid g4">${[['Last active',rel(t.lastActive)],['Logins (30 days)',t.logins30],['Students',students(t)],['Games hosted',t.games]].map(([l,n])=>`<div class="box pad stat"><small>${l}</small><div class="n" style="font-size:30px">${n}</div></div>`).join('')}</div>
+  <div class="grid g21 mt"><div class="box pad"><h2>Daily activity, last 3 weeks</h2><div class="spark">${days.map(v=>`<i style="height:${Math.max(4,v*12)}%" title="${v}"></i>`).join('')}</div><p class="sub">Sessions per day (sample).</p></div>
+  <div class="box pad"><h2>Account health</h2><p><span class="chip" style="background:${hc};color:var(--k)">${h}</span></p><dl class="kv"><dt>Grades entered</dt><dd>${t.grades30} in 30 days</dd><dt>Periods</dt><dd>${t.periods.length}</dd><dt>Tabs on</dt><dd>${HUBNAV.flatMap(g=>g[1]).length-t.hidden.length}</dd></dl></div></div>`}
+
+function tSupport(t){
+  const c=support().convos.find(x=>x.teacherId===t.id);
+  return `<div class="box pad">${c?msgsHTML(c)+replyBox(c):`<p class="sub">No chat with this teacher yet.</p><form id="firstMsg" data-id="${t.id}" class="form"><textarea class="inp" id="firstTxt" placeholder="Start a conversation. It shows up in the chat box in their hub."></textarea><div><button class="btn r">Send to their hub</button></div></form>`}</div>`}
+function tNotes(t){return `<div class="grid g2"><form class="box pad form" id="notesF" data-id="${t.id}"><h2>Private notes</h2><textarea class="inp" id="noteTxt" placeholder="Only you see these.">${esc(t.notes)}</textarea><label class="f">Tags (comma separated)<input class="inp" id="tagTxt" value="${esc(t.tags.join(', '))}" placeholder="e.g. Ambassador, Wants district plan"></label><div><button class="btn r">Save notes</button></div></form>
+  <div class="box pad"><h2>History</h2><ul class="log">${D.audit.filter(a=>a.tid===t.id).map(a=>`<li><time>${fmtT(a.at)}</time>${esc(a.what)}</li>`).join('')||'<li class="sub">No admin changes yet.</li>'}<li><time>${fmtT(t.signup)}</time>Signed up</li></ul></div></div>`}
+
+/* ---------- inbox ---------- */
+function msgsHTML(c){const b=botCfg();return `<div class="msgs" id="msgs">${c.msgs.map(m=>`<div class="msg ${m.from}">${m.from==='sys'?'':`<small>${m.from==='teacher'?esc(c.teacher.name):m.from==='bot'?esc(b.name)+' (bot)':esc(b.owner)} · ${fmtT(m.at)}</small>`}${esc(m.text)}</div>`).join('')}</div>`}
+const SAVED=['Thanks for reaching out! Let me look into this and get back to you today.','Good news: I extended your trial by 7 days so you have time to try everything.','You can update your card any time in Plan & billing (left menu, under Account).','That is on our list! I will let you know as soon as it ships.'];
+function replyBox(c){return `<form id="replyF" data-cv="${c.id}" class="form" style="margin-top:14px"><div class="pick">${SAVED.map((s,i)=>`<button type="button" data-saved="${i}">${esc(s.slice(0,34))}…</button>`).join('')}</div><textarea class="inp" id="replyTxt" placeholder="Reply as ${esc(botCfg().owner)}. It appears in their chat box."></textarea><div class="row"><button class="btn r">Send reply</button>${c.status!=='closed'?`<button type="button" class="btn" data-close="${c.id}">Mark resolved</button>`:'<span class="chip">Resolved</span>'}</div></form>`}
+V.inbox=()=>{
+  const s=support();const f={needs:c=>c.status==='open',bot:c=>c.status==='bot',closed:c=>c.status==='closed',all:()=>true};
+  const list=s.convos.filter(f[ui.ib]).sort((a,b)=>b.msgs[b.msgs.length-1].at-a.msgs[a.msgs.length-1].at);
+  const c=s.convos.find(x=>x.id===ui.cv)||list[0];
+  if(c&&c.adminUnread){c.adminUnread=false;store('cb-support',s);setTimeout(()=>nav('inbox'))}
+  const tch=c&&tById(c.teacherId);
+  const botOnly=s.convos.filter(x=>x.status==='bot').length,handed=s.convos.filter(x=>x.status!=='bot').length;
+  return `<div class="head"><div><h1>Support inbox</h1><p>Chats from the help box in every Teacher Hub. The bot answers common questions and hands the rest to you.</p></div><div class="acts"><span class="chip s-active">Bot solved ${botOnly}</span><span class="chip s-trial">Handed to you ${handed}</span></div></div>
+  <div class="filters" role="group" aria-label="Filter">${[['needs','Needs you'],['bot','Bot handled'],['closed','Resolved'],['all','All']].map(([k,l])=>`<button aria-pressed="${ui.ib===k}" data-ib="${k}">${l} <span class="sub">${s.convos.filter(f[k]).length}</span></button>`).join('')}</div>
+  <div class="inbox"><div class="box" style="overflow:hidden">${list.length?list.map(x=>`<button class="cv" data-cv="${x.id}" ${c&&x.id===c.id?'aria-current="true"':''}>${x.adminUnread?'<span class="dot"></span>':''}<div class="grow"><b>${esc(x.teacher.name)}</b> <span class="sub">${rel(x.msgs[x.msgs.length-1].at)}</span><div class="t">${esc((x.msgs.filter(m=>m.from==='teacher').pop()||x.msgs[0]).text)}</div></div></button>`).join(''):'<div class="empty">Nothing here.</div>'}</div>
+  <div class="box pad">${c?`<div class="row" style="justify-content:space-between;margin-bottom:12px"><div><h2>${esc(c.teacher.name)}</h2><span class="sub">${esc(c.teacher.email)} · ${esc(c.teacher.school)}${c.teacherId.startsWith('local-')?' · from this browser’s Teacher Hub':''}</span></div>${tch?`<div class="acts">${chipS(tch)}<button class="btn sm" data-open="${tch.id}">Open account</button></div>`:''}</div>${msgsHTML(c)}${replyBox(c)}`:'<div class="empty">Pick a conversation.</div>'}</div></div>
+  <p class="sub mt">Try it: open the <a href="/teacher/" target="_blank">Teacher Hub</a> in another tab, ask the chat box something, then come back here. On this preview both pages share this browser’s storage.</p>`};
+
+/* ---------- email ---------- */
+const SEGS={all:['All customers',t=>t.status!=='canceled'],trial:['Free trials',t=>t.status==='trial'],trial7d:['Trials ending in 7 days',t=>t.status==='trial'&&daysTo(t.trialEnds)<=7],paying:['Paying',t=>isPaying(t)],past_due:['Past due',t=>t.status==='past_due'],paused:['Paused (trial ended, no card)',t=>t.status==='paused'],canceled:['Canceled',t=>t.status==='canceled'],lowact:['Trials with low activity',t=>t.status==='trial'&&t.logins30<5]};
+function recips(){if(ui.to)return ui.to.map(tById).filter(Boolean);return D.teachers.filter(SEGS[ui.seg][1])}
+const merge=(s,t)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>({first:t.first,callme:t.callme,school:t.school,trial_end:fmt(t.trialEnds),days_left:Math.max(0,daysTo(t.trialEnds))}[k]??m));
+V.email=()=>{
+  const tp=D.templates.find(x=>x.id===ui.tpl)||D.templates[0];const r=recips();const ex=r[0];
+  const subj=ui.draftS??tp.subject,body=ui.draftB??tp.body;
+  return `<div class="head"><div><h1>Email</h1><p>Write to one teacher or a whole group. Merge tags fill in each teacher’s details.</p></div></div>
+  <div class="grid g2"><form class="box pad form" id="mailF"><h2>Compose</h2>
+    ${ui.to?`<div class="row"><b>To:</b> ${r.slice(0,6).map(t=>`<span class="chip">${esc(t.callme)}</span>`).join('')}${r.length>6?` <span class="sub">+${r.length-6} more</span>`:''}<button type="button" class="btn sm" data-act="clearTo">Use a group</button></div>`:
+    `<label class="f">To<select class="sel" id="segSel">${Object.entries(SEGS).map(([k,[l,fn]])=>`<option value="${k}" ${ui.seg===k?'selected':''}>${l} (${D.teachers.filter(fn).length})</option>`).join('')}</select></label>`}
+    <label class="f">Template<select class="sel" id="tplSel">${D.templates.map(x=>`<option value="${x.id}" ${x.id===tp.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+    <label class="f">Subject<input class="inp" id="mSubj" value="${esc(subj)}"></label>
+    <label class="f">Message<textarea class="inp" id="mBody" style="min-height:220px">${esc(body)}</textarea></label>
+    <p class="sub">Merge tags: {first} {callme} {school} {trial_end} {days_left}</p>
+    <div class="row"><button class="btn r" ${r.length?'':'disabled'}>Send to ${r.length} teacher${r.length===1?'':'s'}</button><button type="button" class="btn" data-act="saveTpl">Save as template</button></div></form>
+  <div><div class="box pad"><h2>Preview</h2><p class="sub">${ex?'As '+esc(ex.callme)+' will see it':'No recipients'}</p>${ex?`<div class="email"><div class="eh">From: Tyler at ClassBase · To: ${esc(ex.email)}<br><b>${esc(merge(subj,ex))}</b></div><div class="eb"><div class="ebrand">ClassBase</div>${esc(merge(body,ex))}</div></div>`:''}</div>
+  <div class="box pad mt"><h2>Automatic emails</h2><p class="sub">Sent by the backend when something happens.</p>${[['welcome','Welcome','On sign up'],['trial7','Trial ends in 7 days','7 days before'],['trial2','Trial ends in 2 days','2 days before'],['paused','Trial ended','When paused'],['failed','Payment failed','When a charge fails'],['receipt','Receipts','From the payment provider']].map(([k,l,w])=>`<div class="tg" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${l}</b><div class="grp">${w}</div></div><label class="sw2"><input type="checkbox" data-auto="${k}" aria-label="${l}" ${D.auto[k]?'checked':''}><span></span></label></div>`).join('')}</div></div></div>
+  <div class="box pad mt"><h2>Sent</h2><ul class="log">${D.sent.map(s=>`<li><time>${fmtT(s.at)}</time><b>${esc(s.subject)}</b><span class="sub">${esc(s.to)}</span>${s.preview?'<span class="chip">Preview, not sent</span>':''}</li>`).join('')}</ul></div>`};
+
+/* ---------- announcements ---------- */
+V.announce=()=>{
+  const a=load('cb-announce',null)||{on:false,text:'',tone:'y',link:'',linkText:''};
+  const bg={y:'var(--y)',r:'var(--r)',b:'var(--b)'},fg={y:'var(--k)',r:'#fff',b:'#fff'};
+  return `<div class="head"><div><h1>Announcements</h1><p>A banner across the top of every Teacher Hub. Use it for new features, outages or holiday hours.</p></div></div>
+  <div class="grid g2"><form class="box pad form" id="annF"><h2>Banner</h2>
+  <label class="f">Message<input class="inp" id="aText" maxlength="160" value="${esc(a.text)}" placeholder="e.g. New: Bingo is in the Arcade!"></label>
+  <div class="grid g2" style="gap:12px"><label class="f">Link (optional)<input class="inp" id="aLink" value="${esc(a.link)}" placeholder="#games"></label><label class="f">Link text<input class="inp" id="aLinkT" value="${esc(a.linkText)}" placeholder="Try it"></label></div>
+  <label class="f">Color<select class="sel" id="aTone">${[['y','Yellow (news)'],['b','Blue (info)'],['r','Red (urgent)']].map(([k,l])=>`<option value="${k}" ${a.tone===k?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label class="f">Who sees it<select class="sel" id="aAud"><option>Every teacher</option><option>Free trials only</option><option>Paying only</option></select></label>
+  <div class="row"><button class="btn r">${a.on?'Update banner':'Publish banner'}</button>${a.on?'<button type="button" class="btn" data-act="annOff">Take it down</button>':''}<span class="chip ${a.on?'s-active':''}">${a.on?'Live':'Off'}</span></div></form>
+  <div class="box pad"><h2>Preview</h2><div class="banner mt" id="aPrev" style="background:${bg[a.tone]};color:${fg[a.tone]}">${esc(a.text||'Your message here')} ${a.link?`<u>${esc(a.linkText||'Learn more')}</u>`:''}</div>
+  <p class="sub mt">On this preview the banner shows on the <a href="/teacher/" target="_blank">Teacher Hub</a> in this browser. Audience targeting needs the backend.</p>
+  <h3 class="mt">History</h3><ul class="log">${D.announces.map(x=>`<li><time>${fmtT(x.at)}</time>${esc(x.text)}</li>`).join('')||'<li class="sub">None yet.</li>'}</ul></div></div>`};
+
+/* ---------- bot ---------- */
+V.bot=()=>{
+  const b=botCfg();const s=support();
+  const misses=s.convos.flatMap(c=>c.msgs.map((m,i)=>m.from==='bot'&&/not sure/.test(m.text)?(c.msgs[i-1]||{}).text:null).filter(Boolean));
+  return `<div class="head"><div><h1>Chat bot</h1><p>The help box in the bottom-right of every Teacher Hub. It answers from these questions and passes anything else to you.</p></div><div class="acts"><button class="btn y" data-act="tryBot">Try the chat box</button></div></div>
+  <div class="grid g12"><form class="box pad form" id="botF" style="align-self:start"><h2>Settings</h2>
+  <div class="tg" style="grid-template-columns:minmax(0,1fr) auto"><div><b>Bot answers first</b><div class="grp">Off: every message goes straight to you</div></div><label class="sw2"><input type="checkbox" id="bOn" ${b.on?'checked':''} aria-label="Bot answers first"><span></span></label></div>
+  <label class="f">Bot name<input class="inp" id="bName" value="${esc(b.name)}"></label>
+  <label class="f">Your name in chat<input class="inp" id="bOwner" value="${esc(b.owner)}"></label>
+  <label class="f">Greeting<textarea class="inp" id="bGreet">${esc(b.greeting)}</textarea></label>
+  <label class="f">Reply time note<input class="inp" id="bHours" value="${esc(b.hours)}"></label>
+  <div><button class="btn r">Save settings</button></div>
+  ${misses.length?`<h3 class="mt">Questions the bot could not answer</h3><div class="list">${misses.map(q=>`<div class="li"><div class="grow">${esc(q)}</div><button type="button" class="btn sm" data-addfaq="${esc(q)}">Add answer</button></div>`).join('')}</div>`:''}</form>
+  <div class="box pad"><div class="row" style="justify-content:space-between"><h2>Answers (${b.faq.length})</h2><button class="btn sm y" data-addfaq="">+ Add answer</button></div><p class="sub">The bot matches a teacher’s message against the keywords. With an AI model connected, it uses these as its knowledge base instead.</p>
+  <div class="form" style="margin-top:10px">${b.faq.map((f,i)=>`<div class="faq"><label class="f">Question<input class="inp" data-faq="${i}" data-k="q" value="${esc(f.q)}"></label><label class="f">Keywords (comma separated)<input class="inp" data-faq="${i}" data-k="keys" value="${esc((f.keys||[]).join(', '))}"></label><label class="f">Answer<textarea class="inp" data-faq="${i}" data-k="a" style="min-height:80px">${esc(f.a)}</textarea></label><div><button class="btn sm" data-delfaq="${i}">Delete</button></div></div>`).join('')}</div></div></div>`};
+
+/* ---------- schools ---------- */
+V.schools=()=>`<div class="head"><div><h1>Schools &amp; districts</h1><p>One invoice for a group of teachers. Seats are teacher accounts covered by the school.</p></div><div class="acts"><a class="btn" href="#invoices">Invoices</a><button class="btn y" data-act="newSchool">+ New school plan</button></div></div>
+  <div class="grid g2">${D.schools.map(s=>{const ts=D.teachers.filter(t=>t.schoolId===s.id);return `<div class="box pad"><div class="row" style="justify-content:space-between"><h2>${esc(s.name)}</h2><span class="chip s-school">${ts.length} of ${s.seats} seats</span></div><dl class="kv" style="margin-top:10px"><dt>District</dt><dd>${esc(s.district)}</dd><dt>Contact</dt><dd>${esc(s.contact)} · ${esc(s.email)}</dd><dt>Invoice</dt><dd>${money(s.monthly)}/month <span class="sub">${esc(s.note||'')}</span></dd><dt>Renews</dt><dd>${fmtY(s.renews)}</dd></dl><div class="row mt"><button class="btn sm y" data-newinv="${s.id}">+ Invoice</button>${D.invoices.filter(v=>v.schoolId===s.id).slice(0,3).map(v=>`<button class="btn sm" data-inv="${v.id}">${esc(v.num)} ${invChip(v)}</button>`).join('')}</div><div class="list mt">${ts.map(t=>`<div class="li">${av(t)}<div class="grow"><b>${esc(t.callme)}</b><div class="sub">${esc(t.email)}</div></div><button class="btn sm" data-open="${t.id}">Open</button></div>`).join('')}</div></div>`}).join('')}
+  <div class="box pad"><h2>Leads</h2><p class="sub">From the “Contact us” form on the pricing page.</p><div class="list">${D.leads.map(l=>`<div class="li"><div class="grow"><b>${esc(l.name)}</b><div class="sub">${esc(l.contact)} · ${esc(l.email)} · about ${l.teachers} teachers · ${rel(l.at)}</div></div><span class="chip">${esc(l.stage)}</span></div>`).join('')}</div></div></div>`;
+
+V.audit=()=>`<div class="head"><div><h1>Audit log</h1><p>Every change made from this console, newest first. Live, this is written by the backend and cannot be edited.</p></div></div><div class="box pad"><ul class="log">${D.audit.map(a=>{const t=a.tid&&tById(a.tid);return `<li><time>${fmtT(a.at)}</time><span>${esc(a.who)}: ${esc(a.what)}${t?` · <a href="#${t.id}">${esc(t.callme)}</a>`:''}</span></li>`}).join('')}</ul></div>`;
+
+V.backend=()=>`<div class="head"><div><h1>Backend notes</h1><p>What this console needs to go live. The full data model is in <code>docs/admin-console.md</code> in the repo.</p></div></div>
+<div class="grid g2">
+<div class="box pad"><h2>New data</h2><div class="code">teachers        + status, plan, trialEndsAt, paidSince,
+                  canceledAt, compReason, schoolId,
+                  lastActiveAt, tags, notes, role
+hubSettings       (setup wizard fields, hidden tabs,
+                  tab renames) one per teacher
+subscriptions     provider ids, status, period end
+payments          amount, status, refundedAt
+schools           name, district, seats, monthly value
+invoices          number, bill-to, PO, terms, due,
+                  status, paidAt, method
+invoiceLines      description, qty, unit price
+mrrSnapshots      nightly MRR history for Finance
+conversations     teacherId, status, unread flags
+messages          conversationId, from, text, at
+botConfig         greeting, owner name, FAQ answers
+emailTemplates    subject, body, automatic trigger
+emailSends        template, segment, count, at
+announcements     text, tone, link, audience, live
+auditLog          actor, action, teacherId, at</div></div>
+<div class="box pad"><h2>Decisions this console leans on</h2><div class="list">
+<div class="li"><div class="grow"><b>Owner sign-in</b><div class="sub">/admin must require your account with an owner role, checked on the server for every action. Whichever backend you pick, never trust the page alone.</div></div></div>
+<div class="li"><div class="grow"><b>Backend: Supabase</b><div class="sub">Postgres tables with row-level security, Realtime for the inbox and chat box, SQL views for finance, Edge Functions for payments, email, invoice PDFs and the AI bot.</div></div></div>
+<div class="li"><div class="grow"><b>Payments</b><div class="sub">Extend trial, comp, refund and cancel map to the provider’s API. Stripe Billing and Paddle both handle trials without a card. Webhooks keep status in sync.</div></div></div>
+<div class="li"><div class="grow"><b>Email</b><div class="sub">A sending service (for example Resend, Postmark or Cloudflare Email Sending) plus a verified domain. Automatic emails run on a daily scheduled job.</div></div></div>
+<div class="li"><div class="grow"><b>AI bot</b><div class="sub">A server function that sends the teacher’s message and the FAQ to a Claude model and hands off when unsure. Needs an Anthropic API key stored as a secret.</div></div></div>
+</div></div></div>`;
+
+/* ---------- invoices (district and school billing) ---------- */
+const TERMS=[[0,'Due on receipt'],[15,'Net 15'],[30,'Net 30'],[45,'Net 45'],[60,'Net 60']];
+const ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fromYmd=s=>s?new Date(s+'T12:00:00').getTime():null;
+const money2=n=>'$'+(+n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const invTot=v=>{const sub=v.lines.reduce((a,l)=>a+(+l.qty||0)*(+l.price||0),0);const disc=v.disc&&+v.disc.value?(v.disc.type==='pct'?sub*(+v.disc.value)/100:+v.disc.value):0;return {sub,disc:Math.min(disc,sub),total:Math.max(0,sub-disc)}};
+const invStatus=v=>v.status==='sent'&&v.due<T0?'overdue':v.status;
+const INVS={draft:['Draft','var(--soft)','var(--ink)'],sent:['Sent','var(--l)','var(--k)'],overdue:['Overdue','var(--r)','#fff'],paid:['Paid','var(--m)','var(--k)'],void:['Void','var(--k)','#FBF3E4']};
+const invChip=v=>{const [l,bg,fg]=INVS[invStatus(v)];return `<span class="chip" style="background:${bg};color:${fg}">${l}</span>`};
+const invById=id=>D.invoices.find(v=>v.id===id);
+function nextInvNum(){const y=new Date(T0).getFullYear();const n=D.invoices.filter(v=>v.num.startsWith('CB-'+y)).length+1;return 'CB-'+y+'-'+String(n).padStart(3,'0')}
+function sampleInvoices(){
+  const s=D.schools[0];const yr=new Date(T0).getFullYear();const aug=new Date(new Date(T0).getMonth()>=7?yr:yr-1,7,1,12).getTime();
+  const bt=x=>({name:x.name,contact:x.contact,email:x.email,address:x.name+'\n'+x.district});
+  return [
+    {id:'inv-1',num:'CB-'+new Date(aug).getFullYear()+'-001',schoolId:s.id,billTo:bt(s),po:'PO-55120',issued:aug,terms:30,due:aug+30*DAY,from:aug,to:aug+150*DAY,lines:[{desc:'ClassBase Teacher seats, fall semester',qty:s.seats,price:100}],disc:{type:'pct',value:0},notes:'Thank you! Please include the invoice number with your payment.',status:'paid',paidAt:aug+21*DAY,paidMethod:'Check #4418'},
+    {id:'inv-2',num:nextInvNumFor(2),schoolId:s.id,billTo:bt(s),po:'PO-55871',issued:ago(18),terms:30,due:ago(18)+30*DAY,from:aug+151*DAY,to:aug+300*DAY,lines:[{desc:'ClassBase Teacher seats, spring semester',qty:s.seats,price:100},{desc:'Teacher onboarding session (virtual)',qty:1,price:150}],disc:{type:'amt',value:50},notes:'Thank you! Please include the invoice number with your payment.',status:'sent',sentAt:ago(18)},
+    {id:'inv-3',num:nextInvNumFor(3),schoolId:null,billTo:{name:'Del Norte High',contact:'Asst. Principal Soto',email:'asoto@delnorte.edu',address:'Del Norte High\nValley USD'},po:'',issued:T0,terms:30,due:T0+30*DAY,from:T0,to:T0+180*DAY,lines:[{desc:'ClassBase Teacher seats, 14 teachers, Jan to Jun',qty:14,price:120}],disc:{type:'pct',value:10},notes:'Quote for review. Pricing held for 30 days.',status:'draft'}];
+  function nextInvNumFor(n){return 'CB-'+new Date(T0).getFullYear()+'-'+String(n).padStart(3,'0')}
+}
+function invDoc(v){
+  const t=invTot(v);const st=invStatus(v);const term=(TERMS.find(x=>x[0]===+v.terms)||[0,'Net '+v.terms])[1];
+  const stamp=st==='paid'?['PAID','#2a9d55']:st==='overdue'?['OVERDUE','#F2542D']:st==='void'?['VOID','#141414']:st==='draft'?['DRAFT','#999']:null;
+  return `<div class="inv" id="invDoc">${stamp?`<div class="stamp" style="color:${stamp[1]};border-color:${stamp[1]}">${stamp[0]}</div>`:''}
+  <div class="ih"><div class="ilogo"><span class="mk"><svg viewBox="0 0 32 32" width="24" height="24"><rect x="6" y="20" width="20" height="6" rx="2" fill="#2F4BF0" stroke="#141414" stroke-width="2"/><rect x="8" y="13" width="17" height="6" rx="2" fill="#F2542D" stroke="#141414" stroke-width="2"/><rect x="7" y="6" width="15" height="6" rx="2" fill="#fff" stroke="#141414" stroke-width="2"/></svg></span>ClassBase</div><div style="text-align:right"><div class="ititle">Invoice</div><b>${esc(v.num)}</b></div></div>
+  <div class="imeta"><div><small>Bill to</small><b>${esc(v.billTo.name||'—')}</b><div>${esc(v.billTo.contact)}</div><div>${esc(v.billTo.email)}</div><div style="white-space:pre-line">${esc(v.billTo.address)}</div></div>
+  <div><dl><dt>Issued</dt><dd>${fmtY(v.issued)}</dd><dt>Terms</dt><dd>${esc(term)}</dd><dt>Due</dt><dd>${fmtY(v.due)}</dd>${v.po?`<dt>PO number</dt><dd>${esc(v.po)}</dd>`:''}${v.from?`<dt>Service period</dt><dd>${fmtY(v.from)} to ${fmtY(v.to)}</dd>`:''}</dl></div></div>
+  <table class="itab"><thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr></thead><tbody>${v.lines.map(l=>`<tr><td>${esc(l.desc)}</td><td class="num">${+l.qty||0}</td><td class="num">${money2(l.price)}</td><td class="num">${money2((+l.qty||0)*(+l.price||0))}</td></tr>`).join('')}</tbody></table>
+  <div class="itot"><div><span>Subtotal</span><b>${money2(t.sub)}</b></div>${t.disc?`<div><span>Discount${v.disc.type==='pct'?' ('+(+v.disc.value)+'%)':''}</span><b>−${money2(t.disc)}</b></div>`:''}<div class="grand"><span>${st==='paid'?'Paid':'Amount due'}</span><b>${money2(t.total)}</b></div>${st==='paid'?`<div><span>Paid ${fmtY(v.paidAt)}</span><b>${esc(v.paidMethod||'')}</b></div>`:''}</div>
+  ${v.notes?`<div class="inotes">${esc(v.notes)}</div>`:''}<div class="ifoot">ClassBase · Questions about this invoice? Reply to the email it came with.</div></div>`}
+V.invoices=()=>{
+  const by={all:()=>true,draft:v=>v.status==='draft',open:v=>v.status==='sent',overdue:v=>invStatus(v)==='overdue',paid:v=>v.status==='paid',void:v=>v.status==='void'};
+  const list=D.invoices.filter(by[ui.invf||'all']).sort((a,b)=>b.issued-a.issued);
+  const open=D.invoices.filter(v=>v.status==='sent'),over=open.filter(v=>v.due<T0);
+  const yr=new Date(T0).getFullYear();const paidY=D.invoices.filter(v=>v.status==='paid'&&new Date(v.paidAt).getFullYear()===yr);
+  return `<div class="head"><div><h1>Invoices</h1><p>Custom invoices for schools and districts. Teachers on a school plan are covered by the invoice and are not charged $25/month.</p></div><div class="acts"><button class="btn y" data-act="newInv">+ New invoice</button></div></div>
+  <div class="grid g3"><div class="box pad stat c2"><small>Outstanding</small><div class="n">${money(open.reduce((a,v)=>a+invTot(v).total,0))}</div><div class="d">${open.length} invoice${open.length===1?'':'s'} sent, not paid</div></div><div class="box pad stat ${over.length?'':'c1'}" ${over.length?'style="background:var(--r);color:#fff"':''}><small>Overdue</small><div class="n">${money(over.reduce((a,v)=>a+invTot(v).total,0))}</div><div class="d">${over.length} past the due date</div></div><div class="box pad stat c3"><small>Collected in ${yr}</small><div class="n">${money(paidY.reduce((a,v)=>a+invTot(v).total,0))}</div><div class="d">${paidY.length} paid invoice${paidY.length===1?'':'s'}</div></div></div>
+  <div class="filters mt" role="group" aria-label="Filter">${[['all','All'],['draft','Drafts'],['open','Sent'],['overdue','Overdue'],['paid','Paid'],['void','Void']].map(([k,l])=>`<button aria-pressed="${(ui.invf||'all')===k}" data-invf="${k}">${l} <span class="sub">${D.invoices.filter(by[k]).length}</span></button>`).join('')}</div>
+  <div class="box pad">${list.length?`<div class="scroll"><table class="stack"><thead><tr><th>Invoice</th><th>Bill to</th><th>Issued</th><th>Due</th><th>Amount</th><th>Status</th></tr></thead><tbody>${list.map(v=>`<tr data-inv="${v.id}"><td><b>${esc(v.num)}</b>${v.po?`<br><span class="sub">${esc(v.po)}</span>`:''}</td><td>${esc(v.billTo.name)}<br><span class="sub">${esc(v.billTo.contact)}</span></td><td>${fmt(v.issued)}</td><td>${fmt(v.due)}</td><td><b>${money2(invTot(v).total)}</b></td><td>${invChip(v)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No invoices here.</div>'}</div>`};
+function invoiceView(id){
+  const v=invById(id);if(!v)return '<div class="empty">Invoice not found. <a href="#invoices">Back to invoices</a></div>';
+  const s=v.schoolId&&D.schools.find(x=>x.id===v.schoolId);const st=invStatus(v);const lock=st==='paid'||st==='void';const dis=lock?'disabled':'';
+  const covered=s?D.teachers.filter(t=>t.schoolId===s.id):[];
+  const avail=D.teachers.filter(t=>t.plan!=='school'&&t.status!=='canceled').sort((a,b)=>(b.school===(s&&s.name))-(a.school===(s&&s.name))||a.last.localeCompare(b.last));
+  return `<p><a href="#invoices">← Invoices</a></p><div class="head"><div><h1 style="font-size:clamp(26px,3.4vw,38px)">${esc(v.num)} ${invChip(v)}</h1><p>${esc(v.billTo.name||'New invoice')} · ${money2(invTot(v).total)}${v.sentAt?' · sent '+fmt(v.sentAt):''}</p></div>
+  <div class="acts"><button class="btn" data-act="printInv">Print or save PDF</button>${v.status==='draft'?'<button class="btn b" data-act="sendInv">Send invoice</button>':''}${v.status==='sent'?'<button class="btn" data-act="sendInv">Resend</button><button class="btn m" data-act="paidInv">Mark paid</button>':''}<button class="btn sm" data-act="dupInv">Duplicate</button>${v.status==='draft'?'<button class="btn sm" data-act="delInv">Delete draft</button>':v.status!=='void'&&v.status!=='paid'?'<button class="btn sm" data-act="voidInv">Void</button>':''}</div></div>
+  <div class="grid g2" style="align-items:start"><div class="form">
+  <form class="box pad form" id="invF" data-id="${v.id}"><h2>Bill to</h2>${lock?'<p class="sub">Paid and void invoices are locked. Duplicate it to make changes.</p>':''}
+   <label class="f">School or district plan<select class="sel" data-iv="schoolId" ${dis}><option value="">Not linked to a plan yet</option>${D.schools.map(x=>`<option value="${x.id}" ${x.id===v.schoolId?'selected':''}>${esc(x.name)} (${esc(x.district)})</option>`).join('')}</select></label>
+   <div class="grid g2" style="gap:10px"><label class="f">Organization<input class="inp" data-ib2="name" value="${esc(v.billTo.name)}" ${dis}></label><label class="f">Billing contact<input class="inp" data-ib2="contact" value="${esc(v.billTo.contact)}" ${dis}></label></div>
+   <label class="f">Billing email<input class="inp" type="email" data-ib2="email" value="${esc(v.billTo.email)}" ${dis}></label>
+   <label class="f">Address<textarea class="inp" data-ib2="address" style="min-height:70px" ${dis}>${esc(v.billTo.address)}</textarea></label>
+   <h2 class="mt">Terms</h2>
+   <div class="grid g3" style="gap:10px"><label class="f">PO number<input class="inp" data-iv="po" value="${esc(v.po)}" placeholder="From the district" ${dis}></label><label class="f">Issue date<input class="inp" type="date" data-iv="issued" value="${ymd(v.issued)}" ${dis}></label><label class="f">Terms<select class="sel" data-iv="terms" ${dis}>${TERMS.map(([d,l])=>`<option value="${d}" ${+v.terms===d?'selected':''}>${l}</option>`).join('')}</select></label></div>
+   <div class="grid g2" style="gap:10px"><label class="f">Service from<input class="inp" type="date" data-iv="from" value="${v.from?ymd(v.from):''}" ${dis}></label><label class="f">Service to<input class="inp" type="date" data-iv="to" value="${v.to?ymd(v.to):''}" ${dis}></label></div>
+   <h2 class="mt">Line items</h2>
+   <div class="scroll"><table><thead><tr><th>Description</th><th>Qty</th><th>Unit price ($)</th><th></th></tr></thead><tbody>${v.lines.map((l,i)=>`<tr style="cursor:default"><td style="min-width:200px;width:100%"><input class="inp" aria-label="Description" data-il="${i}" data-k="desc" value="${esc(l.desc)}" ${dis}></td><td><input class="inp" aria-label="Quantity" type="number" min="0" data-il="${i}" data-k="qty" value="${+l.qty||0}" style="width:70px" ${dis}></td><td><input class="inp" aria-label="Unit price" type="number" min="0" step="0.01" data-il="${i}" data-k="price" value="${+l.price||0}" style="width:100px" ${dis}></td><td><button type="button" class="btn sm" aria-label="Remove line" data-delline="${i}" ${dis}>✕</button></td></tr>`).join('')}</tbody></table></div>
+   <div class="row"><button type="button" class="btn sm" data-act="addLine" ${dis}>+ Line</button>${s?`<button type="button" class="btn sm y" data-act="seatLine" ${dis}>+ Seats line (${s.seats} seats)</button>`:''}<button type="button" class="btn sm" data-act="onboardLine" ${dis}>+ Onboarding session</button></div>
+   <div class="grid g2" style="gap:10px"><label class="f">Discount<select class="sel" data-iv="dtype" ${dis}><option value="pct" ${v.disc.type==='pct'?'selected':''}>Percent off</option><option value="amt" ${v.disc.type==='amt'?'selected':''}>Dollar amount off</option></select></label><label class="f">Discount value<input class="inp" type="number" min="0" data-iv="dval" value="${+v.disc.value||0}" ${dis}></label></div>
+   <label class="f">Notes and payment instructions<textarea class="inp" data-iv="notes" style="min-height:80px" ${dis} placeholder="e.g. how to pay, who to make checks out to">${esc(v.notes)}</textarea></label>
+  </form>
+  <div class="box pad"><div class="row" style="justify-content:space-between"><h2>Teachers covered</h2>${s?`<span class="chip s-school">${covered.length} of ${s.seats} seats</span>`:''}</div>
+  ${s?`<p class="sub">These teachers are on the ${esc(s.name)} plan, so their own $25/month billing is off.</p><div class="list">${covered.map(t=>`<div class="li">${av(t)}<div class="grow"><b>${esc(t.callme)}</b><div class="sub">${esc(t.email)}</div></div><button class="btn sm" data-uncover="${t.id}">Remove</button></div>`).join('')||'<p class="sub">No teachers yet.</p>'}</div>
+  <div class="row mt"><select class="sel" id="coverSel" style="flex:1" aria-label="Teacher to add"><option value="">Add a teacher to this plan…</option>${avail.map(t=>`<option value="${t.id}">${esc(t.callme)} · ${esc(t.school)} · ${STATUS[t.status]}</option>`).join('')}</select><button class="btn sm y" data-act="cover">Add</button></div>${covered.length>s.seats?'<p class="sub" style="color:var(--r);opacity:1;font-weight:700">More teachers than seats. Raise the seat count or the invoice.</p>':''}
+  <div class="row mt"><label class="f" style="flex:1">Seats on the plan<input class="inp" type="number" min="1" id="seatIn" value="${s.seats}"></label><label class="f" style="flex:1">Monthly value for MRR ($)<input class="inp" type="number" min="0" id="mrrIn" value="${s.monthly}"></label></div>`:
+  `<p class="sub">Link this invoice to a school or district plan to choose which teachers it covers.</p><button class="btn sm y" data-act="planFromInv">Create a plan from this invoice</button>`}</div></div>
+  <div style="position:sticky;top:12px">${invDoc(v)}</div></div>`}
+function newInvoice(schoolId){
+  const s=schoolId&&D.schools.find(x=>x.id===schoolId);
+  const v={id:'inv-'+(Math.max(0,...D.invoices.map(x=>+x.id.split('-')[1]))+1),num:nextInvNum(),schoolId:s?s.id:null,billTo:s?{name:s.name,contact:s.contact,email:s.email,address:s.name+'\n'+s.district}:{name:'',contact:'',email:'',address:''},po:'',issued:T0,terms:30,due:T0+30*DAY,from:T0,to:T0+180*DAY,lines:s?[{desc:'ClassBase Teacher seats',qty:s.seats,price:100}]:[{desc:'ClassBase Teacher seats',qty:10,price:100}],disc:{type:'pct',value:0},notes:'Thank you! Please include the invoice number with your payment.',status:'draft'};
+  D.invoices.unshift(v);log('Created invoice '+v.num+' (draft)');location.hash=v.id}
+function invEvent(el){
+  const v=invById(route());if(!v)return false;const d=el.dataset;
+  if(d.ib2){v.billTo[d.ib2]=el.value}
+  else if(d.il!==undefined){v.lines[+d.il][d.k]=d.k==='desc'?el.value:Math.max(0,+el.value||0)}
+  else if(d.iv){const k=d.iv;
+    if(k==='issued'||k==='from'||k==='to'){v[k]=fromYmd(el.value)}else if(k==='terms'){v.terms=+el.value}else if(k==='dtype'){v.disc.type=el.value}else if(k==='dval'){v.disc.value=Math.max(0,+el.value||0)}else if(k==='schoolId'){v.schoolId=el.value||null;const s=D.schools.find(x=>x.id===v.schoolId);if(s&&!v.billTo.name)v.billTo={name:s.name,contact:s.contact,email:s.email,address:s.name+'\n'+s.district};save();render(true);return true}else v[k]=el.value}
+  else return false;
+  v.due=(v.issued||T0)+(+v.terms)*DAY;save();const doc=$('invDoc');if(doc)doc.outerHTML=invDoc(v);return true}
+function invAction(a){
+  const v=invById(route());
+  if(a==='newInv'){if(D.schools.length){modal(`<h2>New invoice</h2><label class="f">Bill to<select class="sel" name="sid"><option value="">Someone new (fill in later)</option>${D.schools.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label><div class="acts">${cancelBtn}<button class="btn y">Create draft</button></div>`,fd=>{newInvoice(String(fd.get('sid')||''))})}else newInvoice();return true}
+  if(!v)return false;
+  if(a==='addLine'){v.lines.push({desc:'',qty:1,price:0});save();render(true)}
+  else if(a==='seatLine'){const s=D.schools.find(x=>x.id===v.schoolId);v.lines.push({desc:'ClassBase Teacher seats'+(v.from?', '+fmt(v.from)+' to '+fmt(v.to):''),qty:s.seats,price:100});save();render(true);toast('Seats line added. Set your price per seat.')}
+  else if(a==='onboardLine'){v.lines.push({desc:'Teacher onboarding session (virtual)',qty:1,price:150});save();render(true)}
+  else if(a==='printInv'){const p=$('printArea');p.innerHTML=invDoc(v);try{window.print()}catch(e){}if(!/\/admin\/?$/.test(location.pathname))toast('Printing only works on the live site. In this preview the print window may not open.')}
+  else if(a==='sendInv'){if(!v.billTo.email){toast('Add a billing email first');return true}if(!v.lines.length){toast('Add a line item first');return true}modal(`<h2>${v.status==='draft'?'Send':'Resend'} ${esc(v.num)}</h2><p>Emails a link to this invoice and a PDF copy to <b>${esc(v.billTo.email)}</b> for ${money2(invTot(v).total)}, due ${fmtY(v.due)}.</p><label class="f">Message<textarea class="inp" name="msg">Hi ${esc(v.billTo.contact||'there')},\n\nAttached is invoice ${esc(v.num)} for ClassBase${v.po?' (PO '+esc(v.po)+')':''}. Payment is due ${fmtY(v.due)}.\n\nThank you!\nTyler</textarea></label><p class="sub">Preview mode: nothing is sent. Live, this goes through your email provider.</p><div class="acts">${cancelBtn}<button class="btn b">${v.status==='draft'?'Send invoice':'Resend'}</button></div>`,()=>{if(v.status==='draft'){v.status='sent';if(v.issued<T0-DAY){}}v.sentAt=T0;D.sent.unshift({at:Date.now(),subject:'Invoice '+v.num+' from ClassBase',to:v.billTo.email,n:1,preview:true});log('Sent invoice '+v.num+' to '+v.billTo.email);save();render(true);toast('Marked as sent. Preview mode: no email went out')})}
+  else if(a==='paidInv'){modal(`<h2>Mark ${esc(v.num)} paid</h2><div class="form"><label class="f">Amount received<input class="inp" value="${money2(invTot(v).total)}" disabled></label><div class="grid g2" style="gap:10px"><label class="f">Paid on<input class="inp" type="date" name="on" value="${ymd(T0)}" required></label><label class="f">Method<select class="sel" name="how"><option>Check</option><option>ACH / bank transfer</option><option>Card</option><option>Purchase order payment</option><option>Other</option></select></label></div><label class="f">Reference (check number, transfer id)<input class="inp" name="ref"></label></div><div class="acts">${cancelBtn}<button class="btn m">Mark paid</button></div>`,fd=>{v.status='paid';v.paidAt=fromYmd(String(fd.get('on')))||T0;v.paidMethod=String(fd.get('how'))+(fd.get('ref')?' '+fd.get('ref'):'');log('Marked invoice '+v.num+' paid ('+v.paidMethod+')');save();render(true);toast('Invoice marked paid')})}
+  else if(a==='voidInv'){modal(`<h2>Void ${esc(v.num)}?</h2><p>The invoice stays on record marked void and can no longer be paid. Use this instead of deleting a sent invoice.</p><div class="acts">${cancelBtn}<button class="btn r">Void invoice</button></div>`,()=>{v.status='void';log('Voided invoice '+v.num);save();render(true);toast('Invoice voided')})}
+  else if(a==='delInv'){modal(`<h2>Delete this draft?</h2><p>${esc(v.num)} has not been sent, so it is removed completely.</p><div class="acts">${cancelBtn}<button class="btn r">Delete draft</button></div>`,()=>{D.invoices=D.invoices.filter(x=>x!==v);log('Deleted draft invoice '+v.num);save();location.hash='invoices'})}
+  else if(a==='dupInv'){const c=JSON.parse(JSON.stringify(v));c.id='inv-'+(Math.max(...D.invoices.map(x=>+x.id.split('-')[1]))+1);c.num=nextInvNum();c.status='draft';c.issued=T0;c.due=T0+c.terms*DAY;delete c.paidAt;delete c.paidMethod;delete c.sentAt;D.invoices.unshift(c);log('Duplicated '+v.num+' as '+c.num);save();location.hash=c.id;toast('Copied as a new draft')}
+  else if(a==='cover'){const tid=$('coverSel').value;if(!tid){toast('Pick a teacher first');return true}const t=tById(tid),s=D.schools.find(x=>x.id===v.schoolId);t.plan='school';t.schoolId=s.id;t.status='active';t.paidSince=t.paidSince||T0;log('Added to school plan '+s.name+' (individual billing off)',t.id);save();render(true);toast(t.callme+' is now covered by '+s.name)}
+  else if(a==='planFromInv'){const s={id:'s'+Date.now(),name:v.billTo.name||'New school',district:'',contact:v.billTo.contact,email:v.billTo.email,seats:Math.max(1,...v.lines.map(l=>+l.qty||0)),monthly:Math.round(invTot(v).total/6),renews:v.to||T0+365*DAY,status:'active',note:'Created from invoice '+v.num};D.schools.push(s);v.schoolId=s.id;log('Created school plan '+s.name+' from invoice '+v.num);save();render(true);toast('Plan created. Now add the teachers it covers.')}
+  else return false;return true}
+
+/* ---------- finance analytics ---------- */
+const FEE={pct:2.9,fixed:0.30};
+const monthStart=(y,m)=>new Date(y,m,1,12).getTime();
+function finMonthsAll(){const first=Math.min(...D.teachers.map(t=>t.signup),...D.invoices.map(v=>v.issued));const a=new Date(first),b=new Date(T0);const out=[];let y=a.getFullYear(),m=a.getMonth();while(y<b.getFullYear()||(y===b.getFullYear()&&m<=b.getMonth())){out.push([y,m]);m++;if(m>11){m=0;y++}}return out}
+function finRow([y,m]){
+  const s=monthStart(y,m),e=Math.min(monthStart(y,m+1)-1,T0+DAY);const end=Math.min(e,T0);
+  const ind=D.teachers.filter(t=>t.plan!=='school'&&t.status!=='comped');
+  const payingAt=ind.filter(t=>t.paidSince&&t.paidSince<=end&&(!t.canceledAt||t.canceledAt>end)).length;
+  const indMRR=payingAt*PRICE;
+  const seats=D.teachers.filter(t=>t.plan==='school'&&t.paidSince&&t.paidSince<=end).length;
+  const disMRR=D.schools.filter(x=>x.status==='active'&&!(x.created&&x.created>end)).reduce((a,x)=>a+x.monthly,0)*(D.invoices.some(v=>v.schoolId&&v.issued<=end)?1:0);
+  const newMRR=ind.filter(t=>t.paidSince>=s&&t.paidSince<=e).length*PRICE;
+  const churnMRR=ind.filter(t=>t.canceledAt>=s&&t.canceledAt<=e).length*PRICE;
+  let indCash=0,refunds=0,cardTx=0;
+  D.teachers.forEach(t=>payments(t).forEach(p=>{if(p.at>=s&&p.at<=e&&p.ok){indCash+=p.amt;cardTx++;if(p.refunded)refunds+=p.amt}}));
+  const paidInv=D.invoices.filter(v=>v.status==='paid'&&v.paidAt>=s&&v.paidAt<=e);
+  const disCash=paidInv.reduce((a,v)=>a+invTot(v).total,0);
+  const cardInv=paidInv.filter(v=>/card/i.test(v.paidMethod||'')).reduce((a,v)=>a+invTot(v).total,0);
+  const fees=(indCash+cardInv)*FEE.pct/100+cardTx*FEE.fixed;
+  const trialsStarted=D.teachers.filter(t=>t.signup>=s&&t.signup<=e&&t.status!=='comped').length;
+  const gross=indCash+disCash;
+  return {key:y+'-'+String(m+1).padStart(2,'0'),label:new Date(s).toLocaleDateString(undefined,{month:'short',year:'2-digit'}),s,e,indMRR,disMRR,mrr:indMRR+disMRR,payingAt,seats,newMRR,churnMRR,netNew:newMRR-churnMRR,indCash,disCash,gross,refunds,fees,net:gross-refunds-fees,trialsStarted}}
+function finRange(){const all=finMonthsAll();const r=ui.fr||'12';let sel=all;
+  if(r==='ytd')sel=all.filter(([y])=>y===new Date(T0).getFullYear());else if(r==='all')sel=all;else if(r==='custom'){const a=ui.ff||all[0].join('-'),b=ui.ft||all[all.length-1].join('-');const k=([y,m])=>y*12+m;const ka=k(a.split('-').map(Number)),kb=k(b.split('-').map(Number));sel=all.filter(x=>k(x)>=Math.min(ka,kb)&&k(x)<=Math.max(ka,kb))}else sel=all.slice(-+r);
+  return {all,rows:sel.map(finRow)}}
+function forecast(rows){const last=rows.slice(-3);const avg=last.length?last.reduce((a,r)=>a+r.netNew,0)/last.length:0;const base=rows.length?rows[rows.length-1].mrr:mrr();const [y,m]=[new Date(T0).getFullYear(),new Date(T0).getMonth()];return Array.from({length:6},(_,i)=>{const d=new Date(y,m+i+1,1,12);return {label:d.toLocaleDateString(undefined,{month:'short',year:'2-digit'}),mrr:Math.max(0,Math.round(base+avg*(i+1))),fc:true}})}
+V.finance=()=>{
+  const {all,rows}=finRange();const tot=k=>rows.reduce((a,r)=>a+r[k],0);
+  const nowMRR=mrr(),arr=nowMRR*12;const payingAccts=indivPaying().length+D.teachers.filter(t=>t.plan==='school'&&isPaying(t)).length;
+  const arpu=payingAccts?nowMRR/payingAccts:0;
+  const custMonths=Math.max(1,tot('payingAt'));const churned=tot('churnMRR')/PRICE;const churnRate=churned/custMonths;
+  const ltv=churnRate>0?arpu/churnRate:null;
+  const inRange=t=>rows.length&&t.signup>=rows[0].s&&t.signup<=rows[rows.length-1].e&&t.status!=='comped';
+  const started=D.teachers.filter(inRange),ended=started.filter(t=>t.trialEnds<=T0),conv=ended.filter(t=>t.paidSince),still=conv.filter(t=>isPaying(t));
+  const openInv=D.invoices.filter(v=>v.status==='sent'),overInv=openInv.filter(v=>v.due<T0);
+  const sum=a=>a.reduce((x,v)=>x+invTot(v).total,0);
+  const fc=forecast(rows);
+  const presets=[['3','3 months'],['6','6 months'],['12','12 months'],['ytd','This year'],['all','All time'],['custom','Custom']];
+  const opt=(sel)=>all.map(([y,m])=>{const k=y+'-'+m;return `<option value="${k}" ${sel===k?'selected':''}>${new Date(y,m,1).toLocaleDateString(undefined,{month:'short',year:'numeric'})}</option>`}).join('');
+  const delta=rows.length>1?rows[rows.length-1].mrr-rows[0].mrr:0;
+  return `<div class="head"><div><h1>Finance</h1><p>${rows.length?`MRR ${delta>=0?'grew':'fell'} ${money(Math.abs(delta))} over the selected ${rows.length} month${rows.length===1?'':'s'}, to ${money(nowMRR)}. Net revenue after refunds and estimated fees was ${money(tot('net'))}.`:'No months in this range.'}</p></div><div class="acts"><button class="btn" data-act="finCsv">Copy CSV</button>${/\/admin\/?$/.test(location.pathname)?'<button class="btn" data-act="finDl">Download CSV</button>':''}</div></div>
+  <div class="filters" role="group" aria-label="Date range">${presets.map(([k,l])=>`<button aria-pressed="${(ui.fr||'12')===k}" data-fr="${k}">${l}</button>`).join('')}${(ui.fr==='custom')?`<select class="sel" id="ffSel" aria-label="From month" style="width:auto">${opt(ui.ff||all[0].join('-'))}</select><span class="sub">to</span><select class="sel" id="ftSel" aria-label="To month" style="width:auto">${opt(ui.ft||all[all.length-1].join('-'))}</select>`:''}</div>
+  <div class="grid g4">
+   <div class="box pad stat"><small>MRR now</small><div class="n">${money(nowMRR)}</div><div class="d">ARR ${money(arr)}</div></div>
+   <div class="box pad stat"><small>Net revenue in range</small><div class="n">${money(tot('net'))}</div><div class="d">Gross ${money(tot('gross'))} · refunds ${money(tot('refunds'))} · fees ${money(tot('fees'))}</div></div>
+   <div class="box pad stat"><small>ARPU</small><div class="n">${money2(arpu)}</div><div class="d">per paying teacher or seat, monthly</div></div>
+   <div class="box pad stat"><small>Customer lifetime value</small><div class="n">${ltv?money(ltv):'–'}</div><div class="d">${ltv?'ARPU ÷ '+(churnRate*100).toFixed(1)+'% monthly churn':'No churn in this range yet'}</div></div>
+  </div>
+  <div class="box pad mt"><div class="row" style="justify-content:space-between"><h2>MRR and 6-month forecast</h2><div class="lg"><span><i class="ln"></i>MRR</span><span><i class="ln dash"></i>Forecast</span></div></div><p class="sub">Forecast adds the average net new MRR of the last 3 months. Hover or use arrow keys for values.</p><svg class="ch" id="chMRR" tabindex="0" role="img" aria-label="Line chart of monthly recurring revenue with forecast"></svg></div>
+  <div class="grid g2 mt">
+   <div class="box pad"><div class="row" style="justify-content:space-between"><h2>New vs churned MRR</h2><div class="lg"><span><i class="sq s1"></i>New</span><span><i class="sq s2"></i>Churned</span></div></div><svg class="ch" id="chNew" tabindex="0" role="img" aria-label="Bar chart of new and churned MRR by month"></svg></div>
+   <div class="box pad"><div class="row" style="justify-content:space-between"><h2>Cash in: teachers vs districts</h2><div class="lg"><span><i class="sq s1"></i>Teacher plans</span><span><i class="sq s2"></i>District invoices</span></div></div><svg class="ch" id="chCash" tabindex="0" role="img" aria-label="Stacked bar chart of cash collected from teacher plans and district invoices"></svg></div>
+  </div>
+  <div class="grid g2 mt">
+   <div class="box pad"><h2>Trial to paid</h2><p class="sub">Teachers who started a trial in this range.</p><div class="funnel">${[['Started trial',started.length],['Trial ended',ended.length],['Became paying',conv.length],['Still paying',still.length]].map(([l,n])=>`<div><b>${l}</b><span><i style="width:${started.length?n/started.length*100:0}%"></i></span><b>${n}</b></div>`).join('')}</div><p class="d" style="font-weight:700;margin-top:10px">${ended.length?Math.round(conv.length/ended.length*100)+'% of finished trials converted':'No trials have finished in this range yet'}</p></div>
+   <div class="box pad"><div class="row" style="justify-content:space-between"><h2>District invoices</h2><a class="btn sm" href="#invoices">Invoices</a></div><div class="grid g3" style="gap:12px;margin-top:12px">${[['Paid in range',money(tot('disCash'))],['Outstanding',money(sum(openInv))],['Overdue',money(sum(overInv))]].map(([l,n],i)=>`<div><small style="font-weight:700">${l}</small><div style="font:400 26px 'Archivo Black';${i===2&&overInv.length?'color:var(--r)':''}">${n}</div></div>`).join('')}</div><p class="sub mt">Fees are an estimate: ${FEE.pct}% + $${FEE.fixed.toFixed(2)} per card payment (typical card pricing). Checks and ACH invoices are counted fee-free. Live numbers come from the payment provider.</p></div>
+  </div>
+  <div class="box pad mt"><h2>By month</h2><div class="scroll"><table id="finTable"><thead><tr><th>Month</th><th>MRR</th><th>New</th><th>Churned</th><th>Teacher plans</th><th>District invoices</th><th>Refunds</th><th>Fees</th><th>Net</th><th>Trials</th></tr></thead><tbody>${rows.slice().reverse().map(r=>`<tr style="cursor:default"><td><b>${esc(r.label)}</b></td><td>${money(r.mrr)}</td><td>${money(r.newMRR)}</td><td>${r.churnMRR?'−'+money(r.churnMRR):'$0'}</td><td>${money(r.indCash)}</td><td>${money(r.disCash)}</td><td>${r.refunds?'−'+money(r.refunds):'$0'}</td><td>${r.fees>=.005?'−'+money2(r.fees):'$0'}</td><td><b>${money(r.net)}</b></td><td>${r.trialsStarted}</td></tr>`).join('')}</tbody></table></div><p class="sub">Sample data. Cash months count payments on the day they were collected; MRR is the value at month end.</p></div>
+  <div class="tip" id="tip" role="status"></div>`};
+function finCSV(){const {rows}=finRange();const h=['Month','MRR','New MRR','Churned MRR','Teacher plan cash','District invoice cash','Refunds','Est. fees','Net revenue','Trials started','Paying teachers'];return [h].concat(rows.map(r=>[r.key,r.mrr,r.newMRR,r.churnMRR,r.indCash,r.disCash,r.refunds,r.fees.toFixed(2),r.net.toFixed(2),r.trialsStarted,r.payingAt])).map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n')}
+/* charts: SVG drawn at the element's width; one axis each; tooltip text via textContent */
+const SVGNS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const n=document.createElementNS(SVGNS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);if(parent)parent.appendChild(n);return n}
+function nice(max){if(max<=0)return [0,1];const p=Math.pow(10,Math.floor(Math.log10(max)));const st=[1,2,2.5,5,10].map(x=>x*p).find(x=>max/x<=4)||p*10;return [Math.ceil(max/st)*st,st]}
+function tipShow(x,y,lines){const t=$('tip');if(!t)return;t.replaceChildren();lines.forEach(([v,l,cls])=>{const r=document.createElement('div');if(cls){const k=document.createElement('i');k.className='ln '+cls;r.appendChild(k)}const b=document.createElement('b');b.textContent=v;r.appendChild(b);if(l){const s=document.createElement('span');s.textContent=' '+l;r.appendChild(s)}t.appendChild(r)});t.style.display='block';const w=t.offsetWidth;t.style.left=Math.max(8,Math.min(innerWidth-w-8,x+14))+'px';t.style.top=(y-10-t.offsetHeight)+'px'}
+const tipHide=()=>{const t=$('tip');if(t)t.style.display='none'};
+function axisY(svg,W,H,P,max,step,fmtv){for(let v=0;v<=max+1e-9;v+=step){const y=P.t+(H-P.t-P.b)*(1-v/max);el('line',{x1:P.l,x2:W-P.r,y1:y,y2:y,class:'gl'},svg);const tx=el('text',{x:P.l-8,y:y+4,'text-anchor':'end',class:'ax'},svg);tx.textContent=fmtv(v)}}
+function drawFin(){
+  if(route()!=='finance')return;const {rows}=finRange();if(!rows.length)return;const fc=forecast(rows);
+  // MRR line
+  {const svg=$('chMRR');svg.replaceChildren();const W=svg.clientWidth,H=260,P={l:56,r:70,t:16,b:30};svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+   const pts=rows.map(r=>({label:r.label,mrr:r.mrr})).concat(fc);const [mx,st]=nice(Math.max(...pts.map(p=>p.mrr))*1.05);axisY(svg,W,H,P,mx,st,v=>money(v));
+   const X=i=>P.l+(W-P.l-P.r)*(pts.length===1?.5:i/(pts.length-1)),Y=v=>P.t+(H-P.t-P.b)*(1-v/mx);
+   const every=Math.ceil(pts.length/Math.max(2,Math.min(8,Math.floor((W-P.l-P.r)/58))));pts.forEach((p,i)=>{if((i%every===0&&pts.length-1-i>=every)||i===pts.length-1){const t=el('text',{x:X(i),y:H-8,'text-anchor':'middle',class:'ax'},svg);t.textContent=p.label}});
+   const n=rows.length;const path=a=>a.map((p,i)=>(i?'L':'M')+X(p.i)+' '+Y(p.mrr)).join(' ');
+   el('path',{d:path(pts.slice(0,n).map((p,i)=>({...p,i}))),class:'l1'},svg);
+   el('path',{d:path(pts.slice(n-1).map((p,i)=>({...p,i:i+n-1}))),class:'l1 dash'},svg);
+   el('circle',{cx:X(n-1),cy:Y(pts[n-1].mrr),r:5,class:'dot1'},svg);
+   const lt=el('text',{x:X(n-1)+8,y:Y(pts[n-1].mrr)-10,class:'lbl'},svg);lt.textContent=money(pts[n-1].mrr);
+   const ft=el('text',{x:X(pts.length-1)+6,y:Y(pts[pts.length-1].mrr)+4,class:'lbl'},svg);ft.textContent=money(pts[pts.length-1].mrr);
+   const ch=el('line',{y1:P.t,y2:H-P.b,class:'cross',style:'display:none'},svg);const hd=el('circle',{r:5,class:'dot1',style:'display:none'},svg);
+   const hit=el('rect',{x:P.l,y:P.t,width:W-P.l-P.r,height:H-P.t-P.b,fill:'transparent'},svg);
+   let cur=n-1;const show=(i,cx,cy)=>{cur=i;const p=pts[i];ch.setAttribute('x1',X(i));ch.setAttribute('x2',X(i));ch.style.display='';hd.setAttribute('cx',X(i));hd.setAttribute('cy',Y(p.mrr));hd.style.display='';const r=svg.getBoundingClientRect();tipShow(cx??r.left+X(i),cy??r.top+Y(p.mrr),[[p.label,p.fc?'forecast':''],[money(p.mrr),'MRR',p.fc?'dash':'']])};
+   hit.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect();const x=(e.clientX-r.left)*(W/r.width);const i=Math.max(0,Math.min(pts.length-1,Math.round((x-P.l)/((W-P.l-P.r)/Math.max(1,pts.length-1)))));show(i,e.clientX,e.clientY)});
+   const off=()=>{ch.style.display='none';hd.style.display='none';tipHide()};hit.addEventListener('pointerleave',off);svg.onblur=off;svg.onfocus=()=>show(cur);
+   svg.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(Math.max(0,Math.min(pts.length-1,cur+(e.key==='ArrowRight'?1:-1))))}}}
+  // bars helper
+  const bars=(id,stack)=>{const svg=$(id);svg.replaceChildren();const W=svg.clientWidth,H=230,P={l:56,r:10,t:12,b:30};svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+   const bw=(W-P.l-P.r)/rows.length,barW=Math.max(4,Math.min(36,bw*.6));const every=Math.ceil(rows.length/Math.max(2,Math.min(8,Math.floor((W-P.l-P.r)/58))));
+   let Y,base;if(!stack){const mxU=Math.max(...rows.map(r=>r.newMRR),PRICE),mxD=Math.max(...rows.map(r=>r.churnMRR),0);const [m1,s1]=nice(Math.max(mxU,mxD||mxU/3));const lo=mxD?-Math.ceil(mxD/s1)*s1:0;const span=m1-lo;Y=v=>P.t+(H-P.t-P.b)*(m1-v)/span;base=Y(0);for(let v=lo;v<=m1+1e-9;v+=s1){el('line',{x1:P.l,x2:W-P.r,y1:Y(v),y2:Y(v),class:v===0?'gl zero':'gl'},svg);const t=el('text',{x:P.l-8,y:Y(v)+4,'text-anchor':'end',class:'ax'},svg);t.textContent=(v<0?'−':'')+money(Math.abs(v))}}
+   else{const [mx,st]=nice(Math.max(...rows.map(r=>r.gross),1));Y=v=>P.t+(H-P.t-P.b)*(1-v/mx);base=Y(0);axisY(svg,W,H,P,mx,st,v=>money(v))}
+   rows.forEach((r,i)=>{const cx=P.l+bw*i+bw/2,x=cx-barW/2;if((i%every===0&&rows.length-1-i>=every)||i===rows.length-1){const t=el('text',{x:cx,y:H-8,'text-anchor':'middle',class:'ax'},svg);t.textContent=r.label}
+    const g=el('g',{class:'bar',tabindex:'0'},svg);
+    if(!stack){if(r.newMRR)el('rect',{x,y:Y(r.newMRR),width:barW,height:Math.max(1,base-Y(r.newMRR)-1),rx:4,class:'f1'},g);if(r.churnMRR)el('rect',{x,y:base+1,width:barW,height:Math.max(1,Y(-r.churnMRR)-base-1),rx:4,class:'f2'},g)}
+    else{const h1=base-Y(r.indCash),h2=base-Y(r.gross);if(r.indCash)el('rect',{x,y:Y(r.indCash),width:barW,height:h1,rx:r.disCash?0:4,class:'f1'},g);if(r.disCash)el('rect',{x,y:Y(r.gross),width:barW,height:Math.max(1,h2-h1-2),rx:4,class:'f2'},g)}
+    el('rect',{x:P.l+bw*i,y:P.t,width:bw,height:H-P.t-P.b,fill:'transparent'},g);
+    const lines=stack?[[r.label,''],[money(r.indCash),'teacher plans','c1'],[money(r.disCash),'district invoices','c2'],[money(r.gross),'total']]:[[r.label,''],[money(r.newMRR),'new MRR','c1'],[r.churnMRR?'−'+money(r.churnMRR):'$0','churned MRR','c2'],[(r.netNew<0?'−':'')+money(Math.abs(r.netNew)),'net new']];
+    const sh=e=>{const b=g.getBoundingClientRect();tipShow(e&&e.clientX||b.left+b.width/2,e&&e.clientY||b.top+20,lines)};g.addEventListener('pointermove',sh);g.addEventListener('pointerleave',tipHide);g.addEventListener('focus',()=>sh());g.addEventListener('blur',tipHide)})};
+  bars('chNew',false);bars('chCash',true)}
+let finRO=null;
+
+if(MIGRATE){D.invoices=sampleInvoices();const rt=D.teachers.find(t=>t.id==='t12'&&t.paidSince);if(rt)rt.refunds=[rt.paidSince];save()}
+/* ================= render & routing ================= */
+function route(){const h=location.hash.slice(1)||'overview';return h}
+function render(keepScroll){
+  const r=route();const isT=/^t\d+$/.test(r),isI=/^inv-\d+$/.test(r);
+  nav(isT?'customers':isI?'invoices':r);
+  tipHide();const html=isT?teacherView(r):isI?invoiceView(r):(V[r]||V.overview)();
+  const y=scrollY;$('view').innerHTML=html;if(keepScroll)scrollTo(0,y);
+  const m=$('msgs');if(m)m.scrollTop=m.scrollHeight;
+  if(r==='finance'){drawFin();if(!finRO){finRO=new ResizeObserver(()=>{if(route()==='finance')drawFin()});finRO.observe($('view'))}}
+}
+addEventListener('hashchange',()=>{if(/^t\d+$/.test(route())&&!render.same)ui.ctab='setup';$('side').classList.remove('open');render();scrollTo(0,0)});
+
+/* ================= dialogs ================= */
+const dlg=$('dlg');
+function modal(html,onSubmit){dlg.innerHTML=`<form method="dialog" id="mF">${html}</form>`;dlg.showModal();const f=$('mF');f.onsubmit=e=>{const btn=e.submitter;if(btn&&btn.value==='cancel')return;e.preventDefault();if(onSubmit(new FormData(f))!==false)dlg.close()};const first=f.querySelector('input,select,textarea');if(first)first.focus()}
+const cancelBtn='<button class="btn" value="cancel" formnovalidate>Cancel</button>';
+
+function newTeacher(){
+  modal(`<h2>New teacher</h2><p class="sub">Creates their account and hub. You can change everything after.</p><div class="form">
+  <div class="grid g3" style="gap:10px"><label class="f">Title<select class="sel" name="title">${['Mr.','Ms.','Mrs.','Mx.','Dr.'].map(x=>`<option>${x}</option>`).join('')}</select></label><label class="f">First name<input class="inp" name="first" required></label><label class="f">Last name<input class="inp" name="last" required></label></div>
+  <label class="f">Email<input class="inp" type="email" name="email" required></label>
+  <div class="grid g2" style="gap:10px"><label class="f">School<input class="inp" name="school"></label><label class="f">District<input class="inp" name="district"></label></div>
+  <div class="grid g2" style="gap:10px"><label class="f">Start them on<select class="sel" name="status"><option value="trial">30-day free trial</option><option value="comped">Comped (free)</option><option value="active">Paying now</option></select></label><label class="f">Tabs preset<select class="sel" name="preset">${Object.keys(PRESETS).map(p=>`<option ${p==='Essentials'?'selected':''}>${p}</option>`).join('')}</select></label></div>
+  <div class="grid g2" style="gap:10px"><label class="f">Course<input class="inp" name="course" placeholder="e.g. Algebra 1"></label><label class="f">Class periods<input class="inp" type="number" name="np" min="1" max="8" value="3"></label></div>
+  <label class="f" style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="welcome" checked style="width:20px;height:20px"> Send the welcome email</label></div>
+  <div class="acts">${cancelBtn}<button class="btn r">Create teacher</button></div>`,fd=>{
+    const g=k=>String(fd.get(k)||'').trim();const id='t'+(Math.max(...D.teachers.map(t=>+t.id.slice(1)))+1);const st=g('status');const course=g('course')||'My class';
+    const t={id,first:g('first'),last:g('last'),title:g('title'),callme:g('title')+' '+g('last'),email:g('email'),school:g('school'),district:g('district'),grades:[],subjects:[],color:COLS[D.teachers.length%COLS.length],status:st,plan:'teacher',schoolId:null,signup:Date.now(),trialEnds:Date.now()+TRIAL_DAYS*DAY,paidSince:st==='active'?Date.now():null,canceledAt:null,compReason:st==='comped'?'Added by owner':'',card:null,lastActive:Date.now(),logins30:0,games:0,grades30:0,
+      periods:Array.from({length:Math.max(1,Math.min(8,+g('np')||1))},(_,k)=>({name:'Period '+(k+1),course,code:(course.replace(/[^a-z]/gi,'').slice(0,3)||'CLS').toUpperCase()+(100+Math.floor(Math.random()*900)),n:0})),hidden:[...PRESETS[g('preset')]],names:{},scale:'letter',notes:'',tags:[]};
+    D.teachers.unshift(t);log('Created teacher account ('+STATUS[st]+')',id);
+    if(fd.get('welcome')){D.sent.unshift({at:Date.now(),subject:merge(D.templates[0].subject,t),to:t.email,n:1,preview:true});save()}
+    toast('Created '+t.callme+(fd.get('welcome')?'. Welcome email queued (preview)':''));location.hash=id})}
+
+function billing(k,t){
+  const conf=(title,text,btn,fn,extra='')=>modal(`<h2>${title}</h2><p>${text}</p>${extra}<div class="acts">${cancelBtn}<button class="btn ${/Cancel|Refund/.test(btn)?'r':'y'}">${btn}</button></div>`,fd=>{fn(fd);save();render(true)});
+  if(k==='extend')conf(t.status==='past_due'?'Give a grace period':'Extend trial',`${esc(t.callme)} ${t.status==='paused'?'gets their hub back on a new trial':'keeps full access longer'}. They get an email with the new date.`,'Extend',fd=>{const n=+fd.get('days');if(t.status==='past_due'){t.graceUntil=T0+n*DAY;log('Grace period of '+n+' days',t.id);toast('Grace period added')}else{t.trialEnds=Math.max(t.trialEnds,T0)+n*DAY;t.status='trial';log('Extended trial by '+n+' days (now ends '+fmt(t.trialEnds)+')',t.id);toast('Trial now ends '+fmt(t.trialEnds))}},`<label class="f">How long<select class="sel" name="days"><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option><option value="60">60 days</option></select></label>`);
+  if(k==='convert')conf('Mark as paid','Use this when a teacher pays outside the checkout, for example by check or school purchase order. Live, the payment provider starts the $25/month subscription.','Start subscription',()=>{t.status='active';t.paidSince=T0;t.canceledAt=null;log('Started paid subscription',t.id);toast(t.callme+' is now paying')});
+  if(k==='comp')conf('Comp this account',`${esc(t.callme)} gets every feature for free until you end it. Billing stops.`,'Comp account',fd=>{t.status='comped';t.compReason=String(fd.get('why')||'Comped');log('Comped account ('+t.compReason+')',t.id);toast('Account comped')},`<label class="f">Reason<input class="inp" name="why" placeholder="e.g. Ambassador, beta tester" required></label>`);
+  if(k==='uncomp')conf('End comp','They get a fresh 30-day trial, then the normal $25/month.','End comp',()=>{t.status='trial';t.trialEnds=T0+TRIAL_DAYS*DAY;log('Ended comp, started trial',t.id);toast('Trial started')});
+  if(k==='refund')conf('Refund last payment','Refunds $25 for the most recent month. Live, this calls the payment provider and cannot be undone.','Refund $25',()=>{const p=payments(t).find(p=>p.ok&&!p.refunded);if(p){t.refunds=[...(t.refunds||[]),p.at];log('Refunded $25 payment from '+fmt(p.at),t.id);toast('Refunded $25 (preview)')}});
+  if(k==='cancel')conf('Cancel subscription','Choose when it ends. Their classes stay saved either way.','Cancel subscription',fd=>{if(fd.get('when')==='now'){t.status='canceled';t.canceledAt=T0}else{t.tags=[...new Set([...t.tags,'Cancels at period end'])]}log('Canceled subscription ('+(fd.get('when')==='now'?'immediately':'at period end')+')',t.id);toast('Subscription canceled')},`<label class="f">When<select class="sel" name="when"><option value="end">At the end of the paid month</option><option value="now">Right now</option></select></label>`);
+  if(k==='retry')conf('Retry payment','Tries the card on file again.','Retry now',()=>{t.status='active';t.failedAt=null;log('Retried payment: succeeded',t.id);toast('Payment went through (preview)')});
+  if(k==='school'){if(!D.schools.length){toast('Create a school plan first');return}modal(`<h2>Move to a school plan</h2><p>Their own billing stops and the school invoice covers them.</p><label class="f">School<select class="sel" name="sid">${D.schools.map(s=>`<option value="${s.id}">${esc(s.name)} (${D.teachers.filter(t=>t.schoolId===s.id).length}/${s.seats} seats)</option>`).join('')}</select></label><div class="acts">${cancelBtn}<button class="btn y">Move</button></div>`,fd=>{const s=D.schools.find(x=>x.id===fd.get('sid'));t.plan='school';t.schoolId=s.id;t.status='active';t.paidSince=t.paidSince||T0;log('Moved to school plan: '+s.name,t.id);save();render(true);toast('Moved to '+s.name)})}
+  if(k==='leaveSchool')conf('Remove from school plan','They go back to an individual plan and get a 30-day trial to add a card.','Remove',()=>{t.plan='teacher';t.schoolId=null;t.status='trial';t.trialEnds=T0+TRIAL_DAYS*DAY;log('Removed from school plan',t.id);toast('Removed from school plan')});
+}
+
+function viewAs(t){
+  const NM=['Ava','Mateo','Sofia','Liam','Isabella','Noah','Camila','Ethan','Mia','Diego','Zoe','Lucas','Aaliyah','Jayden','Emma','Gael','Nora','Elijah','Valeria','Kai','Harper','Leo','Ximena','Owen','Luna','Aiden','Ivy','Santiago','Maya','Julian','Ruby','Theo'];
+  const setup={accountId:t.id,first:t.first,last:t.last,title:t.title,callme:t.callme,photo:'',color:t.color,email:t.email,school:t.school,district:t.district,grades:t.grades,subjects:t.subjects,
+    periods:t.periods.map((p,i)=>({name:p.name,course:p.course,code:p.code,students:Array.from({length:+p.n||0},(_,k)=>NM[(k+i*3)%NM.length]+' '+'ABCDEFGHJKLMNPRSTW'[(k*7+i)%18]+'.')})),
+    hidden:t.hidden,preset:'',scale:t.scale,cats:[['Projects',50],['Quizzes',25],['Classwork',15],['Warm-ups',10]],points:true,ranks:true,feedApproval:true,parentReports:true};
+  const onSite=/\/admin\/?$/.test(location.pathname);
+  modal(`<h2>View as ${esc(t.callme)}</h2><p>Opens the Teacher Hub with ${esc(t.first)}’s setup, tabs and names so you see exactly what they see.</p>
+  <p class="sub">${onSite?'This replaces the Teacher Hub preview data saved in this browser.':'This preview runs outside the ClassBase site, so it cannot open their hub here. On the live site at /admin it opens /teacher/ as them.'} Live, this becomes a read-only “impersonate” session that is written to the audit log.</p>
+  <div class="acts">${cancelBtn}<button class="btn y" ${onSite?'':'disabled'}>Open their hub</button></div>`,()=>{store('cb-setup',setup);store('cb-hidden',t.hidden);store('cb-names',t.names);log('Viewed hub as teacher',t.id);window.open('/teacher/','_blank')||(location.href='/teacher/')})}
+
+function mailTo(ids,tpl){ui.to=ids;if(tpl)ui.tpl=tpl;ui.draftS=ui.draftB=undefined;location.hash='email';render()}
+
+/* ================= events ================= */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button,a,tr,[data-open]');if(!el)return;const d=el.dataset;
+  if(el.id==='menu'){$('side').classList.toggle('open');return}
+  if(el.id==='reset'){modal('<h2>Reset sample data?</h2><p>Puts back the original sample teachers, emails, chats and bot settings in this browser.</p><div class="acts">'+cancelBtn+'<button class="btn r">Reset</button></div>',()=>{['cb-admin','cb-support','cb-bot','cb-announce'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.hash='overview';location.reload()});return}
+  if(e.target.closest('[data-pick]'))return;
+  if(d.filter){ui.f=d.filter}
+  if(d.inv&&!e.target.closest('input')){location.hash=d.inv;return}
+  if(d.invf){ui.invf=d.invf;render(true);return}
+  if(d.fr){ui.fr=d.fr;render(true);return}
+  if(d.delline!==undefined){const v=invById(route());v.lines.splice(+d.delline,1);save();render(true);return}
+  if(d.uncover){const t=tById(d.uncover),sc=D.schools.find(x=>x.id===t.schoolId);t.plan='teacher';t.schoolId=null;t.status='trial';t.trialEnds=T0+TRIAL_DAYS*DAY;log('Removed from school plan '+(sc?sc.name:'')+' (back on a 30-day trial)',t.id);save();render(true);toast(t.callme+' removed from the plan');return}
+  if(d.newinv!==undefined){newInvoice(d.newinv);return}
+  if(d.open&&!e.target.closest('input')){location.hash=d.open;return}
+  if(d.f){ui.f=d.f;render(true);return}
+  if(d.ctab){ui.ctab=d.ctab;render(true);return}
+  if(d.ib){ui.ib=d.ib;ui.cv=null;render(true);return}
+  if(d.cv&&!el.closest('form')){ui.cv=d.cv;if(location.hash!=='#inbox'){ui.ib='all';location.hash='inbox'}else render(true);return}
+  if(d.mail!==undefined){mailTo([d.mail],d.tplid);return}
+  if(d.color){const t=tById(route());t.color=d.color;el.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===el));return}
+  if(d.grade){const t=tById(route());const on=t.grades.includes(d.grade);t.grades=on?t.grades.filter(x=>x!==d.grade):[...t.grades,d.grade].sort((a,b)=>GRADES.indexOf(a)-GRADES.indexOf(b));el.setAttribute('aria-pressed',!on);return}
+  if(d.delper!==undefined){const t=tById(route());t.periods.splice(+d.delper,1);render(true);return}
+  if(d.preset){const t=tById(route());t.hidden=[...PRESETS[d.preset]];log('Applied tab preset: '+d.preset,t.id);render(true);toast(d.preset+' preset applied');return}
+  if(d.bill){billing(d.bill,tById(d.id));return}
+  if(d.saved!==undefined){$('replyTxt').value=SAVED[+d.saved];$('replyTxt').focus();return}
+  if(d.close){const s=support();const c=s.convos.find(x=>x.id===d.close);c.status='closed';c.adminUnread=false;store('cb-support',s);render(true);toast('Marked resolved');return}
+  if(d.addfaq!==undefined){const b=botCfg();b.faq.unshift({q:d.addfaq||'New question',keys:[],a:''});store('cb-bot',b);render(true);toast('Added. Write the answer and keywords.');return}
+  if(d.delfaq!==undefined){const b=botCfg();b.faq.splice(+d.delfaq,1);store('cb-bot',b);render(true);return}
+  const a=d.act;if(!a)return;const t=d.id&&tById(d.id);
+  if(invAction(a))return;
+  if(a==='finCsv'){navigator.clipboard.writeText(finCSV()).then(()=>toast('Copied the monthly finance table as CSV'),()=>toast('Copy was blocked by the browser'));return}
+  if(a==='finDl'){const u=URL.createObjectURL(new Blob([finCSV()],{type:'text/csv'}));const l=document.createElement('a');l.href=u;l.download='classbase-finance.csv';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000);return}
+  if(a==='newTeacher')newTeacher();
+  if(a==='viewAs')viewAs(t);
+  if(a==='msgT'){ui.ctab='support';render(true)}
+  if(a==='addPer'){const tt=tById(route());tt.periods.push({name:'Period '+(tt.periods.length+1),course:(tt.periods[0]||{}).course||'My class',code:'NEW'+(100+tt.periods.length),n:0});render(true)}
+  if(a==='clearNames'){const tt=tById(route());tt.names={};log('Cleared tab renames',tt.id);render(true)}
+  if(a==='mailSel'){mailTo([...ui.sel])}
+  if(a==='clearTo'){ui.to=null;render(true)}
+  if(a==='csv'){const rows=[['Name','Email','School','District','Status','Plan','Signed up','Trial ends','Last active','Students']].concat(D.teachers.map(t=>[t.first+' '+t.last,t.email,t.school,t.district,STATUS[t.status],t.plan,fmtY(t.signup),fmtY(t.trialEnds),fmtY(t.lastActive),students(t)]));const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');navigator.clipboard.writeText(csv).then(()=>toast('Copied '+D.teachers.length+' customers as CSV'),()=>toast('Copy was blocked by the browser'))}
+  if(a==='saveTpl'){modal('<h2>Save as template</h2><label class="f">Name<input class="inp" name="n" required></label><div class="acts">'+cancelBtn+'<button class="btn y">Save</button></div>',fd=>{const id='tpl'+Date.now();D.templates.push({id,name:String(fd.get('n')),auto:'',subject:$('mSubj').value,body:$('mBody').value});ui.tpl=id;save();render(true);toast('Template saved')})}
+  if(a==='annOff'){const x=load('cb-announce',{});x.on=false;store('cb-announce',x);log('Took down announcement');render(true);toast('Banner is off')}
+  if(a==='tryBot'){if(window.CBChat){window.CBChat.open()}else toast('Chat widget did not load')}
+  if(a==='newSchool'){modal(`<h2>New school plan</h2><div class="form"><label class="f">School or district<input class="inp" name="name" required></label><label class="f">District<input class="inp" name="district"></label><div class="grid g2" style="gap:10px"><label class="f">Contact<input class="inp" name="contact"></label><label class="f">Contact email<input class="inp" type="email" name="email"></label></div><div class="grid g2" style="gap:10px"><label class="f">Seats<input class="inp" type="number" name="seats" min="1" value="5"></label><label class="f">Monthly invoice ($)<input class="inp" type="number" name="monthly" min="0" value="100"></label></div></div><div class="acts">${cancelBtn}<button class="btn y">Create</button></div>`,fd=>{const g=k=>String(fd.get(k)||'').trim();D.schools.push({id:'s'+Date.now(),name:g('name'),district:g('district'),contact:g('contact'),email:g('email'),seats:+g('seats')||1,monthly:+g('monthly')||0,renews:T0+365*DAY,status:'active',note:''});log('Created school plan: '+g('name'));render(true);toast('School plan created')})}
+});
+document.addEventListener('change',e=>{
+  const el=e.target,d=el.dataset;
+  if(d.pick){d.pick&&(el.checked?ui.sel.add(d.pick):ui.sel.delete(d.pick));const b=document.querySelector('[data-act=mailSel]');if(b){b.disabled=!ui.sel.size;b.textContent='Email '+(ui.sel.size||'')+' selected'}return}
+  if(el.id==='sortSel'){ui.sort=el.value;render(true);return}
+  if(el.id==='ffSel'||el.id==='ftSel'){ui[el.id==='ffSel'?'ff':'ft']=el.value;render(true);return}
+  if(el.id==='seatIn'||el.id==='mrrIn'){const v=invById(route()),sc=v&&D.schools.find(x=>x.id===v.schoolId);if(sc){sc[el.id==='seatIn'?'seats':'monthly']=Math.max(el.id==='seatIn'?1:0,+el.value||0);log('Updated '+sc.name+' plan: '+sc.seats+' seats, $'+sc.monthly+'/month');save();render(true)}return}
+  if((el.dataset.iv==='schoolId'||el.dataset.iv==='terms'||el.dataset.iv==='dtype')&&invEvent(el)){if(el.dataset.iv!=='schoolId')render(true);return}
+  if(d.tab){const t=tById(route());el.checked?t.hidden=t.hidden.filter(x=>x!==d.tab):t.hidden.push(d.tab);log((el.checked?'Turned on':'Hid')+' tab: '+d.tab,t.id);toast(el.checked?'Tab on':'Tab hidden');render(true);return}
+  if(d.rename){const t=tById(route());const v=el.value.trim();v?t.names[d.rename]=v:delete t.names[d.rename];log('Renamed tab '+d.rename+(v?' to “'+v+'”':' back to default'),t.id);toast('Tab renamed');render(true);return}
+  if(d.per!==undefined){const t=tById(route());t.periods[+d.per][d.k]=d.k==='n'?Math.max(0,+el.value||0):el.value;return}
+  if(el.id==='segSel'){ui.seg=el.value;render(true);return}
+  if(el.id==='tplSel'){ui.tpl=el.value;ui.draftS=ui.draftB=undefined;render(true);return}
+  if(d.auto){D.auto[d.auto]=el.checked;log((el.checked?'Turned on':'Turned off')+' automatic email: '+d.auto);toast('Saved');return}
+  if(d.faq!==undefined){const b=botCfg();const f=b.faq[+d.faq];f[d.k]=d.k==='keys'?el.value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean):el.value;store('cb-bot',b);toast('Answer saved');return}
+  if(el.id==='bOn'){const b=botCfg();b.on=el.checked;store('cb-bot',b);toast(el.checked?'Bot answers first':'Messages go straight to you');return}
+});
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.closest&&el.closest('#invF')&&el.dataset.iv!=='schoolId'){invEvent(el);return}
+  if(el.id==='q'){ui.q=el.value.trim().toLowerCase();if(route()!=='customers')location.hash='customers';else render(true);el.focus();return}
+  if(el.id==='mSubj'||el.id==='mBody'){ui.draftS=$('mSubj').value;ui.draftB=$('mBody').value;const r=recips()[0];const p=document.querySelector('.email');if(p&&r){p.querySelector('.eh b').textContent=merge(ui.draftS,r);p.querySelector('.eb').innerHTML='<div class="ebrand">ClassBase</div>'+esc(merge(ui.draftB,r))}return}
+  if(['aText','aTone','aLinkT','aLink'].includes(el.id)){const tone=$('aTone').value,p=$('aPrev');p.style.background={y:'var(--y)',r:'var(--r)',b:'var(--b)'}[tone];p.style.color=tone==='y'?'var(--k)':'#fff';p.innerHTML=esc($('aText').value||'Your message here')+($('aLink').value?' <u>'+esc($('aLinkT').value||'Learn more')+'</u>':'')}
+});
+document.addEventListener('submit',e=>{
+  const f=e.target;if(f.id==='mF')return;e.preventDefault();
+  if(f.id==='invF')return;
+  if(f.id==='setupF'){const t=tById(f.dataset.id);const fd=new FormData(f);['title','first','last','callme','email','school','district','scale'].forEach(k=>t[k]=String(fd.get(k)||'').trim());t.subjects=String(fd.get('subjects')||'').split(',').map(s=>s.trim()).filter(Boolean);log('Updated hub setup',t.id);render(true);toast('Setup saved for '+t.callme)}
+  if(f.id==='notesF'){const t=tById(f.dataset.id);t.notes=$('noteTxt').value;t.tags=$('tagTxt').value.split(',').map(s=>s.trim()).filter(Boolean);save();toast('Notes saved')}
+  if(f.id==='replyF'||f.id==='firstMsg'){
+    const txt=(f.id==='replyF'?$('replyTxt'):$('firstTxt')).value.trim();if(!txt)return;const s=support();let c;
+    if(f.id==='replyF')c=s.convos.find(x=>x.id===f.dataset.cv);else{const t=tById(f.dataset.id);c={id:'c'+Date.now(),teacherId:t.id,teacher:{name:t.callme,email:t.email,school:t.school},status:'open',adminUnread:false,teacherUnread:true,msgs:[]};s.convos.unshift(c)}
+    c.msgs.push({from:'owner',text:txt,at:Date.now()});c.status='open';c.teacherUnread=true;c.adminUnread=false;store('cb-support',s);if(c.teacherId&&tById(c.teacherId))log('Replied in support chat',c.teacherId);render(true);toast('Sent. It shows in their chat box')}
+  if(f.id==='mailF'){const r=recips();const tp=D.templates.find(x=>x.id===ui.tpl);D.sent.unshift({at:Date.now(),subject:$('mSubj').value,to:ui.to?(r.length===1?r[0].email:r.length+' selected teachers'):SEGS[ui.seg][0]+' ('+r.length+')',n:r.length,preview:true});log('Sent email “'+$('mSubj').value+'” to '+r.length+' teacher'+(r.length===1?'':'s'),r.length===1?r[0].id:null);ui.to=null;ui.draftS=ui.draftB=undefined;render(true);toast('Queued '+r.length+' email'+(r.length===1?'':'s')+'. Preview mode: nothing was sent')}
+  if(f.id==='annF'){const a={id:'a'+Date.now(),on:true,text:$('aText').value.trim(),tone:$('aTone').value,link:$('aLink').value.trim(),linkText:$('aLinkT').value.trim()};if(!a.text){toast('Write a message first');return}store('cb-announce',a);D.announces.unshift({at:Date.now(),text:a.text});log('Published announcement: '+a.text);render(true);toast('Banner is live on the Teacher Hub')}
+  if(f.id==='botF'){const b=botCfg();b.on=$('bOn').checked;b.name=$('bName').value.trim()||b.name;b.owner=$('bOwner').value.trim()||b.owner;b.greeting=$('bGreet').value;b.hours=$('bHours').value;store('cb-bot',b);log('Updated chat bot settings');render(true);toast('Bot settings saved')}
+});
+addEventListener('storage',e=>{if(e.key==='cb-support'){const r=route();if(r==='inbox'||r==='overview'||/^t\d+$/.test(r)&&ui.ctab==='support'){const ae=document.activeElement;if(!(ae&&ae.tagName==='TEXTAREA'&&ae.value))render(true)}else nav(r)}});
+render();
+}
+</script>
+</body>
+</html>
