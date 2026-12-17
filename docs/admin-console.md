@@ -20,7 +20,9 @@ Everything is sample data saved in the browser's localStorage. Nothing is charge
 | Email | Send to a segment or picked teachers with templates and merge tags, preview, sent log, automatic emails on/off | Email provider + verified domain + scheduled job |
 | Announcements | Banner across the top of every Teacher Hub, with color, link and audience | `announcements` table read by the hub |
 | Chat bot | On/off, bot name, your name, greeting, reply-time note, FAQ answers with keywords, list of questions the bot could not answer | `botConfig`; AI endpoint |
-| Schools and districts | School plans with seats and one invoice, teachers on each plan, leads from the pricing page form | `schools`, `schoolLeads`, invoicing in the payment provider |
+| Schools and districts | School plans with seats and one invoice, teachers on each plan, leads from the pricing page form | `schools`, `schoolLeads` |
+| Invoices | Custom invoices for schools and districts: bill-to contact and address, PO number, issue date, terms (due on receipt to net 60), service period, line items, seat lines from the plan, percent or dollar discount, notes; statuses draft, sent, overdue, paid, void; branded printable invoice (print or save as PDF); send, resend, mark paid with method and reference, void, duplicate; pick which teachers the plan covers so their $25/month billing stops | `invoices`, `invoiceLines`; PDF rendering; email provider; optional provider invoicing (Stripe Invoicing supports net terms, PO numbers and ACH or check) |
+| Finance | Date range (3, 6, 12 months, this year, all time, custom); MRR and ARR, MRR line with 6-month forecast, new vs churned MRR, cash from teacher plans vs district invoices, gross, refunds, estimated processor fees and net revenue, ARPU, lifetime value, trial-to-paid funnel, invoices paid, outstanding and overdue, monthly table, CSV copy and download | Reads `payments`, `invoices`, `subscriptions`, `teachers`; real fees from the payment provider's balance transactions; a nightly `mrrSnapshots` row makes history exact |
 | Audit log | Every admin change, newest first | `auditLog`, append-only, written server-side |
 
 ## Data model additions
@@ -62,6 +64,22 @@ payments
 
 schools
   name, district, contactName, contactEmail, seats, monthlyCents, renewsAt, status
+  // monthlyCents is the plan's value spread per month, used for MRR;
+  // the money itself arrives through invoices
+
+invoices
+  number ('CB-2026-001'), schoolId | null, billTo {name, contact, email, address},
+  poNumber, issuedAt, termsDays, dueAt, serviceFrom, serviceTo,
+  discountType ('pct' | 'amt'), discountValue, notes,
+  status ('draft' | 'sent' | 'paid' | 'void')   // overdue = sent and past dueAt
+  sentAt, paidAt, paidMethod, paidReference, providerInvoiceId, pdfUrl
+
+invoiceLines
+  invoiceId, description, quantity, unitPriceCents, sortOrder
+
+mrrSnapshots  (one row per day or month, written by a scheduled job)
+  at, individualMrrCents, districtMrrCents, payingTeachers, schoolSeats,
+  newMrrCents, churnedMrrCents
 
 schoolLeads
   schoolName, contactName, contactEmail, teacherCount, stage, createdAt
@@ -103,6 +121,8 @@ auditLog  (append-only)
 - **Payments.** Extend trial, comp, refund, cancel and retry map to calls on the payment provider's API. Stripe Billing and Paddle both support a free trial without a card, which matches the pricing page. Webhooks (payment succeeded, payment failed, subscription canceled) keep `teachers.status` in sync.
 - **Email.** A sending service (for example Resend, Postmark or Cloudflare Email Sending) and a verified sending domain. A daily scheduled job sends the trial reminders. Receipts can come from the payment provider.
 - **AI chat bot.** A server endpoint takes the teacher's message, sends it with the FAQ answers to a Claude model, and returns either an answer or a hand-off. Store the Anthropic API key as a server secret, never in the page. The keyword matcher in `support-chat.js` stays as the fallback.
+- **Invoices.** Either render the PDF yourself (a server function with the same layout) and email it, or create the invoice in the payment provider so districts can pay by card or ACH from a hosted page. Paying by check stays a manual "Mark paid". Teachers covered by a plan must be skipped by the $25/month billing job.
+- **Finance.** Exact history needs the `mrrSnapshots` job; the prototype rebuilds history from sign-up, paid and cancel dates. Processor fees come from the provider; the prototype estimates 2.9% + $0.30 per card payment.
 - **View as teacher.** A short-lived, read-only session for that teacher's hub, written to the audit log.
 
 ## How the prototype pieces talk

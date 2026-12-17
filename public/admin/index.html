@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>ClassBase owner console</title>
-<meta name="claude:search" content="A clickable owner and admin console for ClassBase, a subscription platform for teachers. See paying subscribers, free trials, revenue and trials ending soon, manage each teacher's account and hub setup, answer support chats, send emails, post announcements and tune the help chat bot. Bold cream, black, yellow, red and blue design with thick outlines and hard shadows, like a playful SaaS admin dashboard.">
+<meta name="claude:search" content="A clickable owner and admin console for ClassBase, a subscription platform for teachers. See paying subscribers, free trials, revenue and trials ending soon, manage each teacher's account and hub setup, answer support chats, send emails, post announcements, tune the help chat bot, build district invoices and read finance charts. Bold cream, black, yellow, red and blue design with thick outlines and hard shadows, like a playful SaaS admin dashboard.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -151,6 +151,36 @@ dialog::backdrop{background:#0008}
 dialog h2{margin-bottom:6px}
 dialog .acts{margin-top:18px;justify-content:flex-end}
 .sticker{font-family:'Gochi Hand';font-size:20px;background:var(--m);border:3px solid var(--line);border-radius:12px;padding:2px 12px;transform:rotate(-3deg);display:inline-block;box-shadow:3px 3px 0 var(--line);color:var(--k)}
+.inv{position:relative;background:#fff;color:#141414;border:3px solid var(--line);border-radius:18px;box-shadow:5px 5px 0 var(--line);padding:28px;font-size:14.5px;overflow:hidden}
+.inv .ih{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:3px solid #141414;padding-bottom:16px}
+.inv .ilogo{display:flex;align-items:center;gap:10px;font-family:'Archivo Black';font-size:22px}
+.inv .ilogo .mk{width:38px;height:38px;background:#FFC83D;border:3px solid #141414;border-radius:10px;display:grid;place-items:center;transform:rotate(-6deg)}
+.inv .ititle{font-family:'Archivo Black';font-size:28px;text-transform:uppercase;line-height:1}
+.inv .imeta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:16px 0}
+.inv small{display:block;font-weight:700;font-size:12px;opacity:.6}
+.inv dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:0}.inv dt{font-weight:700;opacity:.6;font-size:13px}.inv dd{margin:0}
+.itab{width:100%;border-collapse:collapse}.itab th{background:#141414;color:#FBF3E4;border:0;padding:8px 10px;font-size:12.5px}.itab th:first-child{border-radius:8px 0 0 8px}.itab th:last-child{border-radius:0 8px 8px 0}.itab td{border-bottom:2px solid #F3E8D2;padding:9px 10px;font-size:14px}.itab .num{text-align:right;white-space:nowrap}
+.itot{margin:12px 0 0 auto;max-width:300px;display:grid;gap:4px}.itot div{display:flex;justify-content:space-between;gap:12px}.itot .grand{background:#FFC83D;border:3px solid #141414;border-radius:10px;padding:8px 12px;font-size:17px;margin-top:4px}.itot .grand b{font-family:'Archivo Black';font-weight:400}
+.inotes{margin-top:16px;background:#F3E8D2;border-radius:10px;padding:10px 12px;white-space:pre-wrap;font-size:13.5px}
+.ifoot{margin-top:16px;font-size:12px;opacity:.6}
+.stamp{position:absolute;bottom:110px;left:28px;transform:rotate(-12deg);border:4px solid;border-radius:10px;padding:2px 12px;font-family:'Archivo Black';font-size:26px;opacity:.85;pointer-events:none}
+#printArea{display:none}
+@media print{.app,.pop,dialog,#cb-support-root{display:none!important}#printArea{display:block}#printArea .inv{border:0;box-shadow:none;padding:0}body{background:#fff}}
+:root{--s1:light-dark(#2F4BF0,#6F82FF);--s2:#F2542D}
+.ch{width:100%;display:block;margin-top:10px;overflow:visible}
+.ch .gl{stroke:var(--soft);stroke-width:1.5}.ch .gl.zero{stroke:var(--line);stroke-width:1.5}
+.ch .ax{fill:var(--ink);opacity:.7;font-size:12px;font-weight:700}
+.ch .l1{fill:none;stroke:var(--s1);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.ch .l1.dash{stroke-dasharray:6 5;opacity:.8}
+.ch .dot1{fill:var(--s1);stroke:var(--card);stroke-width:2}
+.ch .lbl{fill:var(--ink);font-size:13px;font-weight:700}
+.ch .cross{stroke:var(--ink);stroke-width:1;opacity:.5}
+.ch .f1{fill:var(--s1)}.ch .f2{fill:var(--s2)}
+.ch .bar:hover rect,.ch .bar:focus rect{opacity:.85}.ch .bar:focus{outline:none}.ch .bar:focus rect:last-child{stroke:var(--b);stroke-width:2}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:700}.lg span{display:inline-flex;align-items:center;gap:6px}
+.lg .sq{width:12px;height:12px;border-radius:3px;display:inline-block}.lg .sq.s1{background:var(--s1)}.lg .sq.s2{background:var(--s2)}
+.ln{display:inline-block;width:16px;height:0;border-top:2.5px solid var(--s1);vertical-align:middle;margin-right:6px}.ln.dash{border-top-style:dashed}.ln.c1{border-color:var(--s1)}.ln.c2{border-color:var(--s2)}
+.tip{position:fixed;display:none;z-index:30;background:var(--card);color:var(--ink);border:2.5px solid var(--line);border-radius:12px;box-shadow:3px 3px 0 var(--line);padding:8px 12px;font-size:13px;pointer-events:none}
+.tip b{font-size:14px}.tip span{opacity:.7}
 @media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.g21,.g12{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{position:fixed;inset:0 auto 0 0;width:250px;z-index:8;transform:translateX(-105%);transition:transform .2s}.side.open{transform:none;box-shadow:6px 0 0 #0006}.menu{display:inline-flex}.search{width:100%;order:9}.inbox{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.g4,.g3,.g2{grid-template-columns:minmax(0,1fr)}.stat .n{font-size:32px}.tg{grid-template-columns:minmax(0,1fr) auto}.tg .ren{grid-column:1/-1}
@@ -179,6 +209,7 @@ table.stack{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padd
 </div>
 <div class="pop" id="pop" role="status"></div>
 <dialog id="dlg"></dialog>
+<div id="printArea"></div>
 <script src="/assets/support-chat.js" data-preview defer></script>
 <script>
 {
@@ -274,6 +305,7 @@ function sampleConvos(D){
 /* ================= state ================= */
 let D=load('cb-admin',null);
 if(!D||D.v!==1){D=sample();store('cb-admin',D)}
+let MIGRATE=!D.invoices;
 if(!load('cb-support',null))store('cb-support',sampleConvos(D));
 const save=()=>store('cb-admin',D);
 const tById=id=>D.teachers.find(t=>t.id===id);
@@ -297,8 +329,8 @@ const health=t=>{if(t.status==='canceled'||t.status==='paused')return['Inactive'
 const unreadCount=()=>support().convos.filter(c=>c.adminUnread).length;
 
 /* ================= nav ================= */
-const I={overview:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',customers:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',inbox:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z"/>',email:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',announce:'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM17 8a5 5 0 0 1 0 8"/>',bot:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01"/>',schools:'<path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-5h6v5"/>',audit:'<path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/>',backend:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'};
-const NAV=[['overview','Overview'],['customers','Customers'],['inbox','Support inbox'],['email','Email'],['announce','Announcements'],['bot','Chat bot'],['schools','Schools & districts'],['audit','Audit log'],['backend','Backend notes']];
+const I={overview:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',customers:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',inbox:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z"/>',email:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',announce:'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM17 8a5 5 0 0 1 0 8"/>',bot:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01"/>',schools:'<path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-5h6v5"/>',invoices:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h5"/>',finance:'<path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-7"/>',audit:'<path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/>',backend:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'};
+const NAV=[['overview','Overview'],['customers','Customers'],['inbox','Support inbox'],['email','Email'],['announce','Announcements'],['bot','Chat bot'],['finance','Finance'],['schools','Schools & districts'],['invoices','Invoices'],['audit','Audit log'],['backend','Backend notes']];
 const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
 function nav(cur){const u=unreadCount();$('nav').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" ${k===cur?'aria-current="page"':''}>${ic(k)}${l}${k==='inbox'&&u?`<span class="n">${u}</span>`:''}</a>`).join('')}
 
@@ -336,7 +368,7 @@ V.overview=()=>{
   </div>
   <div class="grid g3 mt">
     <div class="box pad"><h2>Trials ending soon</h2><p class="sub">Nudge them before day 30.</p><div class="list">${end7.length?end7.map(t=>`<div class="li">${av(t)}<div class="grow"><b>${esc(t.callme)}</b><div class="sub">${daysTo(t.trialEnds)<=0?'Ends today':'In '+daysTo(t.trialEnds)+' days'} · ${t.logins30} logins</div></div><button class="btn sm" data-mail="${t.id}" data-tplid="trial2">Email</button></div>`).join(''):'<p class="sub">None this week.</p>'}</div></div>
-    <div class="box pad"><h2>Needs attention</h2><div class="list">${pd.map(t=>`<div class="li">${av(t)}<div class="grow"><b>${esc(t.callme)}</b><div class="sub">Payment failed ${rel(t.failedAt).toLowerCase()}</div></div><button class="btn sm" data-open="${t.id}">Open</button></div>`).join('')}${quiet.slice(0,4).map(t=>`<div class="li">${av(t)}<div class="grow"><b>${esc(t.callme)}</b><div class="sub">${STATUS[t.status]}, quiet for ${Math.round((T0-t.lastActive)/DAY)} days</div></div><button class="btn sm" data-open="${t.id}">Open</button></div>`).join('')}</div></div>
+    <div class="box pad"><h2>Needs attention</h2><div class="list">${D.invoices.filter(v=>invStatus(v)==='overdue').map(v=>`<div class="li"><span class="av" style="background:var(--r);color:#fff">$</span><div class="grow"><b>${esc(v.num)} overdue</b><div class="sub">${esc(v.billTo.name)} · ${money2(invTot(v).total)} was due ${fmt(v.due)}</div></div><button class="btn sm" data-inv="${v.id}">Open</button></div>`).join('')}${pd.map(t=>`<div class="li">${av(t)}<div class="grow"><b>${esc(t.callme)}</b><div class="sub">Payment failed ${rel(t.failedAt).toLowerCase()}</div></div><button class="btn sm" data-open="${t.id}">Open</button></div>`).join('')}${quiet.slice(0,4).map(t=>`<div class="li">${av(t)}<div class="grow"><b>${esc(t.callme)}</b><div class="sub">${STATUS[t.status]}, quiet for ${Math.round((T0-t.lastActive)/DAY)} days</div></div><button class="btn sm" data-open="${t.id}">Open</button></div>`).join('')}</div></div>
     <div class="box pad"><h2>Support inbox</h2><div class="list">${conv.length?conv.map(c=>`<div class="li"><span class="dot"></span><div class="grow"><b>${esc(c.teacher.name)}</b><div class="sub">${esc((c.msgs.filter(m=>m.from==='teacher').pop()||{text:''}).text).slice(0,80)}</div></div><button class="btn sm" data-cv="${c.id}">Reply</button></div>`).join(''):'<p class="sub">All caught up.</p>'}</div></div>
   </div>
   <div class="box pad mt"><div class="row" style="justify-content:space-between"><h2>Newest teachers</h2><a class="btn sm" href="#customers">All customers</a></div>${custTable([...D.teachers].sort((a,b)=>b.signup-a.signup).slice(0,5))}</div>`};
@@ -485,8 +517,8 @@ V.bot=()=>{
   <div class="form" style="margin-top:10px">${b.faq.map((f,i)=>`<div class="faq"><label class="f">Question<input class="inp" data-faq="${i}" data-k="q" value="${esc(f.q)}"></label><label class="f">Keywords (comma separated)<input class="inp" data-faq="${i}" data-k="keys" value="${esc((f.keys||[]).join(', '))}"></label><label class="f">Answer<textarea class="inp" data-faq="${i}" data-k="a" style="min-height:80px">${esc(f.a)}</textarea></label><div><button class="btn sm" data-delfaq="${i}">Delete</button></div></div>`).join('')}</div></div></div>`};
 
 /* ---------- schools ---------- */
-V.schools=()=>`<div class="head"><div><h1>Schools &amp; districts</h1><p>One invoice for a group of teachers. Seats are teacher accounts covered by the school.</p></div><div class="acts"><button class="btn y" data-act="newSchool">+ New school plan</button></div></div>
-  <div class="grid g2">${D.schools.map(s=>{const ts=D.teachers.filter(t=>t.schoolId===s.id);return `<div class="box pad"><div class="row" style="justify-content:space-between"><h2>${esc(s.name)}</h2><span class="chip s-school">${ts.length} of ${s.seats} seats</span></div><dl class="kv" style="margin-top:10px"><dt>District</dt><dd>${esc(s.district)}</dd><dt>Contact</dt><dd>${esc(s.contact)} · ${esc(s.email)}</dd><dt>Invoice</dt><dd>${money(s.monthly)}/month <span class="sub">${esc(s.note||'')}</span></dd><dt>Renews</dt><dd>${fmtY(s.renews)}</dd></dl><div class="list mt">${ts.map(t=>`<div class="li">${av(t)}<div class="grow"><b>${esc(t.callme)}</b><div class="sub">${esc(t.email)}</div></div><button class="btn sm" data-open="${t.id}">Open</button></div>`).join('')}</div></div>`}).join('')}
+V.schools=()=>`<div class="head"><div><h1>Schools &amp; districts</h1><p>One invoice for a group of teachers. Seats are teacher accounts covered by the school.</p></div><div class="acts"><a class="btn" href="#invoices">Invoices</a><button class="btn y" data-act="newSchool">+ New school plan</button></div></div>
+  <div class="grid g2">${D.schools.map(s=>{const ts=D.teachers.filter(t=>t.schoolId===s.id);return `<div class="box pad"><div class="row" style="justify-content:space-between"><h2>${esc(s.name)}</h2><span class="chip s-school">${ts.length} of ${s.seats} seats</span></div><dl class="kv" style="margin-top:10px"><dt>District</dt><dd>${esc(s.district)}</dd><dt>Contact</dt><dd>${esc(s.contact)} · ${esc(s.email)}</dd><dt>Invoice</dt><dd>${money(s.monthly)}/month <span class="sub">${esc(s.note||'')}</span></dd><dt>Renews</dt><dd>${fmtY(s.renews)}</dd></dl><div class="row mt"><button class="btn sm y" data-newinv="${s.id}">+ Invoice</button>${D.invoices.filter(v=>v.schoolId===s.id).slice(0,3).map(v=>`<button class="btn sm" data-inv="${v.id}">${esc(v.num)} ${invChip(v)}</button>`).join('')}</div><div class="list mt">${ts.map(t=>`<div class="li">${av(t)}<div class="grow"><b>${esc(t.callme)}</b><div class="sub">${esc(t.email)}</div></div><button class="btn sm" data-open="${t.id}">Open</button></div>`).join('')}</div></div>`}).join('')}
   <div class="box pad"><h2>Leads</h2><p class="sub">From the “Contact us” form on the pricing page.</p><div class="list">${D.leads.map(l=>`<div class="li"><div class="grow"><b>${esc(l.name)}</b><div class="sub">${esc(l.contact)} · ${esc(l.email)} · about ${l.teachers} teachers · ${rel(l.at)}</div></div><span class="chip">${esc(l.stage)}</span></div>`).join('')}</div></div></div>`;
 
 V.audit=()=>`<div class="head"><div><h1>Audit log</h1><p>Every change made from this console, newest first. Live, this is written by the backend and cannot be edited.</p></div></div><div class="box pad"><ul class="log">${D.audit.map(a=>{const t=a.tid&&tById(a.tid);return `<li><time>${fmtT(a.at)}</time><span>${esc(a.who)}: ${esc(a.what)}${t?` · <a href="#${t.id}">${esc(t.callme)}</a>`:''}</span></li>`}).join('')}</ul></div>`;
@@ -500,7 +532,11 @@ hubSettings       (setup wizard fields, hidden tabs,
                   tab renames) one per teacher
 subscriptions     provider ids, status, period end
 payments          amount, status, refundedAt
-schools           name, district, seats, invoice
+schools           name, district, seats, monthly value
+invoices          number, bill-to, PO, terms, due,
+                  status, paidAt, method
+invoiceLines      description, qty, unit price
+mrrSnapshots      nightly MRR history for Finance
 conversations     teacherId, status, unread flags
 messages          conversationId, from, text, at
 botConfig         greeting, owner name, FAQ answers
@@ -516,14 +552,213 @@ auditLog          actor, action, teacherId, at</div></div>
 <div class="li"><div class="grow"><b>AI bot</b><div class="sub">A server function that sends the teacher’s message and the FAQ to a Claude model and hands off when unsure. Needs an Anthropic API key stored as a secret.</div></div></div>
 </div></div></div>`;
 
+/* ---------- invoices (district and school billing) ---------- */
+const TERMS=[[0,'Due on receipt'],[15,'Net 15'],[30,'Net 30'],[45,'Net 45'],[60,'Net 60']];
+const ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fromYmd=s=>s?new Date(s+'T12:00:00').getTime():null;
+const money2=n=>'$'+(+n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const invTot=v=>{const sub=v.lines.reduce((a,l)=>a+(+l.qty||0)*(+l.price||0),0);const disc=v.disc&&+v.disc.value?(v.disc.type==='pct'?sub*(+v.disc.value)/100:+v.disc.value):0;return {sub,disc:Math.min(disc,sub),total:Math.max(0,sub-disc)}};
+const invStatus=v=>v.status==='sent'&&v.due<T0?'overdue':v.status;
+const INVS={draft:['Draft','var(--soft)','var(--ink)'],sent:['Sent','var(--l)','var(--k)'],overdue:['Overdue','var(--r)','#fff'],paid:['Paid','var(--m)','var(--k)'],void:['Void','var(--k)','#FBF3E4']};
+const invChip=v=>{const [l,bg,fg]=INVS[invStatus(v)];return `<span class="chip" style="background:${bg};color:${fg}">${l}</span>`};
+const invById=id=>D.invoices.find(v=>v.id===id);
+function nextInvNum(){const y=new Date(T0).getFullYear();const n=D.invoices.filter(v=>v.num.startsWith('CB-'+y)).length+1;return 'CB-'+y+'-'+String(n).padStart(3,'0')}
+function sampleInvoices(){
+  const s=D.schools[0];const yr=new Date(T0).getFullYear();const aug=new Date(new Date(T0).getMonth()>=7?yr:yr-1,7,1,12).getTime();
+  const bt=x=>({name:x.name,contact:x.contact,email:x.email,address:x.name+'\n'+x.district});
+  return [
+    {id:'inv-1',num:'CB-'+new Date(aug).getFullYear()+'-001',schoolId:s.id,billTo:bt(s),po:'PO-55120',issued:aug,terms:30,due:aug+30*DAY,from:aug,to:aug+150*DAY,lines:[{desc:'ClassBase Teacher seats, fall semester',qty:s.seats,price:100}],disc:{type:'pct',value:0},notes:'Thank you! Please include the invoice number with your payment.',status:'paid',paidAt:aug+21*DAY,paidMethod:'Check #4418'},
+    {id:'inv-2',num:nextInvNumFor(2),schoolId:s.id,billTo:bt(s),po:'PO-55871',issued:ago(18),terms:30,due:ago(18)+30*DAY,from:aug+151*DAY,to:aug+300*DAY,lines:[{desc:'ClassBase Teacher seats, spring semester',qty:s.seats,price:100},{desc:'Teacher onboarding session (virtual)',qty:1,price:150}],disc:{type:'amt',value:50},notes:'Thank you! Please include the invoice number with your payment.',status:'sent',sentAt:ago(18)},
+    {id:'inv-3',num:nextInvNumFor(3),schoolId:null,billTo:{name:'Del Norte High',contact:'Asst. Principal Soto',email:'asoto@delnorte.edu',address:'Del Norte High\nValley USD'},po:'',issued:T0,terms:30,due:T0+30*DAY,from:T0,to:T0+180*DAY,lines:[{desc:'ClassBase Teacher seats, 14 teachers, Jan to Jun',qty:14,price:120}],disc:{type:'pct',value:10},notes:'Quote for review. Pricing held for 30 days.',status:'draft'}];
+  function nextInvNumFor(n){return 'CB-'+new Date(T0).getFullYear()+'-'+String(n).padStart(3,'0')}
+}
+function invDoc(v){
+  const t=invTot(v);const st=invStatus(v);const term=(TERMS.find(x=>x[0]===+v.terms)||[0,'Net '+v.terms])[1];
+  const stamp=st==='paid'?['PAID','#2a9d55']:st==='overdue'?['OVERDUE','#F2542D']:st==='void'?['VOID','#141414']:st==='draft'?['DRAFT','#999']:null;
+  return `<div class="inv" id="invDoc">${stamp?`<div class="stamp" style="color:${stamp[1]};border-color:${stamp[1]}">${stamp[0]}</div>`:''}
+  <div class="ih"><div class="ilogo"><span class="mk"><svg viewBox="0 0 32 32" width="24" height="24"><rect x="6" y="20" width="20" height="6" rx="2" fill="#2F4BF0" stroke="#141414" stroke-width="2"/><rect x="8" y="13" width="17" height="6" rx="2" fill="#F2542D" stroke="#141414" stroke-width="2"/><rect x="7" y="6" width="15" height="6" rx="2" fill="#fff" stroke="#141414" stroke-width="2"/></svg></span>ClassBase</div><div style="text-align:right"><div class="ititle">Invoice</div><b>${esc(v.num)}</b></div></div>
+  <div class="imeta"><div><small>Bill to</small><b>${esc(v.billTo.name||'—')}</b><div>${esc(v.billTo.contact)}</div><div>${esc(v.billTo.email)}</div><div style="white-space:pre-line">${esc(v.billTo.address)}</div></div>
+  <div><dl><dt>Issued</dt><dd>${fmtY(v.issued)}</dd><dt>Terms</dt><dd>${esc(term)}</dd><dt>Due</dt><dd>${fmtY(v.due)}</dd>${v.po?`<dt>PO number</dt><dd>${esc(v.po)}</dd>`:''}${v.from?`<dt>Service period</dt><dd>${fmtY(v.from)} to ${fmtY(v.to)}</dd>`:''}</dl></div></div>
+  <table class="itab"><thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr></thead><tbody>${v.lines.map(l=>`<tr><td>${esc(l.desc)}</td><td class="num">${+l.qty||0}</td><td class="num">${money2(l.price)}</td><td class="num">${money2((+l.qty||0)*(+l.price||0))}</td></tr>`).join('')}</tbody></table>
+  <div class="itot"><div><span>Subtotal</span><b>${money2(t.sub)}</b></div>${t.disc?`<div><span>Discount${v.disc.type==='pct'?' ('+(+v.disc.value)+'%)':''}</span><b>−${money2(t.disc)}</b></div>`:''}<div class="grand"><span>${st==='paid'?'Paid':'Amount due'}</span><b>${money2(t.total)}</b></div>${st==='paid'?`<div><span>Paid ${fmtY(v.paidAt)}</span><b>${esc(v.paidMethod||'')}</b></div>`:''}</div>
+  ${v.notes?`<div class="inotes">${esc(v.notes)}</div>`:''}<div class="ifoot">ClassBase · Questions about this invoice? Reply to the email it came with.</div></div>`}
+V.invoices=()=>{
+  const by={all:()=>true,draft:v=>v.status==='draft',open:v=>v.status==='sent',overdue:v=>invStatus(v)==='overdue',paid:v=>v.status==='paid',void:v=>v.status==='void'};
+  const list=D.invoices.filter(by[ui.invf||'all']).sort((a,b)=>b.issued-a.issued);
+  const open=D.invoices.filter(v=>v.status==='sent'),over=open.filter(v=>v.due<T0);
+  const yr=new Date(T0).getFullYear();const paidY=D.invoices.filter(v=>v.status==='paid'&&new Date(v.paidAt).getFullYear()===yr);
+  return `<div class="head"><div><h1>Invoices</h1><p>Custom invoices for schools and districts. Teachers on a school plan are covered by the invoice and are not charged $25/month.</p></div><div class="acts"><button class="btn y" data-act="newInv">+ New invoice</button></div></div>
+  <div class="grid g3"><div class="box pad stat c2"><small>Outstanding</small><div class="n">${money(open.reduce((a,v)=>a+invTot(v).total,0))}</div><div class="d">${open.length} invoice${open.length===1?'':'s'} sent, not paid</div></div><div class="box pad stat ${over.length?'':'c1'}" ${over.length?'style="background:var(--r);color:#fff"':''}><small>Overdue</small><div class="n">${money(over.reduce((a,v)=>a+invTot(v).total,0))}</div><div class="d">${over.length} past the due date</div></div><div class="box pad stat c3"><small>Collected in ${yr}</small><div class="n">${money(paidY.reduce((a,v)=>a+invTot(v).total,0))}</div><div class="d">${paidY.length} paid invoice${paidY.length===1?'':'s'}</div></div></div>
+  <div class="filters mt" role="group" aria-label="Filter">${[['all','All'],['draft','Drafts'],['open','Sent'],['overdue','Overdue'],['paid','Paid'],['void','Void']].map(([k,l])=>`<button aria-pressed="${(ui.invf||'all')===k}" data-invf="${k}">${l} <span class="sub">${D.invoices.filter(by[k]).length}</span></button>`).join('')}</div>
+  <div class="box pad">${list.length?`<div class="scroll"><table class="stack"><thead><tr><th>Invoice</th><th>Bill to</th><th>Issued</th><th>Due</th><th>Amount</th><th>Status</th></tr></thead><tbody>${list.map(v=>`<tr data-inv="${v.id}"><td><b>${esc(v.num)}</b>${v.po?`<br><span class="sub">${esc(v.po)}</span>`:''}</td><td>${esc(v.billTo.name)}<br><span class="sub">${esc(v.billTo.contact)}</span></td><td>${fmt(v.issued)}</td><td>${fmt(v.due)}</td><td><b>${money2(invTot(v).total)}</b></td><td>${invChip(v)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No invoices here.</div>'}</div>`};
+function invoiceView(id){
+  const v=invById(id);if(!v)return '<div class="empty">Invoice not found. <a href="#invoices">Back to invoices</a></div>';
+  const s=v.schoolId&&D.schools.find(x=>x.id===v.schoolId);const st=invStatus(v);const lock=st==='paid'||st==='void';const dis=lock?'disabled':'';
+  const covered=s?D.teachers.filter(t=>t.schoolId===s.id):[];
+  const avail=D.teachers.filter(t=>t.plan!=='school'&&t.status!=='canceled').sort((a,b)=>(b.school===(s&&s.name))-(a.school===(s&&s.name))||a.last.localeCompare(b.last));
+  return `<p><a href="#invoices">← Invoices</a></p><div class="head"><div><h1 style="font-size:clamp(26px,3.4vw,38px)">${esc(v.num)} ${invChip(v)}</h1><p>${esc(v.billTo.name||'New invoice')} · ${money2(invTot(v).total)}${v.sentAt?' · sent '+fmt(v.sentAt):''}</p></div>
+  <div class="acts"><button class="btn" data-act="printInv">Print or save PDF</button>${v.status==='draft'?'<button class="btn b" data-act="sendInv">Send invoice</button>':''}${v.status==='sent'?'<button class="btn" data-act="sendInv">Resend</button><button class="btn m" data-act="paidInv">Mark paid</button>':''}<button class="btn sm" data-act="dupInv">Duplicate</button>${v.status==='draft'?'<button class="btn sm" data-act="delInv">Delete draft</button>':v.status!=='void'&&v.status!=='paid'?'<button class="btn sm" data-act="voidInv">Void</button>':''}</div></div>
+  <div class="grid g2" style="align-items:start"><div class="form">
+  <form class="box pad form" id="invF" data-id="${v.id}"><h2>Bill to</h2>${lock?'<p class="sub">Paid and void invoices are locked. Duplicate it to make changes.</p>':''}
+   <label class="f">School or district plan<select class="sel" data-iv="schoolId" ${dis}><option value="">Not linked to a plan yet</option>${D.schools.map(x=>`<option value="${x.id}" ${x.id===v.schoolId?'selected':''}>${esc(x.name)} (${esc(x.district)})</option>`).join('')}</select></label>
+   <div class="grid g2" style="gap:10px"><label class="f">Organization<input class="inp" data-ib2="name" value="${esc(v.billTo.name)}" ${dis}></label><label class="f">Billing contact<input class="inp" data-ib2="contact" value="${esc(v.billTo.contact)}" ${dis}></label></div>
+   <label class="f">Billing email<input class="inp" type="email" data-ib2="email" value="${esc(v.billTo.email)}" ${dis}></label>
+   <label class="f">Address<textarea class="inp" data-ib2="address" style="min-height:70px" ${dis}>${esc(v.billTo.address)}</textarea></label>
+   <h2 class="mt">Terms</h2>
+   <div class="grid g3" style="gap:10px"><label class="f">PO number<input class="inp" data-iv="po" value="${esc(v.po)}" placeholder="From the district" ${dis}></label><label class="f">Issue date<input class="inp" type="date" data-iv="issued" value="${ymd(v.issued)}" ${dis}></label><label class="f">Terms<select class="sel" data-iv="terms" ${dis}>${TERMS.map(([d,l])=>`<option value="${d}" ${+v.terms===d?'selected':''}>${l}</option>`).join('')}</select></label></div>
+   <div class="grid g2" style="gap:10px"><label class="f">Service from<input class="inp" type="date" data-iv="from" value="${v.from?ymd(v.from):''}" ${dis}></label><label class="f">Service to<input class="inp" type="date" data-iv="to" value="${v.to?ymd(v.to):''}" ${dis}></label></div>
+   <h2 class="mt">Line items</h2>
+   <div class="scroll"><table><thead><tr><th>Description</th><th>Qty</th><th>Unit price ($)</th><th></th></tr></thead><tbody>${v.lines.map((l,i)=>`<tr style="cursor:default"><td style="min-width:200px;width:100%"><input class="inp" aria-label="Description" data-il="${i}" data-k="desc" value="${esc(l.desc)}" ${dis}></td><td><input class="inp" aria-label="Quantity" type="number" min="0" data-il="${i}" data-k="qty" value="${+l.qty||0}" style="width:70px" ${dis}></td><td><input class="inp" aria-label="Unit price" type="number" min="0" step="0.01" data-il="${i}" data-k="price" value="${+l.price||0}" style="width:100px" ${dis}></td><td><button type="button" class="btn sm" aria-label="Remove line" data-delline="${i}" ${dis}>✕</button></td></tr>`).join('')}</tbody></table></div>
+   <div class="row"><button type="button" class="btn sm" data-act="addLine" ${dis}>+ Line</button>${s?`<button type="button" class="btn sm y" data-act="seatLine" ${dis}>+ Seats line (${s.seats} seats)</button>`:''}<button type="button" class="btn sm" data-act="onboardLine" ${dis}>+ Onboarding session</button></div>
+   <div class="grid g2" style="gap:10px"><label class="f">Discount<select class="sel" data-iv="dtype" ${dis}><option value="pct" ${v.disc.type==='pct'?'selected':''}>Percent off</option><option value="amt" ${v.disc.type==='amt'?'selected':''}>Dollar amount off</option></select></label><label class="f">Discount value<input class="inp" type="number" min="0" data-iv="dval" value="${+v.disc.value||0}" ${dis}></label></div>
+   <label class="f">Notes and payment instructions<textarea class="inp" data-iv="notes" style="min-height:80px" ${dis} placeholder="e.g. how to pay, who to make checks out to">${esc(v.notes)}</textarea></label>
+  </form>
+  <div class="box pad"><div class="row" style="justify-content:space-between"><h2>Teachers covered</h2>${s?`<span class="chip s-school">${covered.length} of ${s.seats} seats</span>`:''}</div>
+  ${s?`<p class="sub">These teachers are on the ${esc(s.name)} plan, so their own $25/month billing is off.</p><div class="list">${covered.map(t=>`<div class="li">${av(t)}<div class="grow"><b>${esc(t.callme)}</b><div class="sub">${esc(t.email)}</div></div><button class="btn sm" data-uncover="${t.id}">Remove</button></div>`).join('')||'<p class="sub">No teachers yet.</p>'}</div>
+  <div class="row mt"><select class="sel" id="coverSel" style="flex:1" aria-label="Teacher to add"><option value="">Add a teacher to this plan…</option>${avail.map(t=>`<option value="${t.id}">${esc(t.callme)} · ${esc(t.school)} · ${STATUS[t.status]}</option>`).join('')}</select><button class="btn sm y" data-act="cover">Add</button></div>${covered.length>s.seats?'<p class="sub" style="color:var(--r);opacity:1;font-weight:700">More teachers than seats. Raise the seat count or the invoice.</p>':''}
+  <div class="row mt"><label class="f" style="flex:1">Seats on the plan<input class="inp" type="number" min="1" id="seatIn" value="${s.seats}"></label><label class="f" style="flex:1">Monthly value for MRR ($)<input class="inp" type="number" min="0" id="mrrIn" value="${s.monthly}"></label></div>`:
+  `<p class="sub">Link this invoice to a school or district plan to choose which teachers it covers.</p><button class="btn sm y" data-act="planFromInv">Create a plan from this invoice</button>`}</div></div>
+  <div style="position:sticky;top:12px">${invDoc(v)}</div></div>`}
+function newInvoice(schoolId){
+  const s=schoolId&&D.schools.find(x=>x.id===schoolId);
+  const v={id:'inv-'+(Math.max(0,...D.invoices.map(x=>+x.id.split('-')[1]))+1),num:nextInvNum(),schoolId:s?s.id:null,billTo:s?{name:s.name,contact:s.contact,email:s.email,address:s.name+'\n'+s.district}:{name:'',contact:'',email:'',address:''},po:'',issued:T0,terms:30,due:T0+30*DAY,from:T0,to:T0+180*DAY,lines:s?[{desc:'ClassBase Teacher seats',qty:s.seats,price:100}]:[{desc:'ClassBase Teacher seats',qty:10,price:100}],disc:{type:'pct',value:0},notes:'Thank you! Please include the invoice number with your payment.',status:'draft'};
+  D.invoices.unshift(v);log('Created invoice '+v.num+' (draft)');location.hash=v.id}
+function invEvent(el){
+  const v=invById(route());if(!v)return false;const d=el.dataset;
+  if(d.ib2){v.billTo[d.ib2]=el.value}
+  else if(d.il!==undefined){v.lines[+d.il][d.k]=d.k==='desc'?el.value:Math.max(0,+el.value||0)}
+  else if(d.iv){const k=d.iv;
+    if(k==='issued'||k==='from'||k==='to'){v[k]=fromYmd(el.value)}else if(k==='terms'){v.terms=+el.value}else if(k==='dtype'){v.disc.type=el.value}else if(k==='dval'){v.disc.value=Math.max(0,+el.value||0)}else if(k==='schoolId'){v.schoolId=el.value||null;const s=D.schools.find(x=>x.id===v.schoolId);if(s&&!v.billTo.name)v.billTo={name:s.name,contact:s.contact,email:s.email,address:s.name+'\n'+s.district};save();render(true);return true}else v[k]=el.value}
+  else return false;
+  v.due=(v.issued||T0)+(+v.terms)*DAY;save();const doc=$('invDoc');if(doc)doc.outerHTML=invDoc(v);return true}
+function invAction(a){
+  const v=invById(route());
+  if(a==='newInv'){if(D.schools.length){modal(`<h2>New invoice</h2><label class="f">Bill to<select class="sel" name="sid"><option value="">Someone new (fill in later)</option>${D.schools.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label><div class="acts">${cancelBtn}<button class="btn y">Create draft</button></div>`,fd=>{newInvoice(String(fd.get('sid')||''))})}else newInvoice();return true}
+  if(!v)return false;
+  if(a==='addLine'){v.lines.push({desc:'',qty:1,price:0});save();render(true)}
+  else if(a==='seatLine'){const s=D.schools.find(x=>x.id===v.schoolId);v.lines.push({desc:'ClassBase Teacher seats'+(v.from?', '+fmt(v.from)+' to '+fmt(v.to):''),qty:s.seats,price:100});save();render(true);toast('Seats line added. Set your price per seat.')}
+  else if(a==='onboardLine'){v.lines.push({desc:'Teacher onboarding session (virtual)',qty:1,price:150});save();render(true)}
+  else if(a==='printInv'){const p=$('printArea');p.innerHTML=invDoc(v);try{window.print()}catch(e){}if(!/\/admin\/?$/.test(location.pathname))toast('Printing only works on the live site. In this preview the print window may not open.')}
+  else if(a==='sendInv'){if(!v.billTo.email){toast('Add a billing email first');return true}if(!v.lines.length){toast('Add a line item first');return true}modal(`<h2>${v.status==='draft'?'Send':'Resend'} ${esc(v.num)}</h2><p>Emails a link to this invoice and a PDF copy to <b>${esc(v.billTo.email)}</b> for ${money2(invTot(v).total)}, due ${fmtY(v.due)}.</p><label class="f">Message<textarea class="inp" name="msg">Hi ${esc(v.billTo.contact||'there')},\n\nAttached is invoice ${esc(v.num)} for ClassBase${v.po?' (PO '+esc(v.po)+')':''}. Payment is due ${fmtY(v.due)}.\n\nThank you!\nTyler</textarea></label><p class="sub">Preview mode: nothing is sent. Live, this goes through your email provider.</p><div class="acts">${cancelBtn}<button class="btn b">${v.status==='draft'?'Send invoice':'Resend'}</button></div>`,()=>{if(v.status==='draft'){v.status='sent';if(v.issued<T0-DAY){}}v.sentAt=T0;D.sent.unshift({at:Date.now(),subject:'Invoice '+v.num+' from ClassBase',to:v.billTo.email,n:1,preview:true});log('Sent invoice '+v.num+' to '+v.billTo.email);save();render(true);toast('Marked as sent. Preview mode: no email went out')})}
+  else if(a==='paidInv'){modal(`<h2>Mark ${esc(v.num)} paid</h2><div class="form"><label class="f">Amount received<input class="inp" value="${money2(invTot(v).total)}" disabled></label><div class="grid g2" style="gap:10px"><label class="f">Paid on<input class="inp" type="date" name="on" value="${ymd(T0)}" required></label><label class="f">Method<select class="sel" name="how"><option>Check</option><option>ACH / bank transfer</option><option>Card</option><option>Purchase order payment</option><option>Other</option></select></label></div><label class="f">Reference (check number, transfer id)<input class="inp" name="ref"></label></div><div class="acts">${cancelBtn}<button class="btn m">Mark paid</button></div>`,fd=>{v.status='paid';v.paidAt=fromYmd(String(fd.get('on')))||T0;v.paidMethod=String(fd.get('how'))+(fd.get('ref')?' '+fd.get('ref'):'');log('Marked invoice '+v.num+' paid ('+v.paidMethod+')');save();render(true);toast('Invoice marked paid')})}
+  else if(a==='voidInv'){modal(`<h2>Void ${esc(v.num)}?</h2><p>The invoice stays on record marked void and can no longer be paid. Use this instead of deleting a sent invoice.</p><div class="acts">${cancelBtn}<button class="btn r">Void invoice</button></div>`,()=>{v.status='void';log('Voided invoice '+v.num);save();render(true);toast('Invoice voided')})}
+  else if(a==='delInv'){modal(`<h2>Delete this draft?</h2><p>${esc(v.num)} has not been sent, so it is removed completely.</p><div class="acts">${cancelBtn}<button class="btn r">Delete draft</button></div>`,()=>{D.invoices=D.invoices.filter(x=>x!==v);log('Deleted draft invoice '+v.num);save();location.hash='invoices'})}
+  else if(a==='dupInv'){const c=JSON.parse(JSON.stringify(v));c.id='inv-'+(Math.max(...D.invoices.map(x=>+x.id.split('-')[1]))+1);c.num=nextInvNum();c.status='draft';c.issued=T0;c.due=T0+c.terms*DAY;delete c.paidAt;delete c.paidMethod;delete c.sentAt;D.invoices.unshift(c);log('Duplicated '+v.num+' as '+c.num);save();location.hash=c.id;toast('Copied as a new draft')}
+  else if(a==='cover'){const tid=$('coverSel').value;if(!tid){toast('Pick a teacher first');return true}const t=tById(tid),s=D.schools.find(x=>x.id===v.schoolId);t.plan='school';t.schoolId=s.id;t.status='active';t.paidSince=t.paidSince||T0;log('Added to school plan '+s.name+' (individual billing off)',t.id);save();render(true);toast(t.callme+' is now covered by '+s.name)}
+  else if(a==='planFromInv'){const s={id:'s'+Date.now(),name:v.billTo.name||'New school',district:'',contact:v.billTo.contact,email:v.billTo.email,seats:Math.max(1,...v.lines.map(l=>+l.qty||0)),monthly:Math.round(invTot(v).total/6),renews:v.to||T0+365*DAY,status:'active',note:'Created from invoice '+v.num};D.schools.push(s);v.schoolId=s.id;log('Created school plan '+s.name+' from invoice '+v.num);save();render(true);toast('Plan created. Now add the teachers it covers.')}
+  else return false;return true}
+
+/* ---------- finance analytics ---------- */
+const FEE={pct:2.9,fixed:0.30};
+const monthStart=(y,m)=>new Date(y,m,1,12).getTime();
+function finMonthsAll(){const first=Math.min(...D.teachers.map(t=>t.signup),...D.invoices.map(v=>v.issued));const a=new Date(first),b=new Date(T0);const out=[];let y=a.getFullYear(),m=a.getMonth();while(y<b.getFullYear()||(y===b.getFullYear()&&m<=b.getMonth())){out.push([y,m]);m++;if(m>11){m=0;y++}}return out}
+function finRow([y,m]){
+  const s=monthStart(y,m),e=Math.min(monthStart(y,m+1)-1,T0+DAY);const end=Math.min(e,T0);
+  const ind=D.teachers.filter(t=>t.plan!=='school'&&t.status!=='comped');
+  const payingAt=ind.filter(t=>t.paidSince&&t.paidSince<=end&&(!t.canceledAt||t.canceledAt>end)).length;
+  const indMRR=payingAt*PRICE;
+  const seats=D.teachers.filter(t=>t.plan==='school'&&t.paidSince&&t.paidSince<=end).length;
+  const disMRR=D.schools.filter(x=>x.status==='active'&&!(x.created&&x.created>end)).reduce((a,x)=>a+x.monthly,0)*(D.invoices.some(v=>v.schoolId&&v.issued<=end)?1:0);
+  const newMRR=ind.filter(t=>t.paidSince>=s&&t.paidSince<=e).length*PRICE;
+  const churnMRR=ind.filter(t=>t.canceledAt>=s&&t.canceledAt<=e).length*PRICE;
+  let indCash=0,refunds=0,cardTx=0;
+  D.teachers.forEach(t=>payments(t).forEach(p=>{if(p.at>=s&&p.at<=e&&p.ok){indCash+=p.amt;cardTx++;if(p.refunded)refunds+=p.amt}}));
+  const paidInv=D.invoices.filter(v=>v.status==='paid'&&v.paidAt>=s&&v.paidAt<=e);
+  const disCash=paidInv.reduce((a,v)=>a+invTot(v).total,0);
+  const cardInv=paidInv.filter(v=>/card/i.test(v.paidMethod||'')).reduce((a,v)=>a+invTot(v).total,0);
+  const fees=(indCash+cardInv)*FEE.pct/100+cardTx*FEE.fixed;
+  const trialsStarted=D.teachers.filter(t=>t.signup>=s&&t.signup<=e&&t.status!=='comped').length;
+  const gross=indCash+disCash;
+  return {key:y+'-'+String(m+1).padStart(2,'0'),label:new Date(s).toLocaleDateString(undefined,{month:'short',year:'2-digit'}),s,e,indMRR,disMRR,mrr:indMRR+disMRR,payingAt,seats,newMRR,churnMRR,netNew:newMRR-churnMRR,indCash,disCash,gross,refunds,fees,net:gross-refunds-fees,trialsStarted}}
+function finRange(){const all=finMonthsAll();const r=ui.fr||'12';let sel=all;
+  if(r==='ytd')sel=all.filter(([y])=>y===new Date(T0).getFullYear());else if(r==='all')sel=all;else if(r==='custom'){const a=ui.ff||all[0].join('-'),b=ui.ft||all[all.length-1].join('-');const k=([y,m])=>y*12+m;const ka=k(a.split('-').map(Number)),kb=k(b.split('-').map(Number));sel=all.filter(x=>k(x)>=Math.min(ka,kb)&&k(x)<=Math.max(ka,kb))}else sel=all.slice(-+r);
+  return {all,rows:sel.map(finRow)}}
+function forecast(rows){const last=rows.slice(-3);const avg=last.length?last.reduce((a,r)=>a+r.netNew,0)/last.length:0;const base=rows.length?rows[rows.length-1].mrr:mrr();const [y,m]=[new Date(T0).getFullYear(),new Date(T0).getMonth()];return Array.from({length:6},(_,i)=>{const d=new Date(y,m+i+1,1,12);return {label:d.toLocaleDateString(undefined,{month:'short',year:'2-digit'}),mrr:Math.max(0,Math.round(base+avg*(i+1))),fc:true}})}
+V.finance=()=>{
+  const {all,rows}=finRange();const tot=k=>rows.reduce((a,r)=>a+r[k],0);
+  const nowMRR=mrr(),arr=nowMRR*12;const payingAccts=indivPaying().length+D.teachers.filter(t=>t.plan==='school'&&isPaying(t)).length;
+  const arpu=payingAccts?nowMRR/payingAccts:0;
+  const custMonths=Math.max(1,tot('payingAt'));const churned=tot('churnMRR')/PRICE;const churnRate=churned/custMonths;
+  const ltv=churnRate>0?arpu/churnRate:null;
+  const inRange=t=>rows.length&&t.signup>=rows[0].s&&t.signup<=rows[rows.length-1].e&&t.status!=='comped';
+  const started=D.teachers.filter(inRange),ended=started.filter(t=>t.trialEnds<=T0),conv=ended.filter(t=>t.paidSince),still=conv.filter(t=>isPaying(t));
+  const openInv=D.invoices.filter(v=>v.status==='sent'),overInv=openInv.filter(v=>v.due<T0);
+  const sum=a=>a.reduce((x,v)=>x+invTot(v).total,0);
+  const fc=forecast(rows);
+  const presets=[['3','3 months'],['6','6 months'],['12','12 months'],['ytd','This year'],['all','All time'],['custom','Custom']];
+  const opt=(sel)=>all.map(([y,m])=>{const k=y+'-'+m;return `<option value="${k}" ${sel===k?'selected':''}>${new Date(y,m,1).toLocaleDateString(undefined,{month:'short',year:'numeric'})}</option>`}).join('');
+  const delta=rows.length>1?rows[rows.length-1].mrr-rows[0].mrr:0;
+  return `<div class="head"><div><h1>Finance</h1><p>${rows.length?`MRR ${delta>=0?'grew':'fell'} ${money(Math.abs(delta))} over the selected ${rows.length} month${rows.length===1?'':'s'}, to ${money(nowMRR)}. Net revenue after refunds and estimated fees was ${money(tot('net'))}.`:'No months in this range.'}</p></div><div class="acts"><button class="btn" data-act="finCsv">Copy CSV</button>${/\/admin\/?$/.test(location.pathname)?'<button class="btn" data-act="finDl">Download CSV</button>':''}</div></div>
+  <div class="filters" role="group" aria-label="Date range">${presets.map(([k,l])=>`<button aria-pressed="${(ui.fr||'12')===k}" data-fr="${k}">${l}</button>`).join('')}${(ui.fr==='custom')?`<select class="sel" id="ffSel" aria-label="From month" style="width:auto">${opt(ui.ff||all[0].join('-'))}</select><span class="sub">to</span><select class="sel" id="ftSel" aria-label="To month" style="width:auto">${opt(ui.ft||all[all.length-1].join('-'))}</select>`:''}</div>
+  <div class="grid g4">
+   <div class="box pad stat"><small>MRR now</small><div class="n">${money(nowMRR)}</div><div class="d">ARR ${money(arr)}</div></div>
+   <div class="box pad stat"><small>Net revenue in range</small><div class="n">${money(tot('net'))}</div><div class="d">Gross ${money(tot('gross'))} · refunds ${money(tot('refunds'))} · fees ${money(tot('fees'))}</div></div>
+   <div class="box pad stat"><small>ARPU</small><div class="n">${money2(arpu)}</div><div class="d">per paying teacher or seat, monthly</div></div>
+   <div class="box pad stat"><small>Customer lifetime value</small><div class="n">${ltv?money(ltv):'–'}</div><div class="d">${ltv?'ARPU ÷ '+(churnRate*100).toFixed(1)+'% monthly churn':'No churn in this range yet'}</div></div>
+  </div>
+  <div class="box pad mt"><div class="row" style="justify-content:space-between"><h2>MRR and 6-month forecast</h2><div class="lg"><span><i class="ln"></i>MRR</span><span><i class="ln dash"></i>Forecast</span></div></div><p class="sub">Forecast adds the average net new MRR of the last 3 months. Hover or use arrow keys for values.</p><svg class="ch" id="chMRR" tabindex="0" role="img" aria-label="Line chart of monthly recurring revenue with forecast"></svg></div>
+  <div class="grid g2 mt">
+   <div class="box pad"><div class="row" style="justify-content:space-between"><h2>New vs churned MRR</h2><div class="lg"><span><i class="sq s1"></i>New</span><span><i class="sq s2"></i>Churned</span></div></div><svg class="ch" id="chNew" tabindex="0" role="img" aria-label="Bar chart of new and churned MRR by month"></svg></div>
+   <div class="box pad"><div class="row" style="justify-content:space-between"><h2>Cash in: teachers vs districts</h2><div class="lg"><span><i class="sq s1"></i>Teacher plans</span><span><i class="sq s2"></i>District invoices</span></div></div><svg class="ch" id="chCash" tabindex="0" role="img" aria-label="Stacked bar chart of cash collected from teacher plans and district invoices"></svg></div>
+  </div>
+  <div class="grid g2 mt">
+   <div class="box pad"><h2>Trial to paid</h2><p class="sub">Teachers who started a trial in this range.</p><div class="funnel">${[['Started trial',started.length],['Trial ended',ended.length],['Became paying',conv.length],['Still paying',still.length]].map(([l,n])=>`<div><b>${l}</b><span><i style="width:${started.length?n/started.length*100:0}%"></i></span><b>${n}</b></div>`).join('')}</div><p class="d" style="font-weight:700;margin-top:10px">${ended.length?Math.round(conv.length/ended.length*100)+'% of finished trials converted':'No trials have finished in this range yet'}</p></div>
+   <div class="box pad"><div class="row" style="justify-content:space-between"><h2>District invoices</h2><a class="btn sm" href="#invoices">Invoices</a></div><div class="grid g3" style="gap:12px;margin-top:12px">${[['Paid in range',money(tot('disCash'))],['Outstanding',money(sum(openInv))],['Overdue',money(sum(overInv))]].map(([l,n],i)=>`<div><small style="font-weight:700">${l}</small><div style="font:400 26px 'Archivo Black';${i===2&&overInv.length?'color:var(--r)':''}">${n}</div></div>`).join('')}</div><p class="sub mt">Fees are an estimate: ${FEE.pct}% + $${FEE.fixed.toFixed(2)} per card payment (typical card pricing). Checks and ACH invoices are counted fee-free. Live numbers come from the payment provider.</p></div>
+  </div>
+  <div class="box pad mt"><h2>By month</h2><div class="scroll"><table id="finTable"><thead><tr><th>Month</th><th>MRR</th><th>New</th><th>Churned</th><th>Teacher plans</th><th>District invoices</th><th>Refunds</th><th>Fees</th><th>Net</th><th>Trials</th></tr></thead><tbody>${rows.slice().reverse().map(r=>`<tr style="cursor:default"><td><b>${esc(r.label)}</b></td><td>${money(r.mrr)}</td><td>${money(r.newMRR)}</td><td>${r.churnMRR?'−'+money(r.churnMRR):'$0'}</td><td>${money(r.indCash)}</td><td>${money(r.disCash)}</td><td>${r.refunds?'−'+money(r.refunds):'$0'}</td><td>${r.fees>=.005?'−'+money2(r.fees):'$0'}</td><td><b>${money(r.net)}</b></td><td>${r.trialsStarted}</td></tr>`).join('')}</tbody></table></div><p class="sub">Sample data. Cash months count payments on the day they were collected; MRR is the value at month end.</p></div>
+  <div class="tip" id="tip" role="status"></div>`};
+function finCSV(){const {rows}=finRange();const h=['Month','MRR','New MRR','Churned MRR','Teacher plan cash','District invoice cash','Refunds','Est. fees','Net revenue','Trials started','Paying teachers'];return [h].concat(rows.map(r=>[r.key,r.mrr,r.newMRR,r.churnMRR,r.indCash,r.disCash,r.refunds,r.fees.toFixed(2),r.net.toFixed(2),r.trialsStarted,r.payingAt])).map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n')}
+/* charts: SVG drawn at the element's width; one axis each; tooltip text via textContent */
+const SVGNS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const n=document.createElementNS(SVGNS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);if(parent)parent.appendChild(n);return n}
+function nice(max){if(max<=0)return [0,1];const p=Math.pow(10,Math.floor(Math.log10(max)));const st=[1,2,2.5,5,10].map(x=>x*p).find(x=>max/x<=4)||p*10;return [Math.ceil(max/st)*st,st]}
+function tipShow(x,y,lines){const t=$('tip');if(!t)return;t.replaceChildren();lines.forEach(([v,l,cls])=>{const r=document.createElement('div');if(cls){const k=document.createElement('i');k.className='ln '+cls;r.appendChild(k)}const b=document.createElement('b');b.textContent=v;r.appendChild(b);if(l){const s=document.createElement('span');s.textContent=' '+l;r.appendChild(s)}t.appendChild(r)});t.style.display='block';const w=t.offsetWidth;t.style.left=Math.max(8,Math.min(innerWidth-w-8,x+14))+'px';t.style.top=(y-10-t.offsetHeight)+'px'}
+const tipHide=()=>{const t=$('tip');if(t)t.style.display='none'};
+function axisY(svg,W,H,P,max,step,fmtv){for(let v=0;v<=max+1e-9;v+=step){const y=P.t+(H-P.t-P.b)*(1-v/max);el('line',{x1:P.l,x2:W-P.r,y1:y,y2:y,class:'gl'},svg);const tx=el('text',{x:P.l-8,y:y+4,'text-anchor':'end',class:'ax'},svg);tx.textContent=fmtv(v)}}
+function drawFin(){
+  if(route()!=='finance')return;const {rows}=finRange();if(!rows.length)return;const fc=forecast(rows);
+  // MRR line
+  {const svg=$('chMRR');svg.replaceChildren();const W=svg.clientWidth,H=260,P={l:56,r:70,t:16,b:30};svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+   const pts=rows.map(r=>({label:r.label,mrr:r.mrr})).concat(fc);const [mx,st]=nice(Math.max(...pts.map(p=>p.mrr))*1.05);axisY(svg,W,H,P,mx,st,v=>money(v));
+   const X=i=>P.l+(W-P.l-P.r)*(pts.length===1?.5:i/(pts.length-1)),Y=v=>P.t+(H-P.t-P.b)*(1-v/mx);
+   const every=Math.ceil(pts.length/Math.max(2,Math.min(8,Math.floor((W-P.l-P.r)/58))));pts.forEach((p,i)=>{if((i%every===0&&pts.length-1-i>=every)||i===pts.length-1){const t=el('text',{x:X(i),y:H-8,'text-anchor':'middle',class:'ax'},svg);t.textContent=p.label}});
+   const n=rows.length;const path=a=>a.map((p,i)=>(i?'L':'M')+X(p.i)+' '+Y(p.mrr)).join(' ');
+   el('path',{d:path(pts.slice(0,n).map((p,i)=>({...p,i}))),class:'l1'},svg);
+   el('path',{d:path(pts.slice(n-1).map((p,i)=>({...p,i:i+n-1}))),class:'l1 dash'},svg);
+   el('circle',{cx:X(n-1),cy:Y(pts[n-1].mrr),r:5,class:'dot1'},svg);
+   const lt=el('text',{x:X(n-1)+8,y:Y(pts[n-1].mrr)-10,class:'lbl'},svg);lt.textContent=money(pts[n-1].mrr);
+   const ft=el('text',{x:X(pts.length-1)+6,y:Y(pts[pts.length-1].mrr)+4,class:'lbl'},svg);ft.textContent=money(pts[pts.length-1].mrr);
+   const ch=el('line',{y1:P.t,y2:H-P.b,class:'cross',style:'display:none'},svg);const hd=el('circle',{r:5,class:'dot1',style:'display:none'},svg);
+   const hit=el('rect',{x:P.l,y:P.t,width:W-P.l-P.r,height:H-P.t-P.b,fill:'transparent'},svg);
+   let cur=n-1;const show=(i,cx,cy)=>{cur=i;const p=pts[i];ch.setAttribute('x1',X(i));ch.setAttribute('x2',X(i));ch.style.display='';hd.setAttribute('cx',X(i));hd.setAttribute('cy',Y(p.mrr));hd.style.display='';const r=svg.getBoundingClientRect();tipShow(cx??r.left+X(i),cy??r.top+Y(p.mrr),[[p.label,p.fc?'forecast':''],[money(p.mrr),'MRR',p.fc?'dash':'']])};
+   hit.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect();const x=(e.clientX-r.left)*(W/r.width);const i=Math.max(0,Math.min(pts.length-1,Math.round((x-P.l)/((W-P.l-P.r)/Math.max(1,pts.length-1)))));show(i,e.clientX,e.clientY)});
+   const off=()=>{ch.style.display='none';hd.style.display='none';tipHide()};hit.addEventListener('pointerleave',off);svg.onblur=off;svg.onfocus=()=>show(cur);
+   svg.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(Math.max(0,Math.min(pts.length-1,cur+(e.key==='ArrowRight'?1:-1))))}}}
+  // bars helper
+  const bars=(id,stack)=>{const svg=$(id);svg.replaceChildren();const W=svg.clientWidth,H=230,P={l:56,r:10,t:12,b:30};svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+   const bw=(W-P.l-P.r)/rows.length,barW=Math.max(4,Math.min(36,bw*.6));const every=Math.ceil(rows.length/Math.max(2,Math.min(8,Math.floor((W-P.l-P.r)/58))));
+   let Y,base;if(!stack){const mxU=Math.max(...rows.map(r=>r.newMRR),PRICE),mxD=Math.max(...rows.map(r=>r.churnMRR),0);const [m1,s1]=nice(Math.max(mxU,mxD||mxU/3));const lo=mxD?-Math.ceil(mxD/s1)*s1:0;const span=m1-lo;Y=v=>P.t+(H-P.t-P.b)*(m1-v)/span;base=Y(0);for(let v=lo;v<=m1+1e-9;v+=s1){el('line',{x1:P.l,x2:W-P.r,y1:Y(v),y2:Y(v),class:v===0?'gl zero':'gl'},svg);const t=el('text',{x:P.l-8,y:Y(v)+4,'text-anchor':'end',class:'ax'},svg);t.textContent=(v<0?'−':'')+money(Math.abs(v))}}
+   else{const [mx,st]=nice(Math.max(...rows.map(r=>r.gross),1));Y=v=>P.t+(H-P.t-P.b)*(1-v/mx);base=Y(0);axisY(svg,W,H,P,mx,st,v=>money(v))}
+   rows.forEach((r,i)=>{const cx=P.l+bw*i+bw/2,x=cx-barW/2;if((i%every===0&&rows.length-1-i>=every)||i===rows.length-1){const t=el('text',{x:cx,y:H-8,'text-anchor':'middle',class:'ax'},svg);t.textContent=r.label}
+    const g=el('g',{class:'bar',tabindex:'0'},svg);
+    if(!stack){if(r.newMRR)el('rect',{x,y:Y(r.newMRR),width:barW,height:Math.max(1,base-Y(r.newMRR)-1),rx:4,class:'f1'},g);if(r.churnMRR)el('rect',{x,y:base+1,width:barW,height:Math.max(1,Y(-r.churnMRR)-base-1),rx:4,class:'f2'},g)}
+    else{const h1=base-Y(r.indCash),h2=base-Y(r.gross);if(r.indCash)el('rect',{x,y:Y(r.indCash),width:barW,height:h1,rx:r.disCash?0:4,class:'f1'},g);if(r.disCash)el('rect',{x,y:Y(r.gross),width:barW,height:Math.max(1,h2-h1-2),rx:4,class:'f2'},g)}
+    el('rect',{x:P.l+bw*i,y:P.t,width:bw,height:H-P.t-P.b,fill:'transparent'},g);
+    const lines=stack?[[r.label,''],[money(r.indCash),'teacher plans','c1'],[money(r.disCash),'district invoices','c2'],[money(r.gross),'total']]:[[r.label,''],[money(r.newMRR),'new MRR','c1'],[r.churnMRR?'−'+money(r.churnMRR):'$0','churned MRR','c2'],[(r.netNew<0?'−':'')+money(Math.abs(r.netNew)),'net new']];
+    const sh=e=>{const b=g.getBoundingClientRect();tipShow(e&&e.clientX||b.left+b.width/2,e&&e.clientY||b.top+20,lines)};g.addEventListener('pointermove',sh);g.addEventListener('pointerleave',tipHide);g.addEventListener('focus',()=>sh());g.addEventListener('blur',tipHide)})};
+  bars('chNew',false);bars('chCash',true)}
+let finRO=null;
+
+if(MIGRATE){D.invoices=sampleInvoices();const rt=D.teachers.find(t=>t.id==='t12'&&t.paidSince);if(rt)rt.refunds=[rt.paidSince];save()}
 /* ================= render & routing ================= */
 function route(){const h=location.hash.slice(1)||'overview';return h}
 function render(keepScroll){
-  const r=route();const isT=/^t\d+$/.test(r);
-  nav(isT?'customers':r);
-  const html=isT?teacherView(r):(V[r]||V.overview)();
+  const r=route();const isT=/^t\d+$/.test(r),isI=/^inv-\d+$/.test(r);
+  nav(isT?'customers':isI?'invoices':r);
+  tipHide();const html=isT?teacherView(r):isI?invoiceView(r):(V[r]||V.overview)();
   const y=scrollY;$('view').innerHTML=html;if(keepScroll)scrollTo(0,y);
   const m=$('msgs');if(m)m.scrollTop=m.scrollHeight;
+  if(r==='finance'){drawFin();if(!finRO){finRO=new ResizeObserver(()=>{if(route()==='finance')drawFin()});finRO.observe($('view'))}}
 }
 addEventListener('hashchange',()=>{if(/^t\d+$/.test(route())&&!render.same)ui.ctab='setup';$('side').classList.remove('open');render();scrollTo(0,0)});
 
@@ -580,6 +815,12 @@ document.addEventListener('click',e=>{
   if(el.id==='reset'){modal('<h2>Reset sample data?</h2><p>Puts back the original sample teachers, emails, chats and bot settings in this browser.</p><div class="acts">'+cancelBtn+'<button class="btn r">Reset</button></div>',()=>{['cb-admin','cb-support','cb-bot','cb-announce'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.hash='overview';location.reload()});return}
   if(e.target.closest('[data-pick]'))return;
   if(d.filter){ui.f=d.filter}
+  if(d.inv&&!e.target.closest('input')){location.hash=d.inv;return}
+  if(d.invf){ui.invf=d.invf;render(true);return}
+  if(d.fr){ui.fr=d.fr;render(true);return}
+  if(d.delline!==undefined){const v=invById(route());v.lines.splice(+d.delline,1);save();render(true);return}
+  if(d.uncover){const t=tById(d.uncover),sc=D.schools.find(x=>x.id===t.schoolId);t.plan='teacher';t.schoolId=null;t.status='trial';t.trialEnds=T0+TRIAL_DAYS*DAY;log('Removed from school plan '+(sc?sc.name:'')+' (back on a 30-day trial)',t.id);save();render(true);toast(t.callme+' removed from the plan');return}
+  if(d.newinv!==undefined){newInvoice(d.newinv);return}
   if(d.open&&!e.target.closest('input')){location.hash=d.open;return}
   if(d.f){ui.f=d.f;render(true);return}
   if(d.ctab){ui.ctab=d.ctab;render(true);return}
@@ -596,6 +837,9 @@ document.addEventListener('click',e=>{
   if(d.addfaq!==undefined){const b=botCfg();b.faq.unshift({q:d.addfaq||'New question',keys:[],a:''});store('cb-bot',b);render(true);toast('Added. Write the answer and keywords.');return}
   if(d.delfaq!==undefined){const b=botCfg();b.faq.splice(+d.delfaq,1);store('cb-bot',b);render(true);return}
   const a=d.act;if(!a)return;const t=d.id&&tById(d.id);
+  if(invAction(a))return;
+  if(a==='finCsv'){navigator.clipboard.writeText(finCSV()).then(()=>toast('Copied the monthly finance table as CSV'),()=>toast('Copy was blocked by the browser'));return}
+  if(a==='finDl'){const u=URL.createObjectURL(new Blob([finCSV()],{type:'text/csv'}));const l=document.createElement('a');l.href=u;l.download='classbase-finance.csv';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000);return}
   if(a==='newTeacher')newTeacher();
   if(a==='viewAs')viewAs(t);
   if(a==='msgT'){ui.ctab='support';render(true)}
@@ -613,6 +857,9 @@ document.addEventListener('change',e=>{
   const el=e.target,d=el.dataset;
   if(d.pick){d.pick&&(el.checked?ui.sel.add(d.pick):ui.sel.delete(d.pick));const b=document.querySelector('[data-act=mailSel]');if(b){b.disabled=!ui.sel.size;b.textContent='Email '+(ui.sel.size||'')+' selected'}return}
   if(el.id==='sortSel'){ui.sort=el.value;render(true);return}
+  if(el.id==='ffSel'||el.id==='ftSel'){ui[el.id==='ffSel'?'ff':'ft']=el.value;render(true);return}
+  if(el.id==='seatIn'||el.id==='mrrIn'){const v=invById(route()),sc=v&&D.schools.find(x=>x.id===v.schoolId);if(sc){sc[el.id==='seatIn'?'seats':'monthly']=Math.max(el.id==='seatIn'?1:0,+el.value||0);log('Updated '+sc.name+' plan: '+sc.seats+' seats, $'+sc.monthly+'/month');save();render(true)}return}
+  if((el.dataset.iv==='schoolId'||el.dataset.iv==='terms'||el.dataset.iv==='dtype')&&invEvent(el)){if(el.dataset.iv!=='schoolId')render(true);return}
   if(d.tab){const t=tById(route());el.checked?t.hidden=t.hidden.filter(x=>x!==d.tab):t.hidden.push(d.tab);log((el.checked?'Turned on':'Hid')+' tab: '+d.tab,t.id);toast(el.checked?'Tab on':'Tab hidden');render(true);return}
   if(d.rename){const t=tById(route());const v=el.value.trim();v?t.names[d.rename]=v:delete t.names[d.rename];log('Renamed tab '+d.rename+(v?' to “'+v+'”':' back to default'),t.id);toast('Tab renamed');render(true);return}
   if(d.per!==undefined){const t=tById(route());t.periods[+d.per][d.k]=d.k==='n'?Math.max(0,+el.value||0):el.value;return}
@@ -624,12 +871,14 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('input',e=>{
   const el=e.target;
+  if(el.closest&&el.closest('#invF')&&el.dataset.iv!=='schoolId'){invEvent(el);return}
   if(el.id==='q'){ui.q=el.value.trim().toLowerCase();if(route()!=='customers')location.hash='customers';else render(true);el.focus();return}
   if(el.id==='mSubj'||el.id==='mBody'){ui.draftS=$('mSubj').value;ui.draftB=$('mBody').value;const r=recips()[0];const p=document.querySelector('.email');if(p&&r){p.querySelector('.eh b').textContent=merge(ui.draftS,r);p.querySelector('.eb').innerHTML='<div class="ebrand">ClassBase</div>'+esc(merge(ui.draftB,r))}return}
   if(['aText','aTone','aLinkT','aLink'].includes(el.id)){const tone=$('aTone').value,p=$('aPrev');p.style.background={y:'var(--y)',r:'var(--r)',b:'var(--b)'}[tone];p.style.color=tone==='y'?'var(--k)':'#fff';p.innerHTML=esc($('aText').value||'Your message here')+($('aLink').value?' <u>'+esc($('aLinkT').value||'Learn more')+'</u>':'')}
 });
 document.addEventListener('submit',e=>{
   const f=e.target;if(f.id==='mF')return;e.preventDefault();
+  if(f.id==='invF')return;
   if(f.id==='setupF'){const t=tById(f.dataset.id);const fd=new FormData(f);['title','first','last','callme','email','school','district','scale'].forEach(k=>t[k]=String(fd.get(k)||'').trim());t.subjects=String(fd.get('subjects')||'').split(',').map(s=>s.trim()).filter(Boolean);log('Updated hub setup',t.id);render(true);toast('Setup saved for '+t.callme)}
   if(f.id==='notesF'){const t=tById(f.dataset.id);t.notes=$('noteTxt').value;t.tags=$('tagTxt').value.split(',').map(s=>s.trim()).filter(Boolean);save();toast('Notes saved')}
   if(f.id==='replyF'||f.id==='firstMsg'){
