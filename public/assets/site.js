@@ -1,4 +1,4 @@
-// Shared header, footer and small interactions for the ClassBase marketing site.
+// Shared header, footer and small interactions for the ClassDock marketing site.
 (function () {
   const MARK = '<div class="mark"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="4" y="17" width="20" height="7" rx="2.5" fill="#2F4BF0" stroke="#141414" stroke-width="2.3"/><rect x="6" y="10" width="17" height="7" rx="2.5" fill="#F2542D" stroke="#141414" stroke-width="2.3"/><rect x="5" y="3" width="15" height="7" rx="2.5" fill="#fff" stroke="#141414" stroke-width="2.3"/></svg></div>';
   const STAR = '<svg width="22" height="22" viewBox="0 0 24 24" style="margin-left:-4px;margin-top:-18px" aria-hidden="true"><path d="M12 0l2.4 8.2L22 6l-5.8 6 5.8 6-7.6-2.2L12 24l-2.4-8.2L2 18l5.8-6L2 6l7.6 2.2z" fill="#F2542D"/></svg>';
@@ -15,7 +15,7 @@
       <a class="skip" href="#main">Skip to content</a>
       <div class="wrap">
         <nav class="site-nav" aria-label="Main">
-          <a class="logo" href="index.html" aria-label="ClassBase home">${MARK}ClassBase${STAR}</a>
+          <a class="logo" href="index.html" aria-label="ClassDock home">${MARK}ClassDock${STAR}</a>
           <ul class="nav-links">${LINKS.map(([h, t]) => `<li><a href="${h}"${cur(h)}>${t}</a></li>`).join('')}</ul>
           <div class="navr">
             <a class="login" href="login.html"${cur('login.html')}>Log in</a>
@@ -45,13 +45,13 @@
     footer.innerHTML = `
       <div class="wrap">
         <div class="fgrid">
-          <div><a class="logo" href="index.html" style="color:var(--cream)">${MARK}ClassBase</a>
+          <div><a class="logo" href="index.html" style="color:var(--cream)">${MARK}ClassDock</a>
             <p style="margin-top:16px;max-width:320px;opacity:.8">Every teaching tool on one platform, for teachers who'd rather be teaching. Made by a teacher, for teachers.</p></div>
           <div><h5>Product</h5><ul><li><a href="features.html">Teacher Hub</a></li><li><a href="students.html">Student Hub</a></li><li><a href="games.html">Games library</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
           <div><h5>Get started</h5><ul><li><a href="signup.html">Start free trial</a></li><li><a href="login.html">Teacher log in</a></li><li><a href="login.html?role=student">Student log in</a></li><li><a href="pricing.html#faq">FAQ</a></li></ul></div>
           <div><h5>Help</h5><ul><li><a href="#">Help center</a></li><li><a href="#">Privacy &amp; student safety</a></li><li><a href="#">Terms</a></li><li><a href="#">Contact</a></li></ul></div>
         </div>
-        <div class="fbottom"><span>© ${new Date().getFullYear()} ClassBase. All rights reserved.</span><span>Made with ☕ and a red pen.</span></div>
+        <div class="fbottom"><span>© ${new Date().getFullYear()} ClassDock. All rights reserved.</span><span>Made with ☕ and a red pen.</span></div>
       </div>`;
   }
 
