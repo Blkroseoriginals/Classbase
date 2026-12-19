@@ -292,3 +292,32 @@ a.cfeat:nth-child(even):hover{transform:translate(-3px,31px)}
 @media (max-width:600px){.cfeats{grid-template-columns:1fr}.cfeat{margin-top:110px}.board .hero-sticker{top:650px}.hero-chalke{display:none}.logo img{height:42px}.doodle{display:none}}
 .board .stage,.board .avs span{color:var(--ink)}
 .board .hero-sticker{color:#fff}
+
+/* Omnichalk brand: rest of the home page */
+.chalkbg{position:relative;background-color:var(--board);background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse 520px 140px at 70% 30%,rgba(255,255,255,.06),transparent 70%),radial-gradient(ellipse 420px 120px at 20% 80%,rgba(255,255,255,.05),transparent 70%);color:var(--chalk)}
+.home{background:#FDF5DE}
+.home .serif{font-family:'Kaushan Script',cursive;font-style:normal;font-weight:400;letter-spacing:0;color:var(--chalk-orange)!important}
+.home .chalkbg .serif{color:var(--chalk-yellow)!important}
+.home .eyebrow{color:var(--chalk-orange)}
+.home .chalkbg .eyebrow{color:var(--chalk-yellow)!important}
+.home .hubs .hub{background:#FDF5DE!important}
+.home .hubs .hub .btn:not(.k){background:#F6EFDF}
+.home .step{background:#FDF5DE}
+.home .step .n[style*="pink"]{background:#FFB9A0!important}
+.home .pricing{background:var(--chalk-orange)}
+.home .pricing .serif{color:var(--chalk)!important}
+.home .pricing .hand{color:var(--ink)}
+.home .price{background:#FDF5DE}
+.home .free-badge{background:var(--chalk-yellow);color:var(--ink)}
+.home .price .btn.r{background:var(--ink);box-shadow:4px 4px 0 var(--chalk-yellow)}
+.home .q{background:#FDF5DE}
+.home .cta{padding-bottom:clamp(90px,10vw,130px)}
+.home .cta h2{color:var(--chalk)}
+.home .cta p{color:#D8E3DA}
+.home .cta .btn.y{background:var(--chalk-yellow)}
+.home .cta .btn:not(.y){background:#F6EFDF}
+.cta-chalke{position:absolute;right:6%;bottom:18px;width:230px;height:auto;z-index:2;pointer-events:none}
+footer{background:var(--board-nav);border-top:3px solid var(--ink)}
+.fbottom{border-top-color:rgba(246,239,223,.25)}
+@media (max-width:960px){.cta-chalke{width:150px;right:2%}}
+@media (max-width:600px){.cta-chalke{display:none}}
