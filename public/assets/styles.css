@@ -241,3 +241,54 @@ footer li a:hover{opacity:1;text-decoration:underline}
 html:not(.is-live) [data-live-only]{display:none!important}
 .is-live [data-preview-only]{display:none!important}
 .pin-input{font-family:'Archivo Black';letter-spacing:.4em;font-size:22px!important}
+
+/* Omnichalk brand: chalkboard header, hero and Chalkē cards */
+:root{--board:#0F3D33;--board-nav:#01423E;--chalk:#F6EFDF;--chalk-yellow:#F5CB2E;--chalk-orange:#F2642A}
+#site-header{background:var(--board-nav);border-bottom:3px solid var(--ink);color:#F3EAD3}
+.site-nav{padding:12px 0}
+.logo img{height:58px;width:auto;display:block}
+.nav-links a{color:#F3EAD3}
+.nav-links a:hover{border-color:var(--chalk-yellow)}
+.nav-links a[aria-current]{border-color:var(--chalk-orange)}
+.navr .login{color:#F3EAD3}
+.navr .btn.y{background:var(--chalk-yellow)}
+.menu-btn{background:var(--chalk)}
+.mobile-menu a{color:var(--ink)}
+footer .logo img{height:64px}
+.board{position:relative;overflow:hidden;color:var(--chalk);background-color:var(--board);background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse 520px 140px at 30% 62%,rgba(255,255,255,.07),transparent 70%),radial-gradient(ellipse 420px 120px at 78% 18%,rgba(255,255,255,.06),transparent 70%);border-bottom:3px solid var(--ink)}
+.board .hero{padding:56px 0 110px}
+.board .pill{color:var(--chalk);border-color:var(--chalk);background:transparent}
+.board .pill b{color:var(--ink)}
+.board .hero h1{font-size:clamp(56px,7.4vw,108px);margin:26px 0 0}
+.board .hero h1 .script{display:block;font-family:'Kaushan Script',cursive;text-transform:none;font-weight:400;letter-spacing:0;font-size:1.16em;line-height:1.05;margin-top:-.02em}
+.swash{display:block;width:min(560px,90%);height:26px;margin:-10px 0 26px}
+.board .hero .lead{color:#D8E3DA}
+.board .btn.r{background:var(--chalk-orange)}
+.board .trust{color:#D8E3DA}
+.doodle{position:absolute;font-family:'Kaushan Script',cursive;color:var(--chalk);opacity:.16;filter:url(#chalk);pointer-events:none}
+.ledge{position:absolute;left:0;right:0;bottom:0;height:26px;background:#B8743C;border-top:3px solid var(--ink);box-shadow:inset 0 6px 0 #D08C50;z-index:1}
+.ledge i{position:absolute;top:-12px;height:14px;background:#FFFBF0;border:2.5px solid var(--ink);border-radius:4px}
+.board .blob{border-radius:50%;background:var(--chalk-yellow)}
+.board .dots{display:none}
+.board .hero-sticker{left:190px;top:600px;z-index:3}
+.hero-chalke{position:absolute;left:-115px;bottom:-168px;width:240px;height:auto;z-index:4;pointer-events:none}
+.board .dash{color:var(--ink)}
+
+.cfeats{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;align-items:start}
+.cfeat{position:relative;margin-top:120px;background:#FDF5DE;border-radius:20px;box-shadow:7px 7px 0 var(--ink);transition:transform .15s}
+.cfeat:nth-child(even){transform:translateY(34px)}
+a.cfeat:hover{transform:translate(-3px,-3px)}
+a.cfeat:nth-child(even):hover{transform:translate(-3px,31px)}
+.cfeat .pic{height:170px;position:relative}
+.cfeat .pic::before{content:'';position:absolute;left:24px;right:24px;top:20px;bottom:6px;border-radius:50%;background:#BFE8D6}
+.cfeat .pic img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);max-width:110%;height:290px;width:auto;object-fit:contain;filter:drop-shadow(4px 5px 0 rgba(20,20,20,.18))}
+.cfeat .t{padding:18px 20px 22px}
+.cfeat .chip{margin-bottom:10px}
+.cfeat h3{font-family:'Archivo Black';font-weight:400;font-size:24px;text-transform:uppercase;line-height:1.05;margin-bottom:8px}
+.cfeat p{font-size:16px;line-height:1.45}
+.cfeat .more{font-weight:700;display:flex;justify-content:space-between;border-top:2.5px solid var(--ink);padding-top:12px;margin-top:16px}
+@media (max-width:1100px){.cfeats{grid-template-columns:1fr 1fr}.cfeat:nth-child(even){transform:none}a.cfeat:nth-child(even):hover{transform:translate(-3px,-3px)}}
+@media (max-width:960px){.hero-chalke{left:auto;right:-10px;bottom:-130px;width:170px}.board .hero-sticker{left:0}.logo img{height:48px}}
+@media (max-width:600px){.cfeats{grid-template-columns:1fr}.cfeat{margin-top:110px}.board .hero-sticker{top:650px}.hero-chalke{display:none}.logo img{height:42px}.doodle{display:none}}
+.board .stage,.board .avs span{color:var(--ink)}
+.board .hero-sticker{color:#fff}
