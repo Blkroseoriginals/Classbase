@@ -54,7 +54,7 @@ The admin console's billing, invoice, support and email tables (see `docs/admin-
 
 1. **Create the Supabase project.** At [supabase.com](https://supabase.com), create a project named Omnichalk in a **US region**. Save the database password in your password manager.
 2. **Run the database script.** In the project, open **SQL Editor → New query**, paste all of `supabase/migrations/20261217000000_accounts.sql`, and press **Run**. It should finish with "Success. No rows returned".
-3. **Set the sign-in addresses.** In **Authentication → URL Configuration**, set Site URL to `https://classbase.empty-night-c7a7.workers.dev` (later your own domain) and add `https://classbase.empty-night-c7a7.workers.dev/**` under Redirect URLs.
+3. **Set the sign-in addresses.** In **Authentication → URL Configuration**, set Site URL to `https://omnichalk.com` and add `https://omnichalk.com/**`, `https://www.omnichalk.com/**` and `https://classbase.empty-night-c7a7.workers.dev/**` under Redirect URLs.
 4. **Email sign-in.** In **Authentication → Sign In / Providers → Email**, keep it on, keep **Confirm email** on, and set the minimum password length to 8.
 5. **Connect Cloudflare.** In Supabase, open **Project Settings → API Keys** and copy the **Project URL** and the **publishable** key (starts with `sb_publishable_`). Never copy the secret or service_role key. In Cloudflare, open **Workers & Pages → classbase → Settings → Variables and Secrets** and add two text variables: `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Then redeploy (Deployments → Retry, or any push).
 6. **Make yourself the owner.** Sign up on the site with your own email, then run this in the SQL Editor with your email:

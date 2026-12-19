@@ -4,6 +4,12 @@
   "name": "classbase",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
+  // Omnichalk's own domain. The Worker keeps its old "classbase" name so the
+  // workers.dev address and existing sign-in redirects keep working.
+  "routes": [
+    { "pattern": "omnichalk.com", "custom_domain": true },
+    { "pattern": "www.omnichalk.com", "custom_domain": true }
+  ],
   // Public Supabase values (the URL and the publishable key are safe to ship to
   // browsers; row-level security protects the data). Never put a secret or
   // service_role key here.
