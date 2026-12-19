@@ -1,0 +1,55 @@
+-- Row-level security and sign-in checks. Run with scripts/test-db.sh.
+-- Each line prints a label and a result; the expected result is in the comment.
+\set ON_ERROR_STOP 0
+\pset tuples_only on
+insert into auth.users values ('11111111-1111-1111-1111-111111111111','a@x.org','{"first_name":"Tyler"}');
+insert into auth.users values ('22222222-2222-2222-2222-222222222222','b@x.org','{}');
+set role authenticated; set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+select save_setup('{"first":"Tyler","last":"Farias","periods":[{"name":"Period 1","code":"ABC234","students":["Ava Brown","Ava Cole","Mateo Ruiz"]},{"name":"P2","code":"ZZZ999","students":["Liam D"]}],"cats":[["Projects",100]]}'::jsonb)->'classes'->0->>'name' as first_class_name;
+create temp table pins as select * from reset_student_pins((select id from classes where join_code='ABC234'));
+grant select on pins to anon;
+insert into assignments (class_id, category_id, title, points_possible) select c.id, g.id, 'Poster', 50 from classes c join grade_categories g on g.class_id=c.id where c.join_code='ABC234';
+insert into submissions (assignment_id, student_id, status, score) select a.id, s.id, 'graded', 40 from assignments a, students s where s.first_name='Mateo';
+insert into submissions (assignment_id, student_id, status, score) select a.id, s.id, 'graded', 30 from assignments a, students s where s.first_name='Ava' and s.last_name='Brown';
+insert into behavior_events (class_id, student_id, label, points) select e.class_id, e.student_id, 'On task', 5 from enrollments e;
+select 'points view (teacher)', count(*) from student_points;  -- 4
+-- student sign-in as anon
+reset role; set role anon; reset request.jwt.claim.sub;
+select 'ambiguous (need_initial):', student_sign_in('abc-234','ava', (select pin from pins where first_name='Mateo'))->>'error';
+select 'wrong pin (wrong):', student_sign_in('ABC234','Mateo', '0000')->>'error';
+select 'ok (t):', (student_sign_in('ABC234','mateo', (select pin from pins where first_name='Mateo'))->>'token') is not null;
+select set_config('request.headers', json_build_object('x-student-token', student_sign_in('ABC234','Ava B', (select pin from pins where last_name='Brown'))->>'token')::text, false) is not null as ava_signed_in;
+select 'student sees students (1):', count(*) from students;
+select 'student sees own submission (1, 30):', count(*), max(score) from submissions;
+select 'student sees classes (1):', count(*) from classes;
+select 'student reading teachers (permission denied):'; select count(*) from teachers;
+select 'student sees points rows (1):', count(*) from student_points;
+select 'student_me:', student_me()->'student'->>'first_name', student_me()->>'points', jsonb_array_length(student_me()->'work'), student_me()->'teacher'->>'call_me';
+insert into behavior_events (class_id, student_id, points) select class_id, student_id, 100 from enrollments limit 1;
+update submissions set score=50;
+select 'student cannot write: max score still (30):', max(score) from submissions;
+-- lockout
+reset request.headers;
+select student_sign_in('ABC234','Ava C','0000')->>'error' from generate_series(1,5);
+select 'locked after 5 wrong PINs (locked):', student_sign_in('ABC234','Ava C',(select pin from pins where last_name='Cole'))->>'error';
+-- paused teacher
+reset role;
+update teachers set trial_ends_at = now() - interval '1 day' where id='11111111-1111-1111-1111-111111111111';
+set role anon;
+select 'student sign-in while trial ended (paused):', student_sign_in('ABC234','Mateo',(select pin from pins where first_name='Mateo'))->>'error';
+reset role; set role authenticated; set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+select 'trial ended account (trial_ended, false):', my_account()->>'state', my_account()->>'can_write';
+select 'trial ended can still read (2):', count(*) from classes;
+insert into behavior_events (class_id, student_id, points) select class_id, student_id, 5 from enrollments limit 1;
+update teachers set first_name='X' where id=auth.uid();
+-- owner
+reset role;
+update teachers set role='owner' where id='22222222-2222-2222-2222-222222222222';
+set role authenticated; set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+select 'owner sees everything (2, 2):', (select count(*) from classes), (select count(*) from teachers);
+update teachers set status='active', trial_ends_at=now()+interval '1 year' where id='11111111-1111-1111-1111-111111111111';
+select 'owner sees audit log (1):', count(*) from audit_log;
+reset role; set role authenticated; set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+select 'after owner activates (active, true):', my_account()->>'state', my_account()->>'can_write';
+update teachers set role='owner' where id=auth.uid();  -- error: only ClassBase can change plan or billing fields
+select 'owner notes hidden from teacher (0):', count(*) from teacher_admin_notes;

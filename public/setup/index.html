@@ -103,6 +103,9 @@ textarea.in{min-height:170px;resize:vertical;font-family:inherit}
 <p class="hint" style="text-align:center;margin-top:16px">Prototype. Your answers are saved in this browser so you can come back later.</p>
 </div>
 <div class="pop" id="pop" role="status"></div>
+<script src="/config.js"></script>
+<script src="/assets/vendor/supabase-2.120.1.js"></script>
+<script src="/assets/cb.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -128,10 +131,12 @@ const gl=g=>g==='K'||g==='College'?g:g+({1:'st',2:'nd',3:'rd'}[g]||'th');
 const COLORS=['#FFC83D','#F2542D','#2F4BF0','#8EE6A6','#B9A6FF','#FF9EC7'];
 const newCode=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
 const blankPer=(i,course)=>({name:'Period '+(i+1),course:course||'',start:'',end:'',students:[],code:newCode()});
-let D;try{D=JSON.parse(localStorage.getItem('cb-setup-draft')||'null')}catch(e){}
+/* Live accounts: the wizard needs a signed-in teacher and saves to Supabase on Finish. */
+const LIVE=!!(window.CB&&CB.live);let DRAFT='cb-setup-draft',SAVED=false;
+let D;try{D=JSON.parse(localStorage.getItem(DRAFT)||'null')}catch(e){}
 D=D||{step:0,max:0,first:'',last:'',title:'',callme:'',photo:'',color:'#FFC83D',email:'',school:'',district:'',grades:[],subjects:[],periods:[blankPer(0),blankPer(1)],hidden:[],preset:'Essentials',scale:'letter',cats:[['Projects',50],['Quizzes',25],['Classwork',15],['Warm-ups',10]],points:true,ranks:true,feedApproval:true,parentReports:true,stuTab:0};
 if(!D.hidden.length&&D.preset)D.hidden=[...PRESETS[D.preset]];
-const save=()=>{try{localStorage.setItem('cb-setup-draft',JSON.stringify(D))}catch(e){}};
+const save=()=>{if(SAVED)return;try{localStorage.setItem(DRAFT,JSON.stringify(D))}catch(e){}};
 const initials=()=>((D.first[0]||'')+(D.last[0]||'')).toUpperCase()||'?';
 const suggestCall=()=>D.title&&D.last?D.title+' '+D.last:'';
 
@@ -171,7 +176,7 @@ V[6]=()=>{const on=NAV.flatMap(g=>g[1]).filter(([id])=>!D.hidden.includes(id)).m
 <div class="box"><div class="nav" style="margin:0"><h2>Tabs · ${on.length} on</h2><button class="btn sm" data-go="4">Edit</button></div><p class="hint">${esc(on.join(', '))}</p></div>
 <div class="box"><div class="nav" style="margin:0"><h2>Grading</h2><button class="btn sm" data-go="5">Edit</button></div><dl><dt>Scale</dt><dd>${{letter:'Letter grades',points:'Total points',standards:'Standards-based'}[D.scale]}</dd>${D.scale!=='points'?`<dt>Categories</dt><dd>${esc(D.cats.map(c=>c[0]+' '+c[1]+'%').join(', '))}</dd>`:''}<dt>Points</dt><dd>${D.points?'Praise points on':'Off'}${D.ranks?' · rank ladder on':''}</dd></dl></div>
 </div>`};
-V[7]=()=>`<div class="done-hero"><div class="big">🎉</div><h1>You're all <span class="serif">set,</span> ${esc(D.first||'teacher')}!</h1><p class="lede" style="margin:12px auto 22px">Your classes, codes and tabs are ready. Share each class code with students so they can join.</p><a class="btn y" href="${HUB}" target="_top" id="goHub">Open my Teacher Hub</a><div style="margin-top:14px"><button class="skip" data-act="restart">Start setup over</button></div></div>`;
+V[7]=()=>`<div class="done-hero"><div class="big">🎉</div><h1>You're all <span class="serif">set,</span> ${esc(D.first||'teacher')}!</h1><p class="lede" style="margin:12px auto 22px">Your classes, codes and tabs are ready. Share each class code with students so they can join.</p><a class="btn y" href="${HUB}" target="_top" id="goHub">Open my Teacher Hub</a>${LIVE?'':'<div style="margin-top:14px"><button class="skip" data-act="restart">Start setup over</button></div>'}</div>`;
 
 function render(){const s=D.step;
 $('steps').innerHTML=s>6?'':STEPS.map((n,i)=>`<li class="${i<s?'done':i===s?'cur':''}"><button data-go="${i}" ${i>D.max?'disabled':''} ${i===s?'aria-current="step"':''}><span class="bar"></span>${i+1}. ${n}</button></li>`).join('');
@@ -179,7 +184,10 @@ $('view').innerHTML=V[s]()+(s>6?'':`<div class="nav"><div>${s>0?'<button class="
 save();const h=$('view').querySelector('h1');if(h&&render.moved){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}render.moved=false;window.scrollTo({top:0})}
 function go(n){D.step=n;D.max=Math.max(D.max,n);render.moved=true;render()}
 function parseNames(txt){return txt.split(/\r?\n/).map(l=>l.split(',').map(x=>x.trim().replace(/^"|"$/g,''))).filter(c=>c[0]).map(c=>{if(c.length>=2&&c[1]&&!/^\d/.test(c[1])&&!/@/.test(c[1]))return /last/i.test(c[0])?null:c[1]+' '+c[0];return c[0]}).filter(n=>n&&!/^(name|first|student|last)/i.test(n))}
-function finish(){const setup={...D};delete setup.step;delete setup.max;delete setup.stuTab;setup.callme=D.callme||suggestCall()||D.first;try{localStorage.setItem('cb-setup',JSON.stringify(setup));localStorage.setItem('cb-hidden',JSON.stringify(D.hidden))}catch(e){}go(7)}
+function finish(){const setup={...D};delete setup.step;delete setup.max;delete setup.stuTab;setup.callme=D.callme||suggestCall()||D.first;
+if(LIVE){const b=document.querySelector('[data-act=next]');if(b){b.disabled=true;b.textContent='Saving…'}
+CB.saveSetup(setup).then(r=>{(r&&r.classes||[]).forEach((c,i)=>{if(D.periods[i])D.periods[i].code=c.code});try{localStorage.removeItem('cb-setup-draft');localStorage.removeItem(DRAFT)}catch(e){}SAVED=true;go(7)},e=>{if(b){b.disabled=false;b.textContent='Finish setup'}$('err').textContent=e.message;toast('Not saved yet. '+e.message)});return}
+try{localStorage.setItem('cb-setup',JSON.stringify(setup));localStorage.setItem('cb-hidden',JSON.stringify(D.hidden))}catch(e){}go(7)}
 function validate(){const e=$('err');if(D.step===0&&!D.first.trim()){e.textContent='Add your first name so students know who you are.';return false}
 if(D.step===2&&D.periods.some(p=>!p.name.trim())){e.textContent='Every period needs a name.';return false}
 if(D.step===5&&D.scale!=='points'){const t=D.cats.reduce((a,c)=>a+(+c[1]||0),0);if(t!==100){toast('Category weights should add up to 100%');return false}}return true}
@@ -214,8 +222,12 @@ if(a==='addcat'){D.cats.push(['New category',0]);render()}
 if(a==='back')go(D.step-1);
 if(a==='skip')go(D.step+1);
 if(a==='next'){if(!validate())return;if(D.step===6)finish();else go(D.step+1)}
-if(a==='restart'){try{localStorage.removeItem('cb-setup-draft')}catch(e){}location.reload()}});
-render();
+if(a==='restart'){try{localStorage.removeItem(DRAFT)}catch(e){}location.reload()}});
+if(LIVE){$('view').innerHTML='<p class="lede">Loading your account…</p>';
+CB.requireTeacher({allowUnonboarded:true}).then(async({session})=>{DRAFT='cb-setup-draft-'+session.user.id;let d=null;try{d=JSON.parse(localStorage.getItem(DRAFT)||'null')}catch(e){}
+if(d)D=d;else{const t=await CB.teacherProfile().catch(()=>null);if(t){D.first=D.first||t.first_name||'';D.last=D.last||t.last_name||'';D.email=t.email||D.email;D.school=D.school||t.school_name||'';D.title=D.title||t.title||'';if(t.grade_levels&&t.grade_levels.length&&!D.grades.length)D.grades=t.grade_levels.filter(g=>GRADES.includes(g))}}
+const hint=document.querySelector('.hint');if(hint)hint.textContent='Your answers are saved on this device as you go, and to your account when you press Finish.';render()})}
+else render();
 }
 </script>
 </body>

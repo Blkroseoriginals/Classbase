@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set a new password · ClassBase</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+<div class="wrap auth">
+  <div>
+    <h1 class="disp" style="font-size:clamp(50px,6vw,90px);margin:14px 0 22px">New <span class="serif" style="color:var(--blue)">password.</span></h1>
+    <p style="font-size:19px;max-width:440px">Pick a password with at least 8 characters. You'll stay signed in on this device.</p>
+  </div>
+  <div class="box auth-card">
+    <span class="chip" style="background:var(--mint)">RESET PASSWORD</span>
+    <form class="form" id="resetForm" data-validate data-auth="reset" data-success="#reset-done" novalidate>
+      <div class="field"><label for="password">New password</label><input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required><div class="err">At least 8 characters</div></div>
+      <div class="field"><label for="confirm">Type it again</label><input id="confirm" name="confirm" type="password" minlength="8" autocomplete="new-password" required><div class="err">The two passwords don't match</div></div>
+      <p class="note small" data-preview-only>Accounts aren't connected in this preview.</p>
+      <div class="form-msg" role="alert" tabindex="-1" hidden></div>
+      <button class="btn b full lg" type="submit">Save password →</button>
+    </form>
+    <div class="success" id="reset-done" tabindex="-1"><p class="note">Preview only.</p></div>
+  </div>
+</div>
+</main>
+<footer id="site-footer"></footer>
+<script src="/config.js"></script>
+<script src="/assets/vendor/supabase-2.120.1.js"></script>
+<script src="/assets/cb.js"></script>
+<script src="/assets/site.js"></script>
+<script src="/assets/auth-pages.js"></script>
+</body>
+</html>

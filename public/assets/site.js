@@ -77,14 +77,14 @@
     setRole(new URLSearchParams(location.search).get('role') === 'student' ? 'student' : 'teacher');
   }
 
-  // Simple client-side validation. Accounts are not connected to a backend yet.
+  // Simple client-side validation. With Supabase configured, valid forms are handed to auth-pages.js.
   document.querySelectorAll('form[data-validate]').forEach((form) => {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       let ok = true;
       form.querySelectorAll('.field').forEach((f) => {
         const input = f.querySelector('input,select');
-        if (!input || input.closest('[hidden]')) return;
+        if (!input || input.closest('[hidden]') || !input.getClientRects().length) return;
         let valid = input.checkValidity();
         if (input.name === 'confirm') valid = valid && input.value === form.querySelector('[name=password]').value;
         f.classList.toggle('invalid', !valid);
@@ -93,6 +93,11 @@
       const terms = form.querySelector('[name=terms]');
       if (terms && !terms.checked) { ok = false; terms.closest('label').style.color = '#B3261E'; }
       if (!ok) { form.querySelector('.invalid input, .invalid select')?.focus(); return; }
+      // Live accounts: assets/auth-pages.js signs the teacher or student in.
+      if (form.dataset.auth && window.CB && window.CB.live) {
+        form.dispatchEvent(new CustomEvent('cb:submit', { bubbles: true }));
+        return;
+      }
       // Preview mode: no real accounts yet, so go straight to the hub prototypes.
       if (form.dataset.go) {
         const student = document.querySelector('.role-toggle [data-role=student][aria-pressed=true]');

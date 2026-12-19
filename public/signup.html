@@ -19,7 +19,9 @@
   </div>
   <div class="box auth-card">
     <span class="chip" style="background:var(--yellow)">TEACHER SIGN UP</span>
-    <form class="form" data-validate data-go="setup/" data-success="#signup-done" novalidate>
+    <form class="form" id="signupForm" data-validate data-auth="signup" data-go="setup/" data-success="#signup-done" novalidate>
+      <button class="btn google full" type="button" data-google data-live-only><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Sign up with Google</button>
+      <div class="or" data-live-only>or with email</div>
       <div class="two">
         <div class="field"><label for="first">First name</label><input id="first" name="first" autocomplete="given-name" required><div class="err">Add your first name</div></div>
         <div class="field"><label for="last">Last name</label><input id="last" name="last" autocomplete="family-name" required><div class="err">Add your last name</div></div>
@@ -28,20 +30,26 @@
       <div class="field"><label for="grade">What do you teach?</label>
         <select id="grade" name="grade" required><option value="">Choose one</option><option>K–2</option><option>3–5</option><option>6–8</option><option>9–12</option><option>Other</option></select><div class="err">Pick a grade band</div></div>
       <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required><div class="err">At least 8 characters</div></div>
-      <label class="small" style="display:flex;gap:10px;align-items:flex-start;font-weight:600"><input type="checkbox" name="terms" style="margin-top:4px;width:18px;height:18px"> I agree to the Terms and the Privacy &amp; Student Safety policy.</label>
-      <p class="note small">Testing preview: nothing is saved yet. Next you'll set up your profile and classes.</p>
+      <label class="small" style="display:flex;gap:10px;align-items:flex-start;font-weight:600"><input type="checkbox" name="terms" style="margin-top:4px;width:18px;height:18px"> I agree to the <a class="link" href="/terms.html">Terms</a> and the <a class="link" href="/privacy.html">Privacy &amp; Student Safety policy</a>, and I'm allowed by my school to use ClassBase with my students.</label>
+      <p class="note small" data-preview-only>Testing preview: nothing is saved yet. Next you'll set up your profile and classes.</p>
+      <div class="form-msg" role="alert" tabindex="-1" hidden></div>
       <button class="btn r full lg" type="submit">Start my free month →</button>
       <p class="small muted" style="text-align:center">Already have an account? <a class="link" href="login.html">Log in</a></p>
     </form>
     <div class="success" id="signup-done" tabindex="-1">
       <div style="font-size:64px">🎉</div>
       <h2 class="disp" style="font-size:44px;margin:10px 0">You're in!</h2>
-      <p class="note">Preview only: accounts aren't connected yet, so nothing was saved. Once the backend is live, this step will create your account and open your Teacher Hub.</p>
+      <p class="note" data-preview-only>Preview only: accounts aren't connected yet, so nothing was saved. Once the backend is live, this step will create your account and open your Teacher Hub.</p>
+      <p class="note" data-live-only>Check your email. We sent a link to <b data-email></b>. Open it on this device to confirm your account and set up your classroom.</p>
     </div>
   </div>
 </div>
 </main>
 <footer id="site-footer"></footer>
+<script src="/config.js"></script>
+<script src="/assets/vendor/supabase-2.120.1.js"></script>
+<script src="/assets/cb.js"></script>
 <script src="assets/site.js"></script>
+<script src="/assets/auth-pages.js"></script>
 </body>
 </html>
