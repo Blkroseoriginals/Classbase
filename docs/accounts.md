@@ -1,6 +1,6 @@
 # Accounts on Supabase
 
-ClassBase accounts run on Supabase (Postgres + Auth). This document covers how they work and how to turn them on.
+Omnichalk accounts run on Supabase (Postgres + Auth). This document covers how they work and how to turn them on.
 
 Until the two Supabase settings are added in Cloudflare, the site stays in preview mode with sample data, exactly as before. The claude.ai artifact previews always stay in preview mode.
 
@@ -52,9 +52,9 @@ The admin console's billing, invoice, support and email tables (see `docs/admin-
 
 ## Turning it on (Tyler)
 
-1. **Create the Supabase project.** At [supabase.com](https://supabase.com), create a project named ClassBase in a **US region**. Save the database password in your password manager.
+1. **Create the Supabase project.** At [supabase.com](https://supabase.com), create a project named Omnichalk in a **US region**. Save the database password in your password manager.
 2. **Run the database script.** In the project, open **SQL Editor → New query**, paste all of `supabase/migrations/20261217000000_accounts.sql`, and press **Run**. It should finish with "Success. No rows returned".
-3. **Set the sign-in addresses.** In **Authentication → URL Configuration**, set Site URL to `https://classbase.empty-night-c7a7.workers.dev` (later your own domain) and add `https://classbase.empty-night-c7a7.workers.dev/**` under Redirect URLs.
+3. **Set the sign-in addresses.** In **Authentication → URL Configuration**, set Site URL to `https://omnichalk.com` and add `https://omnichalk.com/**`, `https://www.omnichalk.com/**` and `https://classbase.empty-night-c7a7.workers.dev/**` under Redirect URLs.
 4. **Email sign-in.** In **Authentication → Sign In / Providers → Email**, keep it on, keep **Confirm email** on, and set the minimum password length to 8.
 5. **Connect Cloudflare.** In Supabase, open **Project Settings → API Keys** and copy the **Project URL** and the **publishable** key (starts with `sb_publishable_`). Never copy the secret or service_role key. In Cloudflare, open **Workers & Pages → classbase → Settings → Variables and Secrets** and add two text variables: `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Then redeploy (Deployments → Retry, or any push).
 6. **Make yourself the owner.** Sign up on the site with your own email, then run this in the SQL Editor with your email:
@@ -66,7 +66,7 @@ The admin console's billing, invoice, support and email tables (see `docs/admin-
    - Set up custom SMTP (**Authentication → Emails → SMTP Settings**) with a sending service such as Resend. Supabase's built-in email only sends a few messages an hour and is meant for testing.
    - Sign Supabase's data processing agreement (in the dashboard under the organization's legal documents) for the district privacy reviews.
    - Optional: turn on pg_cron and schedule the two jobs at the bottom of the migration.
-9. **Security headers.** The Content Security Policy in `public/_headers` (security headers PR) allows `https://*.supabase.co` and `wss://*.supabase.co` in `connect-src`. If the API later moves to a custom domain such as `api.getclassbase.com`, add that domain there too.
+9. **Security headers.** The Content Security Policy in `public/_headers` (security headers PR) allows `https://*.supabase.co` and `wss://*.supabase.co` in `connect-src`. If the API later moves to a custom domain such as `api.omnichalk.com`, add that domain there too.
 
 ## Testing
 

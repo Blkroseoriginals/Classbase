@@ -1,4 +1,4 @@
-// ClassBase Worker. Serves the static site from ./public and one generated file,
+// Omnichalk Worker. Serves the static site from ./public and one generated file,
 // /config.js, which tells the pages where the Supabase project is.
 //
 // Set these in Cloudflare: Workers & Pages > classbase > Settings > Variables and Secrets
