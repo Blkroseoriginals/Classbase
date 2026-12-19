@@ -1,4 +1,4 @@
-// ClassBase data layer: accounts, sign-in and the Supabase calls the pages make.
+// ClassDock data layer: accounts, sign-in and the Supabase calls the pages make.
 //
 // Pages load, in order:
 //   <script src="/config.js"></script>                      (served by src/worker.js)
@@ -10,7 +10,7 @@
 (function () {
   const cfg = window.CLASSBASE_CONFIG || {};
   const live = !!(cfg.supabaseUrl && cfg.supabaseKey && window.supabase && window.supabase.createClient);
-  if (cfg.warning) console.warn('ClassBase config:', cfg.warning);
+  if (cfg.warning) console.warn('ClassDock config:', cfg.warning);
 
   const sb = live
     ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {
@@ -31,7 +31,7 @@
     if (/Password should be/i.test(m)) return 'Pick a longer password (at least 8 characters).';
     if (/rate limit|too many/i.test(m)) return 'Too many tries. Wait a minute and try again.';
     if (/trial has ended|row-level security|42501/i.test(m + (err.code || ''))) return 'Your free trial has ended, so changes can\u2019t be saved. Pick a plan in Plan & billing to keep editing.';
-    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Can\u2019t reach ClassBase right now. Check your connection.';
+    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Can\u2019t reach ClassDock right now. Check your connection.';
     return m;
   }
   function check({ data, error }) {

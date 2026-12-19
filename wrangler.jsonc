@@ -1,5 +1,5 @@
 {
-  // ClassBase: static site in ./public, plus a small Worker (src/worker.js)
+  // ClassDock: static site in ./public, plus a small Worker (src/worker.js)
   // that serves /config.js with the Supabase project URL and publishable key.
   "name": "classbase",
   "main": "src/worker.js",
