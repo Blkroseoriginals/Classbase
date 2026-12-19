@@ -4,8 +4,13 @@
   "name": "classbase",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
-  // Keep the SUPABASE_* variables set in the Cloudflare dashboard on every deploy.
-  "keep_vars": true,
+  // Public Supabase values (the URL and the publishable key are safe to ship to
+  // browsers; row-level security protects the data). Never put a secret or
+  // service_role key here.
+  "vars": {
+    "SUPABASE_URL": "https://igiahktsigonoixgtqqu.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_mylnkSOiRjZ5pi0228JMbg_DoeLE5xI"
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
