@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Set up your ClassDock</title>
-<meta name="claude:search" content="ClassDock teacher setup wizard: a step-by-step onboarding form new teachers see after sign-up. Profile and photo, school, grades and subjects, class periods, student rosters with class codes, starting tabs, grading and points, then a review screen. Bold cream, black, yellow, red and blue design with thick outlines and hard shadows.">
+<title>Set up your Omnichalk</title>
+<meta name="claude:search" content="Omnichalk teacher setup wizard: a step-by-step onboarding form new teachers see after sign-up. Profile and photo, school, grades and subjects, class periods, student rosters with class codes, starting tabs, grading and points, then a review screen. Bold cream, black, yellow, red and blue design with thick outlines and hard shadows.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fraunces:ital,wght@1,700&family=Gochi+Hand&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -97,7 +97,7 @@ textarea.in{min-height:170px;resize:vertical;font-family:inherit}
 </head>
 <body>
 <div class="wrap">
-<div class="topbar"><a class="brand" href="#"><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.6"><rect x="4" y="4" width="16" height="5" rx="1.5" fill="#2F4BF0"/><rect x="4" y="11" width="16" height="5" rx="1.5" fill="#F2542D"/><path d="M6 19h12"/></svg></span>ClassDock</a><span class="chip">30-day free trial</span></div>
+<div class="topbar"><a class="brand" href="#"><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.6"><rect x="4" y="4" width="16" height="5" rx="1.5" fill="#2F4BF0"/><rect x="4" y="11" width="16" height="5" rx="1.5" fill="#F2542D"/><path d="M6 19h12"/></svg></span>Omnichalk</a><span class="chip">30-day free trial</span></div>
 <ol class="steps" id="steps" aria-label="Setup steps"></ol>
 <main class="box card" id="view"></main>
 <p class="hint" style="text-align:center;margin-top:16px">Prototype. Your answers are saved in this browser so you can come back later.</p>
@@ -159,7 +159,7 @@ V[3]=()=>{const p=D.periods[D.stuTab]||D.periods[0];return `<span class="kicker"
 <div class="tabsel" role="tablist">${D.periods.map((q,i)=>`<button role="tab" aria-pressed="${i===D.stuTab}" data-stutab="${i}">${esc(q.name)} <span class="chip" style="margin-left:4px">${q.students.length}</span></button>`).join('')}</div>
 <label class="f">${esc(p.name)}${p.course?' · '+esc(p.course):''} roster<textarea class="in" id="stuIn" placeholder="Ava Brooks&#10;Ethan Diaz&#10;Emma Garcia">${esc(p.students.join('\n'))}</textarea></label>
 <div class="nav" style="margin-top:0"><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn sm" style="cursor:pointer">Upload CSV<input type="file" id="csvIn" accept=".csv,text/csv" hidden></label><button class="btn sm" data-act="clearstu">Clear</button></div><span class="stu-count" id="stuCount">${p.students.length} students</span></div>
-<div class="box" style="padding:14px;margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--m);color:var(--k)"><div><div class="lbl" style="margin:0">Class code for ${esc(p.name)}</div><div class="code">${p.code}</div></div><div class="hint" style="max-width:340px;margin:0">Students go to getclassdock.com/join, enter this code, then pick their name and set a 4-digit PIN.</div><button class="btn sm" data-act="newcode">New code</button></div>`};
+<div class="box" style="padding:14px;margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--m);color:var(--k)"><div><div class="lbl" style="margin:0">Class code for ${esc(p.name)}</div><div class="code">${p.code}</div></div><div class="hint" style="max-width:340px;margin:0">Students go to omnichalk.com/join, enter this code, then pick their name and set a 4-digit PIN.</div><button class="btn sm" data-act="newcode">New code</button></div>`};
 V[4]=()=>`<span class="kicker">Step 5</span><h1>Pick your <span class="serif">tabs</span></h1><p class="lede">Turn on only what you'll use. You can change this any time in My tabs, and rename any tab.</p>
 <p class="lbl">Start from</p><div class="pick">${Object.keys(PRESETS).map(k=>`<button data-preset="${k}" aria-pressed="${D.preset===k}">${k}</button>`).join('')}</div>
 ${NAV.map(g=>`<div class="grp"><h3>${g[0]}</h3><div class="tg">${g[1].map(([id,n])=>`<label class="${LOCK.has(id)?'lock':''}"><input type="checkbox" data-tab="${id}" ${!D.hidden.includes(id)?'checked':''} ${LOCK.has(id)?'disabled':''}>${esc(n)}</label>`).join('')}</div></div>`).join('')}

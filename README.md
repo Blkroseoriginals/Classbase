@@ -1,4 +1,4 @@
-# ClassDock
+# Omnichalk
 
 All-in-one platform for teachers: marketing site, Teacher Hub and Student Hub.
 
