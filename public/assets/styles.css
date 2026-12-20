@@ -321,3 +321,6 @@ footer{background:var(--board-nav);border-top:3px solid var(--ink)}
 .fbottom{border-top-color:rgba(246,239,223,.25)}
 @media (max-width:960px){.cta-chalke{width:150px;right:2%}}
 @media (max-width:600px){.cta-chalke{display:none}}
+/* Real chalkboard texture on the green home sections */
+.board,.chalkbg{background-image:radial-gradient(ellipse 60% 45% at 50% 40%,rgba(255,255,255,.04),transparent 70%),radial-gradient(ellipse 120% 95% at 50% 50%,transparent 55%,rgba(0,0,0,.28)),url("brand/chalkboard-texture.webp");background-size:100% 100%,100% 100%,1024px 1024px;background-repeat:no-repeat,no-repeat,repeat}
+.chalkbg{background-position:0 0,0 0,340px 520px}
