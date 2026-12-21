@@ -358,3 +358,5 @@ footer .logo img{height:54px;width:54px}
 
 
 @media (prefers-reduced-motion:reduce){.chalke-walk,.chalke-walk .ck-arm{animation:none!important}}
+/* Keep the ribbon gently moving even when the visitor's system asks for reduced motion */
+@media (prefers-reduced-motion:reduce){.band-track{animation:marquee 60s linear infinite}}
