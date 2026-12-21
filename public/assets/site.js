@@ -4,7 +4,7 @@
   const STAR = '<svg width="22" height="22" viewBox="0 0 24 24" style="margin-left:-4px;margin-top:-18px" aria-hidden="true"><path d="M12 0l2.4 8.2L22 6l-5.8 6 5.8 6-7.6-2.2L12 24l-2.4-8.2L2 18l5.8-6L2 6l7.6 2.2z" fill="#F2542D"/></svg>';
   const LINKS = [
     ['index.html', 'Home'], ['features.html', 'Features'], ['students.html', 'For Students'],
-    ['games.html', 'Games'], ['pricing.html', 'Pricing']
+    ['games.html', 'Games'], ['pricing.html', 'Pricing'], ['contact.html', 'Contact']
   ];
   const page = (location.pathname.split('/').pop() || 'index.html');
   const cur = (href) => (href === page ? ' aria-current="page"' : '');
@@ -117,4 +117,12 @@
     root.classList.add('is-scrolling');
     clearTimeout(t);t=setTimeout(function(){root.classList.remove('is-scrolling')},250);
   },{passive:true});
+})();
+
+// Chalke chat helper (bottom right)
+(function () {
+  const s = document.createElement('script');
+  s.src = '/assets/chalke-chat.js';
+  s.defer = true;
+  document.body.appendChild(s);
 })();
