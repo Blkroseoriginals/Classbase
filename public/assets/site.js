@@ -109,3 +109,12 @@
     });
   });
 })();
+
+// Chalke walks and waves while the page is scrolling
+(function(){
+  var root=document.documentElement,t;
+  window.addEventListener('scroll',function(){
+    root.classList.add('is-scrolling');
+    clearTimeout(t);t=setTimeout(function(){root.classList.remove('is-scrolling')},250);
+  },{passive:true});
+})();
