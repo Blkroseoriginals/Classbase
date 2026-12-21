@@ -6,11 +6,9 @@
 <title>Omnichalk Teacher Hub prototype</title>
 <meta name="claude:search" content="A clickable prototype of the Omnichalk Teacher Hub, a classroom dashboard for teachers. Switch class periods, give praise and demerit points, edit a gradebook, post to a class feed, launch subject games, arrange a seating chart and check trial billing. Bold cream, black, yellow, red and blue design with thick outlines and hard shadows, like a playful school admin app.">
 <link rel="stylesheet" href="/assets/fonts.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fraunces:ital,wght@1,700&family=Gochi+Hand&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/assets/brand/mark-32.png" type="image/png"><link rel="apple-touch-icon" href="/assets/brand/mark-180.png">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#FBF3E4,#121212);--card:light-dark(#fff,#1E1E1E);--ink:light-dark(#141414,#FBF3E4);--line:light-dark(#141414,#FBF3E4);--soft:light-dark(#F3E8D2,#2A2A2A);--y:#FFC83D;--r:#F2542D;--b:#2F4BF0;--m:#8EE6A6;--l:#B9A6FF;--p:#FF9EC7;--k:#141414}
+:root{color-scheme:light dark;--bg:light-dark(#FDF5DE,#0B2621);--card:light-dark(#fff,#123329);--ink:light-dark(#141414,#F6EFDF);--line:light-dark(#141414,#F6EFDF);--soft:light-dark(#F3E6C4,#1C4237);--y:#F5CB2E;--r:#F2642A;--g:#0F3D33;--g2:#01423E;--chalk:#F6EFDF;--b:#2F4BF0;--m:#8EE6A6;--l:#B9A6FF;--p:#FF9EC7;--k:#141414}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Space Grotesk',system-ui,sans-serif;overflow-x:clip}
@@ -19,13 +17,13 @@ h1,h2,h3{font-family:'Papernotes',sans-serif;font-weight:400;letter-spacing:-.01
 h1{font-size:clamp(32px,4.2vw,48px);text-transform:uppercase}
 h2{font-size:22px;text-transform:uppercase}
 h3{font-size:18px}
-.serif{font-family:'Chalk Accent',serif;font-style:italic;font-weight:700;text-transform:none;color:var(--b)}
+.serif{font-family:'Chalk Accent',cursive;font-style:normal;font-weight:700;text-transform:none;letter-spacing:0;color:var(--r)}
 .hand{font-family:'Chalk Accent',cursive}
 .box{background:var(--card);border:3px solid var(--line);border-radius:18px;box-shadow:5px 5px 0 var(--line)}
 .btn{display:inline-flex;align-items:center;gap:8px;border:3px solid var(--line);border-radius:999px;padding:9px 18px;min-height:44px;font-weight:700;background:var(--card);box-shadow:3px 3px 0 var(--line);cursor:pointer;transition:transform .1s,box-shadow .1s}
 .btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--line)}
 .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
-a.btn{text-decoration:none}.btn.y{background:var(--y);color:var(--k)}.btn.r{background:var(--r);color:#fff}.btn.b{background:var(--b);color:#fff}.btn.m{background:var(--m);color:var(--k)}
+a.btn{text-decoration:none}.btn.y{background:var(--y);color:var(--k)}.btn.r{background:var(--r);color:#fff}.btn.b{background:var(--g);color:var(--chalk)}.btn.m{background:var(--m);color:var(--k)}
 .btn.sm{min-height:36px;padding:5px 12px;font-size:14px;box-shadow:2px 2px 0 var(--line)}
 .chip{display:inline-flex;align-items:center;gap:6px;border:2.5px solid var(--line);border-radius:999px;padding:2px 11px;font-weight:700;font-size:13px;white-space:nowrap;background:var(--card)}
 .av{width:36px;height:36px;border-radius:50%;border:2.5px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;color:var(--k)}
@@ -34,28 +32,28 @@ a.btn{text-decoration:none}.btn.y{background:var(--y);color:var(--k)}.btn.r{back
 
 /* shell */
 .app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
-.side{background:var(--k);color:#FBF3E4;padding:20px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;overflow:auto}
-.logo{display:flex;align-items:center;gap:10px;font-family:'Papernotes';font-size:24px;padding:0 6px}
-.logo .mk{width:40px;height:40px;background:var(--y);border:3px solid #FBF3E4;border-radius:11px;display:grid;place-items:center;transform:rotate(-6deg);flex:none}
+.side{background:var(--g) url(/assets/brand/chalkboard-texture.webp) 0 0/1024px 1024px repeat;color:var(--chalk);border-right:3px solid var(--k);padding:20px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;overflow:auto}
+.logo{display:flex;align-items:center;gap:8px;font-family:'Papernotes';font-size:30px;line-height:1;padding:0 4px;color:var(--chalk)}
+.logo img{width:42px;height:42px;flex:none}.logo span{transform:translateY(2px)}
 .side nav{display:grid;gap:4px}
-.side nav a{display:flex;align-items:center;gap:12px;padding:7px 12px;font-size:15px;border-radius:12px;font-weight:700;color:#FBF3E4;text-decoration:none;border:2.5px solid transparent}
-.side nav a:hover{border-color:#555}
-.side nav a[aria-current]{background:var(--y);color:var(--k);border-color:#FBF3E4;box-shadow:3px 3px 0 #FBF3E4}
+.side nav a{display:flex;align-items:center;gap:12px;padding:7px 12px;font-size:15px;border-radius:12px;font-weight:700;color:var(--chalk);text-decoration:none;border:2.5px solid transparent}
+.side nav a:hover{border-color:rgba(246,239,223,.4)}
+.side nav a[aria-current]{background:var(--y);color:var(--k);border-color:var(--k);box-shadow:3px 3px 0 var(--k)}
+.side :focus-visible{outline-color:var(--y)}
 .side nav svg{width:20px;height:20px;flex:none}
-.side .grp{font-size:12px;opacity:.6;padding:6px 12px 0;font-weight:700}
-.trial{margin-top:auto;background:var(--l);color:var(--k);border:3px solid #FBF3E4;border-radius:16px;padding:14px}
+.side .grp{font-family:'Chalk Accent',cursive;font-size:17px;color:var(--y);padding:8px 12px 0;font-weight:700;line-height:1.2}
+.trial{margin-top:auto;background:#FDF5DE;color:var(--k);border:3px solid var(--k);border-radius:16px;padding:14px;box-shadow:4px 4px 0 var(--k)}
 .trial b{font-family:'Papernotes';font-size:20px;display:block}
 .meter{height:12px;border:2.5px solid var(--k);border-radius:99px;background:#fff;overflow:hidden;margin:8px 0}
 .meter i{display:block;height:100%;background:var(--r)}
 main{padding:18px clamp(14px,3vw,34px) 60px}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-18px calc(-1*clamp(14px,3vw,34px)) 24px;padding:12px clamp(14px,3vw,34px);background:var(--y);color:var(--k);border-bottom:3px solid var(--k);position:sticky;top:0;z-index:6}
+.top .btn{background:#fff;color:var(--k);border-color:var(--k);box-shadow:2px 2px 0 var(--k)}
 .top .grow{flex:1}
 .periods{display:flex;gap:6px;flex-wrap:wrap}
-.periods button{border:2.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:40px;font-weight:700;cursor:pointer}
-.periods button[aria-pressed=true]{background:var(--k);color:#FBF3E4;border-color:var(--k)}
-:root[data-theme=dark] .periods button[aria-pressed=true]{background:var(--y);color:var(--k)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .periods button[aria-pressed=true]{background:var(--y);color:var(--k)}}
-.search{border:2.5px solid var(--line);border-radius:999px;padding:8px 16px;background:var(--card);min-height:44px;width:220px}
+.periods button{border:2.5px solid var(--k);background:#fff;color:var(--k);border-radius:999px;padding:6px 14px;min-height:40px;font-weight:700;cursor:pointer}
+.periods button[aria-pressed=true]{background:var(--k);color:var(--y);border-color:var(--k)}
+.search{border:2.5px solid var(--k);border-radius:999px;padding:8px 16px;background:#fff;color:var(--k);min-height:44px;width:220px}
 .menu{display:none}
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
 .head p{margin:6px 0 0;max-width:620px}
@@ -95,7 +93,7 @@ td input{width:64px;border:2px solid var(--line);border-radius:8px;padding:4px 6
 .skill{border:2.5px solid var(--line);border-radius:14px;padding:10px;font-weight:700;cursor:pointer;background:var(--card);display:flex;justify-content:space-between;align-items:center;min-height:52px;box-shadow:2px 2px 0 var(--line)}
 .skill.pos span{background:var(--m)}.skill.neg span{background:var(--p)}
 .skill span{border:2px solid var(--line);border-radius:8px;padding:0 7px;color:var(--k)}
-.pop{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--k);color:#FBF3E4;border:3px solid var(--y);border-radius:14px;padding:12px 18px;font-weight:700;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}
+.pop{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--g);color:var(--chalk);border:3px solid var(--y);border-radius:14px;padding:12px 18px;font-weight:700;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}
 .pop.on{opacity:1}
 /* feed */
 .post{padding:18px 20px}
@@ -139,7 +137,7 @@ select.sel{border:2.5px solid var(--line);border-radius:12px;padding:10px 12px;b
 .desk.empty{border-style:dashed;opacity:.6}
 .desk.pick{background:var(--y);color:var(--k)}
 .desk.hit{background:var(--r);color:#fff;transform:scale(1.06)}
-.board{grid-column:1/-1;background:var(--k);color:#FBF3E4;border-radius:10px;text-align:center;padding:8px;font-weight:700;border:2.5px solid var(--line)}
+.board{grid-column:1/-1;background:var(--g) url(/assets/brand/chalkboard-texture.webp) center/1024px 1024px;color:var(--chalk);border-radius:10px;text-align:center;padding:10px;font-family:'Chalk Accent',cursive;font-size:20px;font-weight:700;border:3px solid var(--line);box-shadow:inset 0 -6px 0 #B8743C}
 /* planner */
 .week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .day{padding:12px;min-height:200px}
@@ -163,6 +161,7 @@ label.f input{border:2.5px solid var(--line);border-radius:12px;padding:10px 12p
 .side.open{transform:none;box-shadow:6px 0 0 #0006}
 .menu{display:inline-flex}
 .search{width:100%;order:9}
+.top{position:static}
 .week{grid-template-columns:minmax(0,1fr)}.day{min-height:0}
 .room{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
@@ -172,7 +171,7 @@ label.f input{border:2.5px solid var(--line);border-radius:12px;padding:10px 12p
 <body>
 <div class="app">
 <aside class="side" id="side">
-  <div class="logo"><span class="mk"><svg viewBox="0 0 32 32" width="26" height="26"><rect x="6" y="20" width="20" height="6" rx="2" fill="#2F4BF0" stroke="#141414" stroke-width="2"/><rect x="8" y="13" width="17" height="6" rx="2" fill="#F2542D" stroke="#141414" stroke-width="2"/><rect x="7" y="6" width="15" height="6" rx="2" fill="#fff" stroke="#141414" stroke-width="2"/></svg></span>Omnichalk</div>
+  <div class="logo"><img src="/assets/brand/mark-cream-180.png" alt="" width="180" height="180"><span>OmniChalk</span></div>
   <nav id="nav"></nav>
   <div class="trial" id="trialBox"><b>Trial: 19 days left</b><div class="meter"><i style="width:37%"></i></div><small>Free until Jan 5. Then $25/month.</small><br><a class="btn sm y" href="#billing" style="margin-top:8px;text-decoration:none">Add card</a></div>
 </aside>
@@ -182,7 +181,7 @@ label.f input{border:2.5px solid var(--line);border-radius:12px;padding:10px 12p
     <div class="periods" id="periods" role="group" aria-label="Class"></div>
     <div class="grow"></div>
     <input class="search" id="q" type="search" placeholder="Find a student" aria-label="Find a student">
-    <span class="av" id="meAv" role="button" tabindex="0" aria-label="Account" style="background:var(--y);cursor:pointer">TF</span>
+    <span class="av" id="meAv" role="button" tabindex="0" aria-label="Account" style="background:var(--r);color:#fff;border-color:var(--k);cursor:pointer">TF</span>
   </div>
   <div id="view"></div>
   <p class="note" id="protoNote">Prototype with sample students and data. Nothing here is saved.</p>
@@ -410,7 +409,7 @@ V.sotm=()=>{const top=[...DB[state.p]].sort((a,b)=>b.pts-a.pts).slice(0,5);retur
 <div class="grid" style="align-content:start"><div class="box pad" style="background:var(--b);color:#fff"><h2>Past winners</h2>${[['November','Camila H.'],['October','Mateo R.'],['September','Zoe L.']].map(w=>`<div class="li" style="border-color:#ffffff33"><span class="nm">${w[1]}</span><span>${w[0]}</span></div>`).join('')}</div><div class="box pad"><h2>When you pick</h2><p style="margin:6px 0 0">The winner gets a badge on their profile, a post on the class feed and a printable certificate.</p></div></div></div>`};
 
 V.active=()=>`<div class="head"><div><h1>Active Classroom</h1><p>The board you put on the projector. Students see polls and the picker on their own screens too.</p></div><button class="btn r" id="present">Present on board</button></div>
-<div class="box" style="background:var(--k);color:#FBF3E4;padding:20px;display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))" id="boardGrid">
+<div class="box" style="background:var(--g) url(/assets/brand/chalkboard-texture.webp) center/1024px 1024px;color:var(--chalk);padding:20px;display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))" id="boardGrid">
 <div class="box pad" style="grid-column:span 2;background:var(--y);color:var(--k)"><div class="hand" style="font-size:20px">Today's agenda</div><h2 style="font-size:28px;margin-top:6px">Type poster work time</h2><p style="margin:6px 0 0">1. Warm-up: grids (5 min) · 2. Critique pairs · 3. Final edits · 4. Exit ticket</p></div>
 <div class="box pad" style="text-align:center"><h3>Dice</h3><div class="timer" id="die" style="margin:10px 0">4</div><button class="btn sm y" id="roll">Roll</button></div>
 <div class="box pad"><h3>Live poll</h3><p style="margin:6px 0">Which headline font fits the poster?</p>${[['Serif',11],['Sans',8],['Script',3]].map(o=>`<div style="display:grid;grid-template-columns:60px minmax(0,1fr) 28px;gap:8px;align-items:center;margin-top:6px"><b>${o[0]}</b><div class="bar"><i style="width:${o[1]/22*100}%;background:var(--b)"></i></div><b>${o[1]}</b></div>`).join('')}</div>
@@ -491,7 +490,7 @@ const warm=18+(s.code%9);return {g,log,pos,neg,cats,warm,cf:CFA.map((c,j)=>[c,cf
 V.studentview=()=>{const r=DB[state.p];const s=svStudent();state.sv=s.id;const D=svData(s);
 const picker=`<div class="box pad svpick" style="margin-bottom:22px;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><label style="font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap">Student <select id="svPick" aria-label="Choose a student">${[...r].sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label><button class="btn sm" data-svstep="-1" aria-label="Previous student">←</button><button class="btn sm" data-svstep="1" aria-label="Next student">→</button><div style="flex:1"></div><div class="periods" role="group" aria-label="View"><button aria-pressed="${svMode==='report'}" data-svmode="report">Meeting report</button><button aria-pressed="${svMode==='hub'}" data-svmode="hub">Student Hub preview</button></div></div>`;
 if(svMode==='hub'){const rk=rank(s.pts);const due=ASSIGN.map((a,i)=>[a,s.scores[i]]).filter(x=>x[1]===null);return `<div class="head"><div><h1>Student View</h1><p>Exactly what ${esc(s.name)} sees when they sign in. Read-only: nothing you click here changes their account.</p></div></div>${picker}
-<div class="box" style="overflow:hidden"><div style="background:var(--b);color:#fff;padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:3px solid var(--line)"><b style="font-family:'Papernotes';font-size:20px">Omnichalk</b><span class="chip" style="color:var(--k)">${esc(per().course)} · ${esc(per().name)}</span><span style="flex:1"></span><span class="chip" style="background:var(--y);color:var(--k)">${s.pts} pts</span>${avatar(s)}<span class="chip" style="background:var(--r);color:#fff">Viewing as student</span></div>
+<div class="box" style="overflow:hidden"><div style="background:var(--g);color:var(--chalk);padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:3px solid var(--line)"><b style="font-family:'Papernotes';font-size:20px">Omnichalk</b><span class="chip" style="color:var(--k)">${esc(per().course)} · ${esc(per().name)}</span><span style="flex:1"></span><span class="chip" style="background:var(--y);color:var(--k)">${s.pts} pts</span>${avatar(s)}<span class="chip" style="background:var(--r);color:#fff">Viewing as student</span></div>
 <div style="padding:20px;display:grid;gap:18px"><h2 style="font-size:32px">Hey <span class="serif">${esc(s.name.split(' ')[0])}</span>!</h2><div class="grid g21"><div class="box pad"><small><b>Rank</b></small><h2>${rk}</h2><div class="meter" style="height:14px"><i style="width:${Math.min(100,s.pts/10)}%;background:var(--b)"></i></div><b>${s.pts} points</b></div><div class="box pad" style="background:var(--p);color:var(--k)"><h2>To do</h2>${due.length?due.map(x=>`<div class="li" style="border-color:#0002"><span class="nm">${esc(x[0].t)}<div class="sub">Missing · was due ${esc(x[0].due)}</div></span></div>`).join(''):'<p>All caught up.</p>'}</div></div>
 <div class="grid g3"><div class="box pad"><h2>Recent points</h2>${D.log.slice(0,4).map(l=>`<div class="li"><span class="nm">${esc(l[0])}<div class="sub">${l[2]}</div></span><b>${l[1]>0?'+':''}${l[1]}</b></div>`).join('')}</div><div class="box pad"><h2>My CFAs</h2>${D.cf.map(c=>`<div class="li"><span class="nm">${c[0][0]}<div class="sub">${c[0][1]}</div></span><b>${c[1]}%</b></div>`).join('')}</div><div class="box pad"><h2>Classwork</h2>${ASSIGN.slice(0,4).map((a,i)=>`<div class="li"><span class="nm">${esc(a.t)}</span><b>${s.scores[i]===null?'Missing':s.scores[i]==='late'?'Late':s.scores[i]===''?'Not graded':s.scores[i]+'/'+a.max}</b></div>`).join('')}</div></div></div></div>`}
 return `<div class="head"><div><h1>Student View</h1><p>One student's full picture for parent meetings and check-ins. Download it as a PDF to bring on paper.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn y" id="svPdf">Download PDF</button><button class="btn" id="svPrint">Print</button></div></div>${picker}
