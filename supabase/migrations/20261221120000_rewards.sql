@@ -29,6 +29,11 @@ cross join (values (100, 'Sit anywhere for a day', 1), (200, 'Homework pass', 2)
                    (300, 'Extra credit on any assignment', 3)) as v(points, title, sort_order)
 where not exists (select 1 from public.rewards w where w.teacher_id = t.id);
 
+-- Teachers who never renamed their ranks move to the new generic names.
+update public.rank_levels r set title = v.new_title
+from (values (2, 'Explorer', 'Rising Star'), (3, 'Achiever', 'Go-Getter'), (4, 'Pro', 'Trailblazer')) as v(level, old_title, new_title)
+where r.level = v.level and r.title = v.old_title;
+
 -- New sign-up (email or Google) -> teacher row on a 30-day trial, with default
 -- settings, rank ladder, rewards and praise / demerit buttons.
 create or replace function public.handle_new_user()
