@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Omnichalk Teacher Hub prototype</title>
 <meta name="claude:search" content="A clickable prototype of the Omnichalk Teacher Hub, a classroom dashboard for teachers. Switch class periods, give praise and demerit points, edit a gradebook, post to a class feed, launch subject games, arrange a seating chart and check trial billing. Bold cream, black, yellow, red and blue design with thick outlines and hard shadows, like a playful school admin app.">
+<link rel="stylesheet" href="/assets/fonts.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fraunces:ital,wght@1,700&family=Gochi+Hand&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -14,7 +15,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Space Grotesk',system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
-h1,h2,h3{font-family:'Archivo Black',sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1,h2,h3{font-family:'Papernotes',sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
 h1{font-size:clamp(32px,4.2vw,48px);text-transform:uppercase}
 h2{font-size:22px;text-transform:uppercase}
 h3{font-size:18px}
@@ -34,7 +35,7 @@ a.btn{text-decoration:none}.btn.y{background:var(--y);color:var(--k)}.btn.r{back
 /* shell */
 .app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
 .side{background:var(--k);color:#FBF3E4;padding:20px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;overflow:auto}
-.logo{display:flex;align-items:center;gap:10px;font-family:'Archivo Black';font-size:24px;padding:0 6px}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Papernotes';font-size:24px;padding:0 6px}
 .logo .mk{width:40px;height:40px;background:var(--y);border:3px solid #FBF3E4;border-radius:11px;display:grid;place-items:center;transform:rotate(-6deg);flex:none}
 .side nav{display:grid;gap:4px}
 .side nav a{display:flex;align-items:center;gap:12px;padding:7px 12px;font-size:15px;border-radius:12px;font-weight:700;color:#FBF3E4;text-decoration:none;border:2.5px solid transparent}
@@ -43,7 +44,7 @@ a.btn{text-decoration:none}.btn.y{background:var(--y);color:var(--k)}.btn.r{back
 .side nav svg{width:20px;height:20px;flex:none}
 .side .grp{font-size:12px;opacity:.6;padding:6px 12px 0;font-weight:700}
 .trial{margin-top:auto;background:var(--l);color:var(--k);border:3px solid #FBF3E4;border-radius:16px;padding:14px}
-.trial b{font-family:'Archivo Black';font-size:20px;display:block}
+.trial b{font-family:'Papernotes';font-size:20px;display:block}
 .meter{height:12px;border:2.5px solid var(--k);border-radius:99px;background:#fff;overflow:hidden;margin:8px 0}
 .meter i{display:block;height:100%;background:var(--r)}
 main{padding:18px clamp(14px,3vw,34px) 60px}
@@ -65,7 +66,7 @@ main{padding:18px clamp(14px,3vw,34px) 60px}
 .g21{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
 .pad{padding:18px 20px}
 .stat small{font-weight:700;font-size:13px}
-.stat .n{font-family:'Archivo Black';font-size:40px;line-height:1.1}
+.stat .n{font-family:'Papernotes';font-size:40px;line-height:1.1}
 .stat .d{font-size:14px;font-weight:700}
 .list{display:grid}
 .li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:2px solid var(--soft)}
@@ -82,12 +83,12 @@ th{font-size:13px;background:var(--soft);border-top:0}
 td input{width:64px;border:2px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--bg);text-align:right;font-weight:700}
 .missing{background:color-mix(in srgb,var(--r) 22%,transparent)}
 .late{background:color-mix(in srgb,var(--y) 35%,transparent)}
-.grade{font-family:'Archivo Black'}
+.grade{font-family:'Papernotes'}
 /* behavior */
 .kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .kid{padding:14px 12px;text-align:center;cursor:pointer;position:relative;border-radius:16px}
 .kid .av{width:56px;height:56px;margin:0 auto 8px;font-size:18px}
-.kid .pts{font-family:'Archivo Black';font-size:22px}
+.kid .pts{font-family:'Papernotes';font-size:22px}
 .kid .rk{font-size:12px;font-weight:700;opacity:.8}
 .kid.sel{outline:4px solid var(--b);outline-offset:2px}
 .skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -115,22 +116,22 @@ select{border:2.5px solid var(--line);border-radius:12px;padding:8px 12px;backgr
 .empty-lib{border-style:dashed;text-align:center}.empty-lib p{max-width:520px;margin:6px auto 0}
 .add-game{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:280px;border-style:dashed;box-shadow:none;cursor:pointer;font:inherit;color:var(--ink);background:transparent}
 .add-game .pl{width:64px;height:64px;border-radius:50%;background:var(--y);border:3px solid var(--line);display:grid;place-items:center;color:var(--k)}.add-game .pl svg{width:30px;height:30px}
-.add-game b{font-family:'Archivo Black';font-size:20px}.add-game:hover{background:var(--soft)}
+.add-game b{font-family:'Papernotes';font-size:20px}.add-game:hover{background:var(--soft)}
 .modes{display:grid;gap:8px;max-height:52vh;overflow:auto}
 .mode{display:flex;gap:12px;align-items:center;text-align:left;border:2.5px solid var(--line);border-radius:14px;padding:10px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
 .mode.on{background:var(--y);color:var(--k);box-shadow:3px 3px 0 var(--line)}.mode.on .sub{color:var(--k)}
 .mode .mi{flex:none;width:44px;height:44px;border:2.5px solid var(--line);border-radius:12px;display:grid;place-items:center}.mode .mi svg{width:30px;height:30px}
 select.sel{border:2.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink);font:inherit}
-.jcode{font-family:'Archivo Black';font-size:clamp(44px,7vw,84px);letter-spacing:.08em;line-height:1.1}
-.host .big{font-family:'Archivo Black';font-size:40px}
+.jcode{font-family:'Papernotes';font-size:clamp(44px,7vw,84px);letter-spacing:.08em;line-height:1.1}
+.host .big{font-family:'Papernotes';font-size:40px}
 .joined{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;min-height:44px}
 .pchip{border:2.5px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;background:var(--card);animation:pop .25s}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 .hq{font-size:clamp(22px,3vw,34px);margin:14px 0}
 .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ans{border:3px solid var(--line);border-radius:16px;padding:18px;font-weight:700;font-size:20px;color:var(--k);display:flex;gap:12px;align-items:center;box-shadow:4px 4px 0 var(--line)}
-.ans .sh{font-size:26px}.ans .ct{margin-left:auto;font-family:'Archivo Black'}.ans.dim{opacity:.35}.ans.right{outline:4px solid var(--line);outline-offset:3px}
-.podium .li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:2px solid var(--soft)}.podium .rk{font-family:'Archivo Black';font-size:22px;width:28px}.podium .nm{flex:1}
+.ans .sh{font-size:26px}.ans .ct{margin-left:auto;font-family:'Papernotes'}.ans.dim{opacity:.35}.ans.right{outline:4px solid var(--line);outline-offset:3px}
+.podium .li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:2px solid var(--soft)}.podium .rk{font-family:'Papernotes';font-size:22px;width:28px}.podium .nm{flex:1}
 @media(max-width:640px){.answers{grid-template-columns:1fr}}
 /* seating */
 .room{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;padding:20px}
@@ -154,7 +155,7 @@ label.f{display:grid;gap:4px;font-weight:700;font-size:14px;margin-bottom:12px}
 label.f input{border:2.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font-size:16px}
 .note{font-size:13px;opacity:.7;margin-top:28px}
 .sticker{font-family:'Gochi Hand';font-size:22px;background:var(--m);border:3px solid var(--line);border-radius:12px;padding:4px 12px;transform:rotate(-3deg);display:inline-block;box-shadow:3px 3px 0 var(--line);color:var(--k)}
-.timer{font-family:'Archivo Black';font-size:52px;text-align:center;line-height:1}
+.timer{font-family:'Papernotes';font-size:52px;text-align:center;line-height:1}
 @media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.g21{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){
 .app{grid-template-columns:minmax(0,1fr)}
@@ -372,14 +373,14 @@ return `<div class="head"><div><h1>Class is strongest in <span class="serif">${[
 <div class="box pad" style="margin-top:22px"><h2>Check in with</h2><div class="list" style="margin-top:8px">${[...r].sort((a,b)=>pct(a)-pct(b)).slice(0,4).map(s=>`<div class="li">${avatar(s)}<div class="nm">${esc(s.name)}<div class="sub">${pct(s).toFixed(0)}% · ${missingCount(s)} missing · ${s.pts} points</div></div><a class="btn sm" href="#students">Profile</a></div>`).join('')}</div></div>`};
 
 V.billing=()=>LIVE?liveBilling():`<div class="head"><div><h1>Plan &amp; billing</h1><p>One teacher, unlimited classes and students.</p></div></div>
-<div class="grid g2"><div class="box pad" style="background:var(--y);color:var(--k)"><span class="chip" style="background:var(--m)">Free trial</span><div style="font-family:'Archivo Black';font-size:64px;line-height:1;margin:14px 0">$25<small style="font-size:22px">/month</small></div><p>Your trial ends <b>January 5, 2027</b>. Add a card any time; you won't be charged until then.</p><div class="meter"><i style="width:37%"></i></div><p><b>11 of 30 days used</b></p><button class="btn b" id="card">Add card with Stripe</button></div>
+<div class="grid g2"><div class="box pad" style="background:var(--y);color:var(--k)"><span class="chip" style="background:var(--m)">Free trial</span><div style="font-family:'Papernotes';font-size:64px;line-height:1;margin:14px 0">$25<small style="font-size:22px">/month</small></div><p>Your trial ends <b>January 5, 2027</b>. Add a card any time; you won't be charged until then.</p><div class="meter"><i style="width:37%"></i></div><p><b>11 of 30 days used</b></p><button class="btn b" id="card">Add card with Stripe</button></div>
 <div class="box pad"><h2>If the trial ends without a card</h2><div class="list" style="margin-top:8px">${[['Day 23','Reminder email'],['Day 29','Last reminder'],['Day 30','Account pauses: read-only, nothing deleted'],['Any time','Add a card to pick up where you left off']].map(x=>`<div class="li"><span class="chip">${x[0]}</span><span class="nm">${x[1]}</span></div>`).join('')}</div></div></div>
 <div class="box pad" style="margin-top:22px"><h2>Your data</h2><p>Export every class as CSV, or delete a student's records. Student data is never sold or shown to ads.</p><button class="btn sm">Export all classes</button></div>`;
 
 function liveBilling(){const a=LIVE.account,end=new Date(a.trial_ends_at),endTxt=end.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}),used=Math.min(30,Math.max(0,30-a.trial_days_left));
 const head={trial:['Free trial','var(--m)',`Your free trial ends <b>${endTxt}</b> (${a.trial_days_left} day${a.trial_days_left===1?'':'s'} left). Card payments are coming soon; nothing will be charged without you adding a card.`],trial_ended:['Trial ended','var(--p)','Your free trial has ended. Your classes are safe and read-only, and student sign-in is paused until you pick a plan.'],paused:['Paused','var(--p)','Your account is paused. Everything is saved and read-only.'],active:['Active','var(--m)','You\u2019re on the $25/month teacher plan. Thank you!'],comped:['Complimentary','var(--m)','Your account is complimentary. Enjoy!'],past_due:['Payment failed','var(--p)','Your last payment didn\u2019t go through. Update your card to avoid a pause.'],canceled:['Canceled','var(--p)','Your plan is canceled. Your data is read-only.']}[a.state]||['Account','var(--soft)',''];
 return `<div class="head"><div><h1>Plan &amp; billing</h1><p>${esc(a.email||'')}${a.plan==='school'?' · School plan':''}</p></div><button class="btn" data-signout>Log out</button></div>
-<div class="grid g2"><div class="box pad" style="background:var(--y);color:var(--k)"><span class="chip" style="background:${head[1]}">${head[0]}</span><div style="font-family:'Archivo Black';font-size:64px;line-height:1;margin:14px 0">$25<small style="font-size:22px">/month</small></div><p>${head[2]}</p>${a.state==='trial'?`<div class="meter"><i style="width:${Math.round(used/30*100)}%"></i></div><p><b>${used} of 30 days used</b></p>`:''}<button class="btn b" id="card">Add card with Stripe</button></div>
+<div class="grid g2"><div class="box pad" style="background:var(--y);color:var(--k)"><span class="chip" style="background:${head[1]}">${head[0]}</span><div style="font-family:'Papernotes';font-size:64px;line-height:1;margin:14px 0">$25<small style="font-size:22px">/month</small></div><p>${head[2]}</p>${a.state==='trial'?`<div class="meter"><i style="width:${Math.round(used/30*100)}%"></i></div><p><b>${used} of 30 days used</b></p>`:''}<button class="btn b" id="card">Add card with Stripe</button></div>
 <div class="box pad"><h2>If the trial ends without a card</h2><div class="list" style="margin-top:8px">${[['Day 30','Account pauses: read-only, nothing deleted'],['While paused','Student sign-in is off'],['Any time','Add a card to pick up where you left off']].map(x=>`<div class="li"><span class="chip">${x[0]}</span><span class="nm">${x[1]}</span></div>`).join('')}</div></div></div>`}
 let PINS_TXT='';
 function showPins(rows){if(!rows.length){toast('Everyone already has a PIN');return}const p=per();PINS_TXT=rows.map(r=>`${r.first_name} ${r.last_name}\t${r.pin}`).join('\n');
@@ -413,7 +414,7 @@ V.active=()=>`<div class="head"><div><h1>Active Classroom</h1><p>The board you p
 <div class="box pad" style="grid-column:span 2;background:var(--y);color:var(--k)"><div class="hand" style="font-size:20px">Today's agenda</div><h2 style="font-size:28px;margin-top:6px">Type poster work time</h2><p style="margin:6px 0 0">1. Warm-up: grids (5 min) · 2. Critique pairs · 3. Final edits · 4. Exit ticket</p></div>
 <div class="box pad" style="text-align:center"><h3>Dice</h3><div class="timer" id="die" style="margin:10px 0">4</div><button class="btn sm y" id="roll">Roll</button></div>
 <div class="box pad"><h3>Live poll</h3><p style="margin:6px 0">Which headline font fits the poster?</p>${[['Serif',11],['Sans',8],['Script',3]].map(o=>`<div style="display:grid;grid-template-columns:60px minmax(0,1fr) 28px;gap:8px;align-items:center;margin-top:6px"><b>${o[0]}</b><div class="bar"><i style="width:${o[1]/22*100}%;background:var(--b)"></i></div><b>${o[1]}</b></div>`).join('')}</div>
-<div class="box pad" style="text-align:center"><h3>Random student</h3><div id="rs" style="font-family:'Archivo Black';font-size:26px;margin:14px 0">?</div><button class="btn sm r" id="rsBtn">Pick</button></div>
+<div class="box pad" style="text-align:center"><h3>Random student</h3><div id="rs" style="font-family:'Papernotes';font-size:26px;margin:14px 0">?</div><button class="btn sm r" id="rsBtn">Pick</button></div>
 <div class="box pad" style="background:var(--m);color:var(--k)"><h3>Noise level</h3><div class="meter" style="height:20px;margin-top:14px"><i style="width:35%;background:var(--b)"></i></div><p style="margin:6px 0 0">Partner voices</p></div></div>`;
 
 V.warmups=()=>`<div class="head"><div><h1>Warm ups</h1><p>Week 15 · Dec 14–18. Students answer on their Warm ups page; you grade the week in one pass.</p></div><div style="display:flex;gap:10px"><button class="btn">Week 14</button><button class="btn y" id="newWk">New week</button></div></div>
@@ -490,7 +491,7 @@ const warm=18+(s.code%9);return {g,log,pos,neg,cats,warm,cf:CFA.map((c,j)=>[c,cf
 V.studentview=()=>{const r=DB[state.p];const s=svStudent();state.sv=s.id;const D=svData(s);
 const picker=`<div class="box pad svpick" style="margin-bottom:22px;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><label style="font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap">Student <select id="svPick" aria-label="Choose a student">${[...r].sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label><button class="btn sm" data-svstep="-1" aria-label="Previous student">←</button><button class="btn sm" data-svstep="1" aria-label="Next student">→</button><div style="flex:1"></div><div class="periods" role="group" aria-label="View"><button aria-pressed="${svMode==='report'}" data-svmode="report">Meeting report</button><button aria-pressed="${svMode==='hub'}" data-svmode="hub">Student Hub preview</button></div></div>`;
 if(svMode==='hub'){const rk=rank(s.pts);const due=ASSIGN.map((a,i)=>[a,s.scores[i]]).filter(x=>x[1]===null);return `<div class="head"><div><h1>Student View</h1><p>Exactly what ${esc(s.name)} sees when they sign in. Read-only: nothing you click here changes their account.</p></div></div>${picker}
-<div class="box" style="overflow:hidden"><div style="background:var(--b);color:#fff;padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:3px solid var(--line)"><b style="font-family:'Archivo Black';font-size:20px">Omnichalk</b><span class="chip" style="color:var(--k)">${esc(per().course)} · ${esc(per().name)}</span><span style="flex:1"></span><span class="chip" style="background:var(--y);color:var(--k)">${s.pts} pts</span>${avatar(s)}<span class="chip" style="background:var(--r);color:#fff">Viewing as student</span></div>
+<div class="box" style="overflow:hidden"><div style="background:var(--b);color:#fff;padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:3px solid var(--line)"><b style="font-family:'Papernotes';font-size:20px">Omnichalk</b><span class="chip" style="color:var(--k)">${esc(per().course)} · ${esc(per().name)}</span><span style="flex:1"></span><span class="chip" style="background:var(--y);color:var(--k)">${s.pts} pts</span>${avatar(s)}<span class="chip" style="background:var(--r);color:#fff">Viewing as student</span></div>
 <div style="padding:20px;display:grid;gap:18px"><h2 style="font-size:32px">Hey <span class="serif">${esc(s.name.split(' ')[0])}</span>!</h2><div class="grid g21"><div class="box pad"><small><b>Rank</b></small><h2>${rk}</h2><div class="meter" style="height:14px"><i style="width:${Math.min(100,s.pts/10)}%;background:var(--b)"></i></div><b>${s.pts} points</b></div><div class="box pad" style="background:var(--p);color:var(--k)"><h2>To do</h2>${due.length?due.map(x=>`<div class="li" style="border-color:#0002"><span class="nm">${esc(x[0].t)}<div class="sub">Missing · was due ${esc(x[0].due)}</div></span></div>`).join(''):'<p>All caught up.</p>'}</div></div>
 <div class="grid g3"><div class="box pad"><h2>Recent points</h2>${D.log.slice(0,4).map(l=>`<div class="li"><span class="nm">${esc(l[0])}<div class="sub">${l[2]}</div></span><b>${l[1]>0?'+':''}${l[1]}</b></div>`).join('')}</div><div class="box pad"><h2>My CFAs</h2>${D.cf.map(c=>`<div class="li"><span class="nm">${c[0][0]}<div class="sub">${c[0][1]}</div></span><b>${c[1]}%</b></div>`).join('')}</div><div class="box pad"><h2>Classwork</h2>${ASSIGN.slice(0,4).map((a,i)=>`<div class="li"><span class="nm">${esc(a.t)}</span><b>${s.scores[i]===null?'Missing':s.scores[i]==='late'?'Late':s.scores[i]===''?'Not graded':s.scores[i]+'/'+a.max}</b></div>`).join('')}</div></div></div></div>`}
 return `<div class="head"><div><h1>Student View</h1><p>One student's full picture for parent meetings and check-ins. Download it as a PDF to bring on paper.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn y" id="svPdf">Download PDF</button><button class="btn" id="svPrint">Print</button></div></div>${picker}
@@ -536,7 +537,7 @@ let tLeft=300,tH=null;const tShow=()=>{const el=$('tm');if(el)el.textContent=Mat
 document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
 if(t.id==='menu')$('side').classList.toggle('open');
 if(d.p){state.p=d.p;state.sel.clear();state.sv=null;state.seats=null;setClass();render()}
-if(t.id==='pickBtn'){const r=DB[state.p];const s=r[Math.floor(Math.random()*r.length)];modal(`<h2>Picked</h2><div style="display:flex;gap:14px;align-items:center;margin-top:14px">${avatar(s)}<div style="font-family:'Archivo Black';font-size:30px">${esc(s.name)}</div></div>`)}
+if(t.id==='pickBtn'){const r=DB[state.p];const s=r[Math.floor(Math.random()*r.length)];modal(`<h2>Picked</h2><div style="display:flex;gap:14px;align-items:center;margin-top:14px">${avatar(s)}<div style="font-family:'Papernotes';font-size:30px">${esc(s.name)}</div></div>`)}
 if(d.grade){const q=QUEUE[d.grade];modal(`<h2>Grade: ${esc(q[1])}</h2><p>${esc(q[0])} · ${esc(q[2])}</p><div class="post img" style="height:160px;border:3px solid var(--line);border-radius:14px;background:var(--l);display:grid;place-items:center"><span class="sticker">submitted file preview</span></div><label class="f">Score out of ${q[5]||50}<input id="gsc" type="number" min="0" max="${q[5]||50}" value="${LIVE?'':44}"></label>${LIVE?'':'<label class="f">Feedback<textarea id="gfb">Strong hierarchy. Tighten the kerning in the headline.</textarea></label>'}<button class="btn y" id="saveG" data-q="${d.grade}">Save and next</button>`)}
 if(t.id==='saveG'){const q=QUEUE[+d.q];if(LIVE){const v=$('gsc').value.trim();if(v===''){toast('Type a score first');return}const n=Math.max(0,Math.min(q[5],+v||0));CB.saveScore(q[4],q[3],n).then(()=>{$('dlg').close();toast('Grade saved');reloadLive()},liveErr);return}QUEUE.splice(+d.q,1);$('dlg').close();render();toast('Grade saved and sent to the student')}
 if(t.id==='tgo'){if(tH){clearInterval(tH);tH=null;t.textContent='Start'}else{t.textContent='Pause';tH=setInterval(()=>{tLeft=Math.max(0,tLeft-1);tShow();if(!tLeft){clearInterval(tH);tH=null;toast('Time is up')}},1000)}}
@@ -544,7 +545,7 @@ if(t.id==='trs'){clearInterval(tH);tH=null;tLeft=300;tShow();const g=$('tgo');if
 if(d.kid){state.sel.has(d.kid)?state.sel.delete(d.kid):state.sel.add(d.kid);t.classList.toggle('sel');$('selN').textContent=state.sel.size+' selected'}
 if(t.id==='selAll'){const r=roster();if(state.sel.size===r.length)state.sel.clear();else r.forEach(s=>state.sel.add(s.id));render()}
 if(d.sk){if(!state.sel.size){toast('Select a student first');return}const k=SK[d.sk];const amt=Math.round(k[1]*5);if(LIVE)CB.givePoints(state.p,[...state.sel],{id:k[2],name:k[0],points:amt}).catch(e=>{liveErr(e);reloadLive()});DB[state.p].forEach(s=>{if(state.sel.has(s.id)){const before=rank(s.pts);s.pts=Math.max(0,s.pts+amt);s.log.push([k[0],amt]);if(rank(s.pts)!==before&&amt>0)setTimeout(()=>toast(s.name+' ranked up to '+rank(s.pts)),900)}});toast(`${amt>0?'+':''}${amt} ${k[0]} for ${state.sel.size} student${state.sel.size>1?'s':''}`);state.sel.clear();render()}
-if(t.id==='sotm'){const s=[...DB[state.p]].sort((a,b)=>b.pts-a.pts)[0];modal(`<span class="sticker">Student of the Month</span><div style="display:flex;gap:14px;align-items:center;margin-top:18px">${avatar(s)}<div><div style="font-family:'Archivo Black';font-size:30px">${esc(s.name)}</div><div>${s.pts} points · ${rank(s.pts)}</div></div></div><p>Highest positive points in ${esc(per().name)} this month. Post it to the feed or print a certificate.</p>`)}
+if(t.id==='sotm'){const s=[...DB[state.p]].sort((a,b)=>b.pts-a.pts)[0];modal(`<span class="sticker">Student of the Month</span><div style="display:flex;gap:14px;align-items:center;margin-top:18px">${avatar(s)}<div><div style="font-family:'Papernotes';font-size:30px">${esc(s.name)}</div><div>${s.pts} points · ${rank(s.pts)}</div></div></div><p>Highest positive points in ${esc(per().name)} this month. Post it to the feed or print a certificate.</p>`)}
 if(t.id==='postBtn'){const v=$('newPost').value.trim();if(!v){toast('Write something first');return}FEED.unshift({who:'You',when:'Just now',text:v,col:'var(--y)',likes:0,comments:[],pinned:$('pin').checked});render();toast('Posted to '+per().name)}
 if(d.ok){FEED[d.ok].pending=false;render();toast('Approved. The class can see it now')}
 if(d.hide){FEED.splice(+d.hide,1);render();toast('Post hidden')}
@@ -585,7 +586,7 @@ if(d.preset){HID=new Set(PRESETS[d.preset]);saveTabs();render();toast(d.preset+'
 if(t.id==='apprAll'){const n=REQ.length;REQ.length=0;render();toast(n+' students approved')}
 if(d.rq){const r=REQ.splice(+d.rq,1)[0];render();toast(r.n+' added to '+PERIODS.find(p=>p.id===r.p).name)}
 if(d.rd){REQ.splice(+d.rd,1);render();toast('Request declined')}
-if(d.win){const s=DB[state.p].find(x=>x.id===d.win);modal(`<span class="sticker">Student of the Month</span><div style="display:flex;gap:14px;align-items:center;margin-top:18px">${avatar(s)}<div style="font-family:'Archivo Black';font-size:30px">${esc(s.name)}</div></div><p>Badge added, feed post drafted and certificate ready to print.</p>`)}
+if(d.win){const s=DB[state.p].find(x=>x.id===d.win);modal(`<span class="sticker">Student of the Month</span><div style="display:flex;gap:14px;align-items:center;margin-top:18px">${avatar(s)}<div style="font-family:'Papernotes';font-size:30px">${esc(s.name)}</div></div><p>Badge added, feed post drafted and certificate ready to print.</p>`)}
 if(t.id==='roll'){$('die').textContent=1+Math.floor(Math.random()*6)}
 if(t.id==='rsBtn'){const r=DB[state.p];$('rs').textContent=r[Math.floor(Math.random()*r.length)].name}
 if(t.id==='present'){$('boardGrid').requestFullscreen?.().catch(()=>toast('Full screen is blocked here'))}
