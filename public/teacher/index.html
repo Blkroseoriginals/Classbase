@@ -7,6 +7,7 @@
 <meta name="claude:search" content="A clickable prototype of the Omnichalk Teacher Hub, a classroom dashboard for teachers. Switch class periods, give praise and demerit points, edit a gradebook, post to a class feed, launch subject games, arrange a seating chart and check trial billing. Bold cream, black, yellow, red and blue design with thick outlines and hard shadows, like a playful school admin app.">
 <script>try{var t=localStorage.getItem("oc-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/chalke-chat.css">
 <link rel="icon" href="/assets/brand/mark-32.png" type="image/png"><link rel="apple-touch-icon" href="/assets/brand/mark-180.png">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#FDF5DE,#0B2621);--card:light-dark(#fff,#123329);--ink:light-dark(#141414,#F6EFDF);--line:light-dark(#141414,#F6EFDF);--soft:light-dark(#F3E6C4,#1C4237);--y:#F5CB2E;--r:#F2642A;--g:#0F3D33;--g2:#01423E;--chalk:#F6EFDF;--b:#2F4BF0;--m:#8EE6A6;--l:#B9A6FF;--p:#FF9EC7;--k:#141414}
@@ -203,6 +204,7 @@ function label(){b.setAttribute('aria-label',dark()?'Switch to light mode':'Swit
 b.addEventListener('click',function(){var t=dark()?'light':'dark';r.dataset.theme=t;try{localStorage.setItem('oc-theme',t)}catch(e){}label()});
 mq.addEventListener('change',label);label()})();
 </script>
+<script src="/assets/chalke-chat.js" data-context="teacher" defer></script>
 <script src="/config.js"></script>
 <script src="/assets/vendor/supabase-2.120.1.js"></script>
 <script src="/assets/cb.js"></script>
