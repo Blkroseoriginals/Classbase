@@ -7,8 +7,8 @@ a{color:inherit;text-decoration:none}
 main{overflow-x:clip}
 img,svg{display:block;max-width:100%}
 .disp{font-family:'Papernotes',sans-serif;letter-spacing:-.02em;line-height:.95;text-transform:uppercase;font-weight:400}
-.serif{font-family:'Fraunces',serif;font-style:italic;font-weight:700;text-transform:none;letter-spacing:-.01em}
-.hand{font-family:'Gochi Hand',cursive}
+.serif{font-family:'Chalk Accent',serif;font-style:italic;font-weight:700;text-transform:none;letter-spacing:-.01em}
+.hand{font-family:'Chalk Accent',cursive}
 .wrap{width:min(1280px,100% - 40px);margin:0 auto;position:relative}
 .box{border:3px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--ink);background:#fff}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:3px solid var(--ink);border-radius:999px;padding:14px 26px;font-weight:700;font-size:16px;box-shadow:4px 4px 0 var(--ink);background:#fff;color:var(--ink);cursor:pointer;font-family:inherit;transition:transform .12s,box-shadow .12s}
@@ -19,7 +19,7 @@ img,svg{display:block;max-width:100%}
 .btn.lg{font-size:18px;padding:18px 32px}
 .btn.full{width:100%}
 .eyebrow{font-weight:700;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
-.sticker{position:absolute;border:3px solid var(--ink);border-radius:12px;padding:8px 14px;box-shadow:4px 4px 0 var(--ink);font-family:'Gochi Hand';font-size:24px;line-height:1.05}
+.sticker{position:absolute;border:3px solid var(--ink);border-radius:12px;padding:8px 14px;box-shadow:4px 4px 0 var(--ink);font-family:'Chalk Accent';font-size:24px;line-height:1.05}
 .chip{display:inline-block;white-space:nowrap;border:2.5px solid var(--ink);border-radius:999px;padding:3px 12px;font-weight:700;font-size:13px}
 .tag{display:inline-block;border:2px solid var(--ink);border-radius:8px;padding:0 8px;font-size:13px;font-weight:700}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
@@ -260,12 +260,12 @@ footer .logo img{height:64px}
 .board .pill{color:var(--chalk);border-color:var(--chalk);background:transparent}
 .board .pill b{color:var(--ink)}
 .board .hero h1{font-size:clamp(56px,7.4vw,108px);margin:26px 0 0}
-.board .hero h1 .script{display:block;font-family:'Kaushan Script',cursive;text-transform:none;font-weight:400;letter-spacing:0;font-size:1.16em;line-height:1.05;margin-top:-.02em}
+.board .hero h1 .script{display:block;font-family:'Chalk Accent',cursive;text-transform:none;font-weight:400;letter-spacing:0;font-size:1.16em;line-height:1.05;margin-top:-.02em}
 .swash{display:block;width:min(560px,90%);height:26px;margin:-10px 0 26px}
 .board .hero .lead{color:#D8E3DA}
 .board .btn.r{background:var(--chalk-orange)}
 .board .trust{color:#D8E3DA}
-.doodle{position:absolute;font-family:'Kaushan Script',cursive;color:var(--chalk);opacity:.16;filter:url(#chalk);pointer-events:none}
+.doodle{position:absolute;font-family:'Chalk Accent',cursive;color:var(--chalk);opacity:.16;filter:url(#chalk);pointer-events:none}
 .ledge{position:absolute;left:0;right:0;bottom:0;height:26px;background:#B8743C;border-top:3px solid var(--ink);box-shadow:inset 0 6px 0 #D08C50;z-index:1}
 .ledge i{position:absolute;top:-12px;height:14px;background:#FFFBF0;border:2.5px solid var(--ink);border-radius:4px}
 .board .blob{border-radius:50%;background:var(--chalk-yellow)}
@@ -296,7 +296,7 @@ a.cfeat:nth-child(even):hover{transform:translate(-3px,31px)}
 /* Omnichalk brand: rest of the home page */
 .chalkbg{position:relative;background-color:var(--board);background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse 520px 140px at 70% 30%,rgba(255,255,255,.06),transparent 70%),radial-gradient(ellipse 420px 120px at 20% 80%,rgba(255,255,255,.05),transparent 70%);color:var(--chalk)}
 .home{background:#FDF5DE}
-.home .serif{font-family:'Kaushan Script',cursive;font-style:normal;font-weight:400;letter-spacing:0;color:var(--chalk-orange)!important}
+.home .serif{font-family:'Chalk Accent',cursive;font-style:normal;font-weight:400;letter-spacing:0;color:var(--chalk-orange)!important}
 .home .chalkbg .serif{color:var(--chalk-yellow)!important}
 .home .eyebrow{color:var(--chalk-orange)}
 .home .chalkbg .eyebrow{color:var(--chalk-yellow)!important}
@@ -342,3 +342,6 @@ footer .logo img{height:54px;width:54px}
 /* Hero headline: one line, chalk-textured Papernotes accent */
 .board .hero h1 .script{font-family:'Papernotes',cursive;font-size:1.12em;color:var(--chalk);filter:url(#chalk);margin-top:.04em}
 .hero-chalke{bottom:-128px}
+/* Chalk accent font everywhere (secondary font) */
+.serif,.home .serif{font-family:'Chalk Accent',cursive!important;font-style:normal;font-weight:700}
+.board .hero h1 .script{font-family:'Chalk Accent',cursive;font-weight:700;font-size:1.18em}
