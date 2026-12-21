@@ -346,15 +346,15 @@ footer .logo img{height:54px;width:54px}
 .serif,.home .serif{font-family:'Chalk Accent',cursive!important;font-style:normal;font-weight:700}
 .board .hero h1 .script{font-family:'Chalk Accent',cursive;font-weight:700;font-size:1.18em}
 
-/* Top marquee ribbon and walking, waving Chalke (animates while the page scrolls) */
-.home .band{transform:none;margin:0;border-top:0}
-.board .stage{margin-top:64px}
-.hero-chalke.chalke-walk{left:44px;right:auto;top:-102px;bottom:auto;width:152px;aspect-ratio:513/590;transform-origin:50% 100%;animation:ck-walk .7s ease-in-out infinite;animation-play-state:paused}
+/* Ribbon and Chalke sit on top of everything; walking, waving Chalke (animates while the page scrolls) */
+.board{overflow:visible}
+.home .band{position:relative;z-index:20}
+.hero-chalke.chalke-walk{z-index:30;height:auto;aspect-ratio:513/590;transform-origin:50% 100%;animation:ck-walk .7s ease-in-out infinite;animation-play-state:paused}
 .chalke-walk img{position:absolute;inset:0;width:100%;height:100%}
 .chalke-walk .ck-arm{transform-origin:62% 44.4%;animation:ck-wave .35s ease-in-out infinite alternate;animation-play-state:paused}
 .is-scrolling .chalke-walk,.is-scrolling .chalke-walk .ck-arm{animation-play-state:running}
 @keyframes ck-walk{0%,100%{transform:translateY(0) rotate(-3deg)}25%{transform:translateY(-10px) rotate(0)}50%{transform:translateY(0) rotate(3deg)}75%{transform:translateY(-10px) rotate(0)}}
 @keyframes ck-wave{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
 
-@media (max-width:600px){.hero-chalke.chalke-walk{display:block;left:22px;top:-84px;width:124px}}
+
 @media (prefers-reduced-motion:reduce){.chalke-walk,.chalke-walk .ck-arm{animation:none!important}}
