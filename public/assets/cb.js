@@ -155,7 +155,7 @@
       account(),
       teacherProfile(),
       sb.from('hub_settings').select('hidden_tabs,tab_names,grading_scale,points_on,ranks_on,feed_approval,parent_reports').eq('teacher_id', uid).maybeSingle().then(check),
-      sb.from('rank_levels').select('level,title,threshold').eq('teacher_id', uid).order('threshold').then(check),
+      sb.from('rank_levels').select('level,title,threshold,reward').eq('teacher_id', uid).order('threshold').then(check),
       sb.from('behavior_skills').select('id,name,points,sort_order').eq('teacher_id', uid).order('sort_order').then(check),
       sb.from('classes').select('id,name,course,join_code,sort_order,start_time,end_time').eq('teacher_id', uid).is('archived_at', null).order('sort_order').then(check),
     ]);
@@ -216,8 +216,10 @@
 
   async function saveRanks(ranks) {
     const uid = (await session()).user.id;
-    const rows = ranks.map((r, i) => ({ teacher_id: uid, level: i + 1, title: r[1], threshold: r[0] }));
-    return check(await sb.from('rank_levels').upsert(rows, { onConflict: 'teacher_id,level' }));
+    // ranks: [[threshold, title, reward], ...] sorted by threshold. Levels past the end are removed.
+    const rows = ranks.map((r, i) => ({ teacher_id: uid, level: i + 1, title: r[1], threshold: r[0], reward: r[2] || '' }));
+    check(await sb.from('rank_levels').upsert(rows, { onConflict: 'teacher_id,level' }));
+    return check(await sb.from('rank_levels').delete().eq('teacher_id', uid).gt('level', rows.length));
   }
 
   // ---------------------------------------------------------------- students
