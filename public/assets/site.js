@@ -118,3 +118,11 @@
     clearTimeout(t);t=setTimeout(function(){root.classList.remove('is-scrolling')},250);
   },{passive:true});
 })();
+
+// Chalke chat helper (bottom right)
+(function () {
+  const s = document.createElement('script');
+  s.src = '/assets/chalke-chat.js';
+  s.defer = true;
+  document.body.appendChild(s);
+})();

@@ -7,6 +7,8 @@
 // Both are meant to be public. Never put the secret or service_role key here:
 // this file refuses to serve one.
 
+import { handleChalke } from './chalke.js';
+
 function isSecretKey(key) {
   if (key.startsWith('sb_secret_')) return true;
   const parts = key.split('.');
@@ -47,6 +49,7 @@ export default {
         },
       });
     }
+    if (pathname === '/api/chalke') return handleChalke(request, env);
     return env.ASSETS.fetch(request);
   },
 };
