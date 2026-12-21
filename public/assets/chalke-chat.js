@@ -1,10 +1,22 @@
-// Chalke, the chat helper in the bottom-right corner of every marketing page.
+// Chalke, the chat helper in the bottom-right corner of every marketing page and the Teacher Hub.
 // Talks to /api/chalke (src/chalke.js). The conversation is kept for this tab only.
 (function () {
   if (document.getElementById('chalke-chat')) return;
   const KEY = 'chalke-chat-v1';
-  const HELLO = "Hi, I'm Chalke! 👋 Ask me anything about Omnichalk: features, pricing, games or how to get your class set up.";
-  const SUGGEST = ['How much does it cost?', 'How do students log in?', 'What games are there?', 'How do I add my class?'];
+  // <script src="/assets/chalke-chat.js" data-context="teacher"> greets teachers inside the Teacher Hub.
+  const TEACHER = (document.currentScript && document.currentScript.dataset.context) === 'teacher';
+  const HELLO = TEACHER
+    ? "Hi, I'm Chalke! 👋 Stuck on something in your Teacher Hub? Ask me how to use the gradebook, points, games, seating charts or anything else."
+    : "Hi, I'm Chalke! 👋 Ask me anything about Omnichalk: features, pricing, games or how to get your class set up.";
+  const SUGGEST = TEACHER
+    ? ['How do I give points?', 'How do students log in?', 'How do I host a game?', 'How does billing work?']
+    : ['How much does it cost?', 'How do students log in?', 'What games are there?', 'How do I add my class?'];
+  if (!document.querySelector('link[href="/assets/chalke-chat.css"]')) {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = '/assets/chalke-chat.css';
+    document.head.appendChild(css);
+  }
   let msgs = [];
   try { msgs = JSON.parse(sessionStorage.getItem(KEY) || '[]'); } catch (e) { msgs = []; }
   let busy = false;
