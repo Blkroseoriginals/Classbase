@@ -24,7 +24,15 @@
   }
   const val = (form, name) => (form.querySelector(`[name=${name}]`)?.value || '').trim();
 
-  // Google buttons
+  // Google buttons: hidden until Google sign-in is switched on in Supabase.
+  CB.providers().then((p) => {
+    if (p.google) return;
+    document.querySelectorAll('[data-google]').forEach((b) => {
+      b.hidden = true;
+      const or = b.nextElementSibling;
+      if (or && or.classList.contains('or')) or.hidden = true;
+    });
+  });
   document.querySelectorAll('[data-google]').forEach((b) => b.addEventListener('click', async () => {
     const form = b.closest('form');
     if (form && form.dataset.auth === 'signup' && !form.querySelector('[name=terms]').checked) {
