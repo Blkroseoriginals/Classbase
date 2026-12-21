@@ -360,3 +360,30 @@ footer .logo img{height:54px;width:54px}
 @media (prefers-reduced-motion:reduce){.chalke-walk,.chalke-walk .ck-arm{animation:none!important}}
 /* Keep the ribbon gently moving even when the visitor's system asks for reduced motion */
 @media (prefers-reduced-motion:reduce){.band-track{animation:marquee 60s linear infinite}}
+/* Contact page */
+.contact-hero .contact-top{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center;padding:56px 0 70px}
+.contact-hero h1{font-size:clamp(56px,7vw,104px);margin:14px 0 18px}
+.contact-hero .lead{color:#D8E3DA;font-size:clamp(18px,1.5vw,21px);max-width:520px}
+.contact-chalke{width:100%;max-width:420px;height:auto;justify-self:center;border:3px solid var(--ink);border-radius:28px;box-shadow:8px 8px 0 var(--ink);background:#fff;transform:rotate(3deg)}
+.contact-body{padding:70px 0 100px}
+.contact-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px;align-items:start}
+.contact-side{display:grid;gap:22px}
+.contact-card{display:flex;gap:16px;align-items:flex-start;padding:22px;border-radius:22px;color:var(--ink);text-decoration:none}
+.contact-card h3{font-family:'Papernotes';font-size:24px;margin:0 0 4px}
+.contact-card p{margin:0;font-size:16px}
+.contact-card .ci{flex:none;width:48px;height:48px;border:3px solid var(--ink);border-radius:50%;background:#fff;display:grid;place-items:center;font-size:22px}
+a.contact-card:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+.contact-form-card{padding:clamp(24px,3vw,40px);border-radius:28px;background:#fff}
+.contact-form-card h2{font-size:clamp(32px,3.4vw,46px);margin:0 0 20px}
+.contact-form-card .form{display:grid;gap:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field textarea{width:100%;font:inherit;font-size:17px;padding:13px 16px;border:3px solid var(--ink);border-radius:14px;background:var(--cream);resize:vertical;min-height:140px}
+.field textarea:focus{outline:none;background:#fff;box-shadow:4px 4px 0 var(--blue)}
+.field.invalid textarea{border-color:#B3261E}
+.field .opt{font-weight:500;color:#666}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form-status{margin:0;font-weight:700;color:#B3261E;min-height:1em}
+.contact-done{text-align:left}
+.contact-done h2{margin-top:18px}
+@media (max-width:900px){.contact-hero .contact-top,.contact-grid{grid-template-columns:1fr}.contact-chalke{max-width:240px}}
+@media (max-width:560px){.row2{grid-template-columns:1fr}}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact · Omnichalk</title>
+<meta name="description" content="Questions, school pricing or help with your account? Send the Omnichalk team a message.">
+<link rel="icon" href="assets/brand/mark-32.png" type="image/png"><link rel="apple-touch-icon" href="assets/brand/mark-180.png">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main id="main">
+<div class="board contact-hero">
+<div class="wrap">
+  <div class="contact-top">
+    <div>
+      <div class="eyebrow" style="color:var(--chalk-yellow)">Contact</div>
+      <h1 class="disp">Let's <span class="serif" style="color:var(--chalk-yellow)">talk.</span></h1>
+      <p class="lead">Questions about Omnichalk, pricing for your school, or help with your account? Send us a note and a real person on our team will write back.</p>
+    </div>
+    <img class="contact-chalke" src="assets/brand/chalke-tips.webp" alt="Chalke in glasses next to a chalkboard lightbulb" width="454" height="320">
+  </div>
+</div>
+<div class="ledge" aria-hidden="true"><i style="left:8%;width:70px;transform:rotate(-3deg)"></i><i style="left:calc(8% + 90px);width:42px;background:var(--chalk-yellow)"></i><i style="left:calc(8% + 160px);width:90px;transform:rotate(2deg)"></i></div>
+</div>
+
+<section class="contact-body">
+<div class="wrap contact-grid">
+  <div class="contact-side">
+    <a class="box contact-card" href="mailto:hello@omnichalk.com" style="background:var(--yellow)">
+      <span class="ci" aria-hidden="true">✉</span>
+      <div><h3>Email us</h3><p>hello@omnichalk.com</p></div>
+    </a>
+    <div class="box contact-card" style="background:var(--mint)">
+      <span class="ci" aria-hidden="true">🏫</span>
+      <div><h3>Schools &amp; districts</h3><p>Bringing Omnichalk to a whole team? Pick "School pricing" in the form and tell us how many teachers.</p></div>
+    </div>
+    <a class="box contact-card" href="pricing.html" style="background:var(--pink)">
+      <span class="ci" aria-hidden="true">★</span>
+      <div><h3>Just one classroom?</h3><p>Start free for 30 days, then $25/month. See pricing →</p></div>
+    </a>
+  </div>
+
+  <div class="box contact-form-card">
+    <form class="form" id="contactForm" novalidate>
+      <h2 class="disp">Send a message</h2>
+      <div class="row2">
+        <div class="field"><label for="c-name">Your name</label><input id="c-name" name="name" autocomplete="name" maxlength="120" required><div class="err">Add your name</div></div>
+        <div class="field"><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" maxlength="254" required><div class="err">Enter a valid email</div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="c-role">I'm a</label>
+          <select id="c-role" name="role"><option>Teacher</option><option>School or district leader</option><option>Parent</option><option>Student</option><option>Other</option></select></div>
+        <div class="field"><label for="c-topic">Topic</label>
+          <select id="c-topic" name="topic"><option>General question</option><option>Help with my account</option><option>School pricing</option><option>Feedback or idea</option><option>Partnership</option></select></div>
+      </div>
+      <div class="field"><label for="c-school">School <span class="opt">(optional)</span></label><input id="c-school" name="school" autocomplete="organization" maxlength="160"></div>
+      <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" name="message" rows="6" maxlength="5000" required></textarea><div class="err">Write a short message</div></div>
+      <div class="hp" aria-hidden="true"><label for="c-web">Leave this empty</label><input id="c-web" name="website" tabindex="-1" autocomplete="off"></div>
+      <button class="btn r lg full" type="submit">Send message →</button>
+      <p class="form-status" role="status" aria-live="polite"></p>
+    </form>
+    <div class="contact-done" id="contactDone" hidden>
+      <div class="sticker" style="position:static;display:inline-block;transform:rotate(-4deg)">Got it!</div>
+      <h2 class="disp">Thanks for writing.</h2>
+      <p>Your message is on its way. We'll reply to <b id="doneEmail"></b>.</p>
+      <a class="btn lg" href="index.html">Back to home</a>
+    </div>
+  </div>
+</div>
+</section>
+</main>
+<footer id="site-footer"></footer>
+<script src="/config.js"></script>
+<script src="/assets/vendor/supabase-2.120.1.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/contact.js"></script>
+</body>
+</html>
