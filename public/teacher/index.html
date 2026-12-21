@@ -96,23 +96,24 @@ td input{width:64px;border:2px solid var(--line);border-radius:8px;padding:4px 6
 .kid .rk{font-size:12px;font-weight:700;opacity:.8}
 .kid .kbar{height:10px;border-width:2px;margin:8px 4px 4px}.kid .kbar i{background:var(--r)}
 .kid .nx{font-size:12px;font-weight:600;opacity:.75;line-height:1.3}
-.beh{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
-.lv-box{position:sticky;top:90px}
-.lv-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.lv{display:grid;grid-template-columns:36px 1fr auto;gap:2px 10px;align-items:center;padding:10px;border:2.5px solid var(--line);border-radius:14px;background:var(--bg)}
-.lv b{font-family:'Papernotes';font-weight:400;font-size:20px;line-height:1.1}.lv small{font-weight:700;font-size:13px}
-.lv .lv-rw{grid-column:2/-1;font-size:14px;font-weight:600}.lv .lv-rw i{opacity:.6;font-weight:500}
-.lv-n{width:32px;height:32px;border-radius:50%;border:2.5px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--k);grid-row:span 2;flex:none}
-dialog.wide{max-width:min(720px,94vw)}
+.rk-box .sec{margin-bottom:14px}
+.rk-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.rk-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:16px 10px 14px;border:2.5px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--m) 22%,var(--card))}
+.rk-card .badge{margin-bottom:8px}.rk-card small{font-weight:600;font-size:14px;opacity:.8}
+.rk-card b{font-family:'Papernotes';font-weight:400;font-size:22px;line-height:1.1}.rk-card span{font-size:14px}.rk-card .chip{margin-top:6px}
+.rw-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:6px 0 12px}.rw-head p{margin:0}
+.rw-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.rw-card{position:relative;padding:18px 20px;background:var(--y);color:var(--k);min-height:110px}
+.rw-card b{font-family:'Papernotes';font-weight:400;font-size:32px;line-height:1}.rw-card p{margin:8px 0 0;font-weight:600}
+.rw-ed{position:absolute;top:10px;right:10px;width:34px;height:34px;border:2.5px solid var(--k);border-radius:50%;background:#FDF5DE;color:var(--k);cursor:pointer;font-size:16px;line-height:1}
+.rw-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-style:dashed;box-shadow:none;background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.rw-add span{font-size:30px;line-height:1}.rw-add:hover{background:var(--soft)}
 .lv-eds{display:grid;gap:10px;max-height:56vh;overflow:auto;padding:2px}
-.lv-ed{display:grid;grid-template-columns:32px minmax(0,1.2fr) 90px minmax(0,1.6fr) auto;gap:10px;align-items:end}
-.lv-ed .lv-n{grid-row:auto;margin-bottom:6px}
+.lv-ed{display:grid;grid-template-columns:40px minmax(0,1fr) 100px auto;gap:10px;align-items:end}
 .lv-ed label{display:grid;gap:3px;font-size:12px;font-weight:700}
 .lv-ed input{border:2.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);font-size:15px;font-weight:600;width:100%}
 .lv-ed input[readonly]{opacity:.6}
 .lv-ed .btn{margin-bottom:2px}
-@media(max-width:1100px){.beh{grid-template-columns:minmax(0,1fr)}.lv-box{position:static;order:-1}}
-@media(max-width:640px){.lv-ed{grid-template-columns:32px minmax(0,1fr) 80px auto}.lv-ed .w{grid-column:2/4}.lv-ed .lv-n{grid-row:span 2}}
 .kid.sel{outline:4px solid var(--b);outline-offset:2px}
 .skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .skill{border:2.5px solid var(--line);border-radius:14px;padding:10px;font-weight:700;cursor:pointer;background:var(--card);display:flex;justify-content:space-between;align-items:center;min-height:52px;box-shadow:2px 2px 0 var(--line)}
@@ -289,17 +290,25 @@ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 let ASSIGN=[{t:'Logo redesign',cat:'Projects',max:50,due:'Dec 12'},{t:'Color theory quiz',cat:'Quizzes',max:20,due:'Dec 9'},{t:'Warm-up week 15',cat:'Warm-ups',max:10,due:'Dec 13'},{t:'Type poster',cat:'Projects',max:50,due:'Dec 16'},{t:'Pen tool practice',cat:'Classwork',max:15,due:'Dec 17'}];
 let W={Projects:.5,Quizzes:.25,'Warm-ups':.1,Classwork:.15};
 const SK=[['Helping others',1],['On task',1],['Great critique',2],['Creative risk',2],['Clean workspace',1],['Off task',-1],['Phone out',-1],['Late to class',-1]];
-// Levels: [points needed, name, reward]. Teachers add, rename, remove and reward them on Praises / Demerits.
-const RANKS=[[0,'Rookie',''],[150,'Explorer','Pick your seat for a day'],[350,'Achiever','Homework pass'],[650,'Pro','DJ the class playlist'],[1000,'Legend','Lunch with the teacher']];
+// Point ranks: [points needed, name]. Rewards: [points, what the student earns, id]. Teachers edit both on Praises / Demerits.
+const RANKS=[[0,'Rookie'],[150,'Rising Star'],[350,'Go-Getter'],[650,'Trailblazer'],[1000,'Legend']];
+const REWARDS=[[100,'Sit anywhere for a day'],[200,'Homework pass'],[300,'Extra credit on any assignment']];
 const lvlIdx=p=>{let i=0;RANKS.forEach((r,j)=>{if(p>=r[0])i=j});return i};
 const rank=p=>esc((RANKS[lvlIdx(p)]||[0,''])[1]);
 const nextLvl=p=>RANKS.find(r=>r[0]>p)||null;
+const nextRw=p=>[...REWARDS].sort((a,b)=>a[0]-b[0]).find(r=>r[0]>p)||null;
 const lvlProg=p=>{const c=RANKS[lvlIdx(p)]||[0],n=nextLvl(p);return n?Math.max(0,Math.min(100,Math.round((p-c[0])/((n[0]-c[0])||1)*100))):100};
-const ladder=(edit=true)=>`<div class="box pad lv-box"><div class="sec"><h2>Levels &amp; rewards</h2>${edit?'<button class="btn sm y" id="editLv">Edit levels</button>':''}</div><p class="sub" style="margin:0 0 12px">Students level up as they earn points. Each level unlocks the reward you set.</p><ol class="lv-list">${RANKS.map((r,i)=>`<li class="lv"><span class="lv-n" style="background:${COLS[i%COLS.length]}">${i+1}</span><b>${esc(r[1])}</b><small>${r[0]} pts</small><span class="lv-rw">${r[2]?'🎁 '+esc(r[2]):'<i>No reward</i>'}</span></li>`).join('')}</ol></div>`;
-const lvRow=(r,i)=>`<div class="lv-ed" data-lvrow><span class="lv-n" style="background:${COLS[i%COLS.length]}">${i+1}</span><label><span>Level name</span><input data-lvn value="${esc(r[1])}" maxlength="40" required></label><label><span>Points</span><input data-lvt type="number" min="0" step="1" value="${r[0]}" ${i===0?'readonly title="The first level always starts at 0"':''}></label><label class="w"><span>Reward</span><input data-lvr value="${esc(r[2]||'')}" maxlength="80" placeholder="e.g. Homework pass"></label><button type="button" class="btn sm" data-lvdel="${i}" aria-label="Remove level ${i+1}" ${RANKS_DRAFT.length<=2?'disabled':''}>✕</button></div>`;
+const BADGE_IC=['M12 20v-8M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 12c0-3 2-5 6-5 0 3-2 5-6 5z','M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z','M12 3c3 2 4.6 6 3.8 10.5L12 16.5l-3.8-3C7.4 9 9 5 12 3zM9 15.5 7.5 20M15 15.5l1.5 4.5M12 8.5v2','M3 19.5 9 10l4 6 3-4 5 7.5zM9 10V4l5 2-5 2','M4 18.5h16M5 16 4 7l5 4 3-6 3 6 5-4-1 9z','M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8','M6 4h12l3 5-9 11L3 9zM3 9h18M9.5 4 12 20M14.5 4 12 20','M13 3 5 13.5h6L10 21l8-10.5h-6z'];
+const BADGE_BG=['#BFE8D6','#F5CB2E','#B9A6FF','#FF9EC7','#0F3D33','#F2642A','#9ED8FF','#FFB38A'];
+const badge=(i,sz=76)=>{const bg=BADGE_BG[i%8],dk=i%8===4,fg=dk?'#F6EFDF':'#141414';return `<svg class="badge" width="${sz}" height="${sz}" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="37" fill="${bg}" stroke="#141414" stroke-width="3"/><circle cx="40" cy="35" r="19" fill="#FDF5DE" stroke="#141414" stroke-width="2.5"/><g transform="translate(27 22) scale(1.08)" fill="none" stroke="#141414" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${BADGE_IC[i%8]}"/></g><text x="40" y="68" text-anchor="middle" font-family="Space Grotesk,system-ui,sans-serif" font-size="8" font-weight="700" letter-spacing="1" fill="${fg}">LEVEL ${i+1}</text><path d="M12 35h3M65 35h3" stroke="${fg}" stroke-width="2.5" stroke-linecap="round"/></svg>`};
+const ranksBox=()=>{const r=roster();return `<div class="box pad rk-box"><div class="sec"><h2>Point ranks · ${esc(per().name)}</h2><button class="btn sm" id="editLv">Edit ranks</button></div><div class="rk-cards">${RANKS.map((x,i)=>{const n=r.filter(s=>lvlIdx(s.pts)===i).length;return `<div class="rk-card">${badge(i)}<small>Level ${i+1}</small><b>${esc(x[1])}</b><span>${x[0].toLocaleString()} points</span><span class="chip">${n} student${n===1?'':'s'}</span></div>`}).join('')}</div></div>`};
+const rewardsBox=()=>`<div class="rw-head"><h2>Rewards</h2><p class="sub">Students unlock each reward when their points reach it.</p></div><div class="rw-cards">${REWARDS.map((w,i)=>`<div class="box rw-card"><button class="rw-ed" data-rwed="${i}" aria-label="Edit reward: ${esc(w[1])}">✎</button><b>${w[0].toLocaleString()} pts</b><p>${esc(w[1])}</p></div>`).join('')}${REWARDS.length<12?'<button class="box rw-card rw-add" id="addRw"><span>+</span>Add reward</button>':''}</div>`;
 let RANKS_DRAFT=[];
-function lvEditor(){const d=$('dlg');d.innerHTML=`<h2>Edit levels &amp; rewards</h2><p class="sub" style="margin:6px 0 14px">Set the points each level needs and what students earn when they reach it. Levels are sorted by points when you save.</p><div class="lv-eds">${RANKS_DRAFT.map(lvRow).join('')}</div><button type="button" class="btn sm" id="addLv" style="margin-top:12px" ${RANKS_DRAFT.length>=12?'disabled':''}>+ Add level</button><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px"><button class="btn" data-close>Cancel</button><button class="btn y" id="saveLv">Save levels</button></div>`;d.classList.add('wide');if(!d.open)d.showModal()}
-function lvRead(){return [...document.querySelectorAll('[data-lvrow]')].map((e,i)=>[i===0?0:Math.max(0,Math.round(+e.querySelector('[data-lvt]').value||0)),e.querySelector('[data-lvn]').value.trim(),e.querySelector('[data-lvr]').value.trim()])}
+const lvRow=(r,i)=>`<div class="lv-ed" data-lvrow>${badge(i,40)}<label><span>Rank name</span><input data-lvn value="${esc(r[1])}" maxlength="40" required></label><label><span>Points</span><input data-lvt type="number" min="0" step="1" value="${r[0]}" ${i===0?'readonly title="The first rank always starts at 0"':''}></label><button type="button" class="btn sm" data-lvdel="${i}" aria-label="Remove rank ${i+1}" ${RANKS_DRAFT.length<=2?'disabled':''}>✕</button></div>`;
+function lvEditor(){const d=$('dlg');d.innerHTML=`<h2>Edit ranks</h2><p class="sub" style="margin:6px 0 14px">Name each rank for your class and set the points it takes. Ranks are sorted by points when you save.</p><div class="lv-eds">${RANKS_DRAFT.map(lvRow).join('')}</div><button type="button" class="btn sm" id="addLv" style="margin-top:12px" ${RANKS_DRAFT.length>=8?'disabled':''}>+ Add rank</button><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px"><button class="btn" data-close>Cancel</button><button class="btn y" id="saveLv">Save ranks</button></div>`;if(!d.open)d.showModal()}
+function lvRead(){return [...document.querySelectorAll('[data-lvrow]')].map((e,i)=>[i===0?0:Math.max(0,Math.round(+e.querySelector('[data-lvt]').value||0)),e.querySelector('[data-lvn]').value.trim()])}
+function rwEditor(i){const w=i<0?[(REWARDS.length?Math.max(...REWARDS.map(x=>x[0])):0)+100,'']:REWARDS[i];const d=$('dlg');d.innerHTML=`<h2>${i<0?'Add':'Edit'} reward</h2><label class="f" style="margin-top:14px">Points needed<input id="rwPts" type="number" min="0" step="1" value="${w[0]}"></label><label class="f">Reward<input id="rwTitle" maxlength="80" value="${esc(w[1])}" placeholder="e.g. Homework pass"></label><div style="display:flex;gap:10px;justify-content:space-between;margin-top:18px">${i<0?'<span></span>':`<button class="btn r" data-rwdel="${i}">Delete</button>`}<span style="display:flex;gap:10px"><button class="btn" data-close>Cancel</button><button class="btn y" data-rwsave="${i}">Save reward</button></span></div>`;d.showModal();setTimeout(()=>$('rwTitle').focus(),30)}
+function saveRw(){REWARDS.sort((a,b)=>a[0]-b[0]);render();if(LIVE){CB.saveRewards(REWARDS).then(added=>{(added||[]).forEach(a=>{const w=REWARDS.find(x=>!x[2]&&x[0]===a.points&&x[1]===a.title);if(w)w[2]=a.id});toast('Rewards saved')},e=>{liveErr(e);reloadLive()})}else toast('Rewards saved')}
 const DB={};
 PERIODS.forEach((p,pi)=>{DB[p.id]=Array.from({length:p.n},(_,i)=>{const f=FIRST[(i*7+pi*5)%FIRST.length];const s={id:p.id+'-'+i,name:f+' '+L[(i*3+pi)%L.length]+'.',col:COLS[(i+pi)%COLS.length],pts:Math.round(rnd()*900),log:[],scores:ASSIGN.map(a=>{const x=rnd();return x<.08?null:x<.14?'late':Math.round(a.max*(.55+rnd()*.45))}),code:(1000+Math.round(rnd()*8999))};return s})});
 PERIODS.forEach(p=>{if(p.names&&p.names.length)DB[p.id].forEach((st,i)=>{st.name=p.names[i]})});
@@ -323,7 +332,8 @@ if(r.status==='submitted')LIVE_Q.push([(st.first_name+' '+(st.last_name||'')[0]+
 p.n=DB[p.id].length});
 const tot=Object.values(today).reduce((a,b)=>a+b,0);TODAY={pts:(tot>0?'+':'')+tot,txt:'across all classes today'};
 SK.length=0;L.skills.forEach(k=>SK.push([k.name,k.points/5,k.id]));
-if(L.ranks.length){RANKS.length=0;L.ranks.forEach(r=>RANKS.push([r.threshold,r.title,r.reward||'']))}}
+if(L.ranks.length){RANKS.length=0;L.ranks.forEach(r=>RANKS.push([r.threshold,r.title]))}
+REWARDS.length=0;(L.rewards||[]).forEach(w=>REWARDS.push([w.points,w.title,w.id]))}
 function setClass(){if(LIVE){ASSIGN=A_BY[state.p]||[];W=W_BY[state.p]||{}}}
 async function reloadLive(){try{LIVE=await CB.loadHub();const keep=state.p;applyLive(LIVE);QUEUE.length=0;QUEUE.push(...LIVE_Q);state.p=PERIODS.some(p=>p.id===keep)?keep:PERIODS[0].id;setClass();render()}catch(e){toast(e.message)}}
 const liveErr=e=>toast(e.message||'Not saved');
@@ -371,9 +381,10 @@ V.grades=()=>`<div class="head"><div><h1>Gradebook</h1><p>${LIVE?(Object.keys(W)
 <div class="acts" style="margin-bottom:14px"><span class="chip missing">Missing</span><span class="chip late">Late</span></div>
 <div class="box scroll"><table id="gb"><thead><tr><th>Student</th>${ASSIGN.map(a=>`<th>${esc(a.t)}<br><small>${esc(a.cat)} · /${a.max} · ${esc(a.due)}</small></th>`).join('')}<th>Overall</th></tr></thead>${LIVE&&!ASSIGN.length?'<tbody><tr><td style="padding:24px">No assignments yet. Click New assignment to add one.</td></tr></tbody>':''}<tbody>${roster().map(s=>{const g=pct(s);return `<tr><td><b>${esc(s.name)}</b></td>${s.scores.map((v,i)=>`<td class="${v===null?'missing':v==='late'?'late':''}"><input aria-label="${esc(s.name)} ${esc(ASSIGN[i].t)}" data-s="${s.id}" data-a="${i}" value="${v===null?(LIVE?'M':''):v==='late'?'L':v}"></td>`).join('')}<td class="grade" id="ov-${s.id}">${hasG(s)?letter(g)+' '+g.toFixed(1)+'%':'—'}</td></tr>`}).join('')}</tbody></table></div>`;
 
-V.behavior=()=>{const r=roster();return `<div class="head"><div><h1>Praises / Demerits</h1><p>Select one or more students, then tap a skill. Points move them up your levels and feed the Student of the Month pick.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="selAll">Select whole class</button><button class="btn b" id="sotm">Student of the Month</button></div></div>
+V.behavior=()=>{const r=roster();return `<div class="head"><div><h1>Praises / Demerits</h1><p>Select one or more students, then tap a skill. Points move them up your ranks, unlock rewards and feed the Student of the Month pick.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="selAll">Select whole class</button><button class="btn b" id="sotm">Student of the Month</button></div></div>
 <div class="box pad" style="margin-bottom:22px"><div class="sec"><h2>Skills</h2><span class="chip" id="selN">${state.sel.size} selected</span></div><div class="skills">${SK.map((k,i)=>`<button class="skill ${k[1]>0?'pos':'neg'}" data-sk="${i}">${esc(k[0])}<span>${k[1]>0?'+':''}${k[1]*5}</span></button>`).join('')}</div></div>
-<div class="beh"><div class="kids">${r.map(s=>{const n=nextLvl(s.pts);return `<button class="box kid ${state.sel.has(s.id)?'sel':''}" data-kid="${s.id}">${avatar(s)}<div><b>${esc(s.name)}</b></div><div class="pts">${s.pts}</div><div class="rk">Lv ${lvlIdx(s.pts)+1} · ${rank(s.pts)}</div><div class="bar kbar" aria-hidden="true"><i style="width:${lvlProg(s.pts)}%"></i></div><div class="nx">${n?`${n[0]-s.pts} to ${esc(n[2]||n[1])}`:'Top level!'}</div></button>`}).join('')}</div>${ladder()}</div>`};
+<div class="kids">${r.map(s=>{const w=nextRw(s.pts);return `<button class="box kid ${state.sel.has(s.id)?'sel':''}" data-kid="${s.id}">${avatar(s)}<div><b>${esc(s.name)}</b></div><div class="pts">${s.pts}</div><div class="rk">Level ${lvlIdx(s.pts)+1} · ${rank(s.pts)}</div><div class="bar kbar" aria-hidden="true" title="Progress to the next rank"><i style="width:${lvlProg(s.pts)}%"></i></div><div class="nx">${w?`${w[0]-s.pts} to ${esc(w[1])}`:'Every reward unlocked!'}</div></button>`}).join('')}</div>
+<div class="grid" style="margin-top:26px">${ranksBox()}<div>${rewardsBox()}</div></div>`};
 
 V.feed=()=>`<div class="head"><div><h1>Class feed</h1><p>Students post work and comments. Anything marked for review waits for you before classmates see it.</p></div></div>
 <div class="grid g21"><div class="grid" id="posts">
@@ -486,8 +497,8 @@ V.qbank=()=>`<div class="head"><div><h1>Question Bank</h1><p>Write questions onc
 <div class="acts" style="margin-bottom:14px"><span class="chip" style="background:var(--k);color:#FBF3E4">All (${QB.length})</span>${Object.keys(QSETS).map(k=>`<span class="chip">${k}</span>`).join('')}</div>
 <div class="box">${QB.map(q=>`<div class="li" style="padding:12px 18px"><div class="nm">${esc(q[0])}<div class="sub">${esc(q[1])} · ${esc(q[2])}</div></div><button class="btn sm">Edit</button></div>`).join('')}</div>`;
 
-V.gamification=()=>`<div class="head"><div><h1>Gamification</h1><p>Set your levels and rewards, and how game points turn into praise points.</p></div></div>
-<div class="grid g21">${ladder()}
+V.gamification=()=>`<div class="head"><div><h1>Gamification</h1><p>Set your point ranks and rewards, and how game points turn into praise points.</p></div></div>
+<div class="grid g21"><div class="grid" style="align-content:start">${ranksBox()}<div>${rewardsBox()}</div></div>
 <div class="grid" style="align-content:start"><div class="box pad" style="background:var(--l);color:var(--k)"><h2>Arcade conversion</h2><p style="margin:6px 0"><b>10</b> praise points for every <b>1,000</b> game points.</p></div><div class="box pad"><h2>Badges</h2><div class="acts" style="margin-top:8px">${['Streak 5','First critique','Perfect warm-up week','Helper','Arcade champ'].map((b,i)=>`<span class="chip" style="background:${COLS[i]};color:var(--k)">${b}</span>`).join('')}</div></div></div></div>`;
 
 V.calendar=()=>{const ev={4:['Logo redesign due','var(--l)'],9:['Color quiz','var(--p)'],12:['Logo grades posted','var(--m)'],16:['Type poster due','var(--p)'],17:['Live review game','var(--r)'],18:['Student of the Month','var(--b)'],21:['Winter break','var(--soft)']};let cells='';for(let i=0;i<2;i++)cells+='<div></div>';for(let d=1;d<=31;d++){const e=ev[d];const brk=d>=21;cells+=`<div class="box" style="padding:8px;min-height:78px;border-radius:12px;box-shadow:2px 2px 0 var(--line);${d===17?'background:var(--y);color:var(--k)':''}${brk&&!e?'opacity:.55':''}"><b>${d}</b>${e?`<div class="ev" style="background:${e[1]};font-size:12px;margin-top:4px">${e[0]}</div>`:''}</div>`}
@@ -571,7 +582,6 @@ addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 /* modal helper */
 function modal(html){const d=$('dlg');d.innerHTML=html+'<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px"><button class="btn" data-close>Close</button></div>';d.showModal()}
-$('dlg').addEventListener('close',()=>$('dlg').classList.remove('wide'));
 $('dlg').addEventListener('click',e=>{if(e.target.matches('[data-close]')||e.target===$('dlg'))$('dlg').close()});
 
 /* timer */
@@ -587,7 +597,7 @@ if(t.id==='tgo'){if(tH){clearInterval(tH);tH=null;t.textContent='Start'}else{t.t
 if(t.id==='trs'){clearInterval(tH);tH=null;tLeft=300;tShow();const g=$('tgo');if(g)g.textContent='Start'}
 if(d.kid){state.sel.has(d.kid)?state.sel.delete(d.kid):state.sel.add(d.kid);t.classList.toggle('sel');$('selN').textContent=state.sel.size+' selected'}
 if(t.id==='selAll'){const r=roster();if(state.sel.size===r.length)state.sel.clear();else r.forEach(s=>state.sel.add(s.id));render()}
-if(d.sk){if(!state.sel.size){toast('Select a student first');return}const k=SK[d.sk];const amt=Math.round(k[1]*5);if(LIVE)CB.givePoints(state.p,[...state.sel],{id:k[2],name:k[0],points:amt}).catch(e=>{liveErr(e);reloadLive()});const ups=[];DB[state.p].forEach(s=>{if(state.sel.has(s.id)){const before=lvlIdx(s.pts);s.pts=Math.max(0,s.pts+amt);s.log.push([k[0],amt]);const now=lvlIdx(s.pts);if(now>before&&amt>0)ups.push([s,RANKS[now]])}});if(ups.length)setTimeout(()=>{const u=ups.map(([s,l])=>`<div class="li">${avatar(s)}<div class="nm">${esc(s.name)}<div class="sub">Reached ${esc(l[1])}</div></div>${l[2]?`<span class="chip" style="background:var(--y);color:var(--k)">🎁 ${esc(l[2])}</span>`:''}</div>`).join('');modal(`<span class="sticker">Level up!</span><div class="list" style="margin-top:14px">${u}</div>`)},700);toast(`${amt>0?'+':''}${amt} ${k[0]} for ${state.sel.size} student${state.sel.size>1?'s':''}`);state.sel.clear();render()}
+if(d.sk){if(!state.sel.size){toast('Select a student first');return}const k=SK[d.sk];const amt=Math.round(k[1]*5);if(LIVE)CB.givePoints(state.p,[...state.sel],{id:k[2],name:k[0],points:amt}).catch(e=>{liveErr(e);reloadLive()});const ups=[];DB[state.p].forEach(s=>{if(state.sel.has(s.id)){const before=s.pts,bl=lvlIdx(before);s.pts=Math.max(0,s.pts+amt);s.log.push([k[0],amt]);const nl=lvlIdx(s.pts),got=REWARDS.filter(w=>w[0]>before&&w[0]<=s.pts);if(amt>0&&(nl>bl||got.length))ups.push([s,nl>bl?nl:-1,got])}});if(ups.length)setTimeout(()=>{const u=ups.map(([s,l,got])=>`<div class="li">${l>=0?badge(l,44):avatar(s)}<div class="nm">${esc(s.name)}<div class="sub">${l>=0?'Reached '+esc(RANKS[l][1]):'Unlocked a reward'}</div></div><span style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${got.map(w=>`<span class="chip" style="background:var(--y);color:var(--k)">🎁 ${esc(w[1])}</span>`).join('')}</span></div>`).join('');modal(`<span class="sticker">${ups.some(x=>x[1]>=0)?'Rank up!':'Reward unlocked!'}</span><div class="list" style="margin-top:14px">${u}</div>`)},700);toast(`${amt>0?'+':''}${amt} ${k[0]} for ${state.sel.size} student${state.sel.size>1?'s':''}`);state.sel.clear();render()}
 if(t.id==='sotm'){const s=[...DB[state.p]].sort((a,b)=>b.pts-a.pts)[0];modal(`<span class="sticker">Student of the Month</span><div style="display:flex;gap:14px;align-items:center;margin-top:18px">${avatar(s)}<div><div style="font-family:'Papernotes';font-size:30px">${esc(s.name)}</div><div>${s.pts} points · ${rank(s.pts)}</div></div></div><p>Highest positive points in ${esc(per().name)} this month. Post it to the feed or print a certificate.</p>`)}
 if(t.id==='postBtn'){const v=$('newPost').value.trim();if(!v){toast('Write something first');return}FEED.unshift({who:'You',when:'Just now',text:v,col:'var(--y)',likes:0,comments:[],pinned:$('pin').checked});render();toast('Posted to '+per().name)}
 if(d.ok){FEED[d.ok].pending=false;render();toast('Approved. The class can see it now')}
@@ -635,9 +645,13 @@ if(t.id==='rsBtn'){const r=DB[state.p];$('rs').textContent=r[Math.floor(Math.ran
 if(t.id==='present'){$('boardGrid').requestFullscreen?.().catch(()=>toast('Full screen is blocked here'))}
 
 if(t.id==='editLv'){RANKS_DRAFT=RANKS.map(r=>[...r]);lvEditor();return}
-if(t.id==='addLv'){RANKS_DRAFT=lvRead();const last=RANKS_DRAFT[RANKS_DRAFT.length-1]||[0];RANKS_DRAFT.push([last[0]+200,'Level '+(RANKS_DRAFT.length+1),'']);lvEditor();const ins=document.querySelectorAll('[data-lvn]');ins[ins.length-1].select();return}
+if(t.id==='addLv'){RANKS_DRAFT=lvRead();const last=RANKS_DRAFT[RANKS_DRAFT.length-1]||[0];RANKS_DRAFT.push([last[0]+200,'Level '+(RANKS_DRAFT.length+1)]);lvEditor();const ins=document.querySelectorAll('[data-lvn]');ins[ins.length-1].select();return}
 if(d.lvdel){RANKS_DRAFT=lvRead();RANKS_DRAFT.splice(+d.lvdel,1);RANKS_DRAFT[0][0]=0;lvEditor();return}
-if(t.id==='saveLv'){const rows=lvRead();if(rows.some(r=>!r[1])){toast('Give every level a name');return}const pts=rows.map(r=>r[0]);if(new Set(pts).size!==pts.length){toast('Each level needs a different point total');return}rows.sort((a,b)=>a[0]-b[0]);RANKS.length=0;rows.forEach(r=>RANKS.push(r));$('dlg').close();render();if(LIVE){CB.saveRanks(RANKS).then(()=>toast('Levels saved'),e=>{liveErr(e);reloadLive()})}else toast('Levels saved');return}
+if(t.id==='saveLv'){const rows=lvRead();if(rows.some(r=>!r[1])){toast('Give every rank a name');return}const pts=rows.map(r=>r[0]);if(new Set(pts).size!==pts.length){toast('Each rank needs a different point total');return}rows.sort((a,b)=>a[0]-b[0]);RANKS.length=0;rows.forEach(r=>RANKS.push(r));$('dlg').close();render();if(LIVE){CB.saveRanks(RANKS).then(()=>toast('Ranks saved'),e=>{liveErr(e);reloadLive()})}else toast('Ranks saved');return}
+if(t.id==='addRw'){rwEditor(-1);return}
+if(d.rwed){rwEditor(+d.rwed);return}
+if(d.rwdel){REWARDS.splice(+d.rwdel,1);$('dlg').close();saveRw();return}
+if(d.rwsave!==undefined){const i=+d.rwsave,v=Math.max(0,Math.round(+$('rwPts').value||0)),tt=$('rwTitle').value.trim();if(!tt){toast('Write what the student earns');return}if(i<0)REWARDS.push([v,tt]);else{REWARDS[i][0]=v;REWARDS[i][1]=tt}$('dlg').close();saveRw();return}
 if(t.id==='copySub'){const txt=[...document.querySelectorAll('#view .box')].map(b=>b.innerText).join('\n\n');navigator.clipboard?.writeText(txt).then(()=>toast('Sub plan copied'),()=>toast('Copy was blocked here'))}
 if(d.sync)toast('Roster synced, no changes');
 if(t.id==='drive')modal('<h2>Connect Google Drive</h2><p>In the real hub this opens Google\'s sign-in so you can choose a folder.</p>');
