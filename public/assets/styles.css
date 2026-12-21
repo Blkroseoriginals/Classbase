@@ -339,3 +339,6 @@ footer .logo{color:var(--chalk)}
 footer .logo img{height:54px;width:54px}
 @media (max-width:960px){.logo{font-size:34px}.logo img{height:44px;width:44px}}
 @media (max-width:600px){.logo{font-size:30px}.logo img{height:38px;width:38px}}
+/* Hero headline: one line, chalk-textured Papernotes accent */
+.board .hero h1 .script{font-family:'Papernotes',cursive;font-size:1.12em;color:var(--chalk);filter:url(#chalk);margin-top:.04em}
+.hero-chalke{bottom:-128px}
