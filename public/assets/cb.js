@@ -81,6 +81,15 @@
     }));
   }
 
+  // Which sign-in providers are switched on in Supabase (public endpoint).
+  let providersP = null;
+  function providers() {
+    if (!live) return Promise.resolve({});
+    providersP = providersP || fetch(cfg.supabaseUrl + '/auth/v1/settings', { headers: { apikey: cfg.supabaseKey } })
+      .then((r) => (r.ok ? r.json() : {})).then((j) => j.external || {}).catch(() => ({}));
+    return providersP;
+  }
+
   async function resetPassword(email) {
     check(await sb.auth.resetPasswordForEmail(email, { redirectTo: origin + '/reset.html' }));
   }
@@ -265,7 +274,7 @@
 
   window.CB = {
     live, sb, friendly,
-    session, signUp, signIn, google, resetPassword, updatePassword, signOut,
+    session, signUp, signIn, google, providers, resetPassword, updatePassword, signOut,
     account, requireTeacher, requireOwner, teacherProfile, saveSetup,
     loadHub, saveScore, addAssignment, addStudents, removeStudent, resetPins, givePoints, saveTabs, saveRanks,
     studentToken, studentSignIn, studentMe, studentSignOut,
