@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Set up your Omnichalk</title>
 <meta name="claude:search" content="Omnichalk teacher setup wizard: a step-by-step onboarding form new teachers see after sign-up. Profile and photo, school, grades and subjects, class periods, student rosters with class codes, starting tabs, grading and points, then a review screen. Bold cream, black, yellow, red and blue design with thick outlines and hard shadows.">
+<link rel="stylesheet" href="/assets/fonts.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fraunces:ital,wght@1,700&family=Gochi+Hand&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -15,7 +16,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Space Grotesk',system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
-h1,h2,h3{font-family:'Archivo Black',sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1,h2,h3{font-family:'Papernotes',sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
 h1{font-size:clamp(32px,4.2vw,48px);text-transform:uppercase}
 h2{font-size:22px;text-transform:uppercase}
 h3{font-size:18px}
@@ -32,7 +33,7 @@ a.btn{text-decoration:none}.btn.y{background:var(--y);color:var(--k)}.btn.r{back
 :focus-visible{outline:3px solid var(--b);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .wrap{max-width:860px;margin:0 auto;padding:24px 20px 60px}
-.brand{display:flex;align-items:center;gap:10px;font-family:'Archivo Black';font-size:24px;text-decoration:none;color:var(--ink)}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Papernotes';font-size:24px;text-decoration:none;color:var(--ink)}
 .logo{width:40px;height:40px;border:3px solid var(--line);border-radius:12px;background:var(--y);display:grid;place-items:center;box-shadow:2px 2px 0 var(--line)}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
 .steps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 22px;flex-wrap:wrap}
@@ -56,7 +57,7 @@ textarea.in{min-height:170px;resize:vertical;font-family:inherit}
 .pick button[aria-pressed=true]{background:var(--y);color:var(--k);box-shadow:2px 2px 0 var(--line)}
 .lbl{font-weight:700;font-size:14px;margin:0 0 6px}
 .photo{display:flex;gap:18px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
-.pav{width:96px;height:96px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font-family:'Archivo Black';font-size:32px;background:var(--y);color:var(--k);background-size:cover;background-position:center;box-shadow:3px 3px 0 var(--line)}
+.pav{width:96px;height:96px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font-family:'Papernotes';font-size:32px;background:var(--y);color:var(--k);background-size:cover;background-position:center;box-shadow:3px 3px 0 var(--line)}
 .swatches{display:flex;gap:8px;margin-top:8px}.swatches button{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--line);cursor:pointer}
 .swatches button[aria-pressed=true]{outline:3px solid var(--line);outline-offset:2px}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;align-items:center;flex-wrap:wrap}
@@ -69,7 +70,7 @@ textarea.in{min-height:170px;resize:vertical;font-family:inherit}
 .tabsel button{border:2.5px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:700;background:var(--card);cursor:pointer}
 .tabsel button[aria-pressed=true]{background:var(--k);color:#FBF3E4}
 .stu-count{font-weight:700}
-.code{font-family:'Archivo Black';font-size:24px;letter-spacing:.1em}
+.code{font-family:'Papernotes';font-size:24px;letter-spacing:.1em}
 .grp{margin-bottom:14px}.grp h3{font-size:14px;text-transform:uppercase;margin-bottom:6px}
 .tg{display:flex;flex-wrap:wrap;gap:8px}
 .tg label{display:flex;gap:8px;align-items:center;border:2.5px solid var(--line);border-radius:12px;padding:7px 11px;background:var(--card);font-weight:700;font-size:14px;cursor:pointer}
