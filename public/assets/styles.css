@@ -389,9 +389,9 @@ a.contact-card:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--i
 @media (max-width:560px){.row2{grid-template-columns:1fr}}
 /* Chalke chat helper */
 #chalke-chat{position:fixed;right:20px;bottom:20px;z-index:1000;font-family:'Space Grotesk',system-ui,sans-serif}
-.cc-launch{display:flex;align-items:center;gap:10px;padding:6px 18px 6px 6px;border:3px solid var(--ink);border-radius:999px;background:var(--chalk-yellow,#F5CB2E);box-shadow:5px 5px 0 var(--ink);cursor:pointer;font:700 16px/1 'Space Grotesk',system-ui,sans-serif;color:var(--ink);transition:transform .15s}
+.cc-launch{display:block;padding:0;width:64px;height:64px;border:3px solid var(--ink);border-radius:50%;overflow:hidden;background:var(--chalk-yellow,#F5CB2E);box-shadow:5px 5px 0 var(--ink);cursor:pointer;font:700 16px/1 'Space Grotesk',system-ui,sans-serif;color:var(--ink);transition:transform .15s}
 .cc-launch:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
-.cc-launch img{width:52px;height:52px;border-radius:50%;border:3px solid var(--ink);background:#fff;object-fit:cover}
+.cc-launch img{display:block;width:100%;height:100%;object-fit:cover}
 #chalke-chat.open .cc-launch{display:none}
 .cc-panel{width:min(380px,calc(100vw - 24px));height:min(580px,calc(100vh - 40px));display:flex;flex-direction:column;background:#FBF3E4;border:3px solid var(--ink);border-radius:24px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
 .cc-panel[hidden]{display:none}
@@ -420,5 +420,5 @@ a.contact-card:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--i
 .cc-form button{flex:none;width:44px;height:44px;border:2.5px solid var(--ink);border-radius:50%;background:var(--chalk-orange,#F2642A);color:#fff;font-size:18px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
 .cc-note{margin:0;padding:6px 14px 10px;background:#fff;font-size:11px;color:#555;text-align:center}
 .cc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media (max-width:600px){#chalke-chat{right:12px;bottom:12px}.cc-launch-label{display:none}.cc-launch{padding:4px}}
+@media (max-width:600px){#chalke-chat{right:12px;bottom:12px}.cc-launch{width:56px;height:56px}}
 @media (prefers-reduced-motion:reduce){.cc-dots i{animation:none}}

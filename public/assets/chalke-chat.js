@@ -12,9 +12,8 @@
   const root = document.createElement('div');
   root.id = 'chalke-chat';
   root.innerHTML = `
-    <button class="cc-launch" type="button" aria-expanded="false" aria-controls="cc-panel">
+    <button class="cc-launch" type="button" aria-label="Chat with Chalke" title="Ask Chalke" aria-expanded="false" aria-controls="cc-panel">
       <img src="/assets/brand/chalke-face.webp" alt="" width="64" height="64">
-      <span class="cc-launch-label">Ask Chalke</span>
     </button>
     <div class="cc-panel" id="cc-panel" role="dialog" aria-label="Chat with Chalke" hidden>
       <div class="cc-head">
