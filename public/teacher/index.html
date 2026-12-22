@@ -383,6 +383,7 @@ mq.addEventListener('change',label);label()})();
 <script src="/assets/vendor/supabase-2.120.1.js"></script>
 <script src="/assets/cb.js"></script>
 <script src="/assets/google-workspace.js"></script>
+<script src="/assets/subs.js"></script>
 <script type="module">
 {
 /* Live accounts: when Supabase is configured, the hub loads the signed-in teacher's real
@@ -416,6 +417,7 @@ gamification:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4
 todo:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',
 school:'<path d="M2 10l10-6 10 6-10 6z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
 subplans:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v3h6V3M9 11h6M9 15h4"/>',
+subs:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M16 4h5M16 8h5M18 12h3"/>',
 resources:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>',
 google:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 12h-8"/>',
 features:'<circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/><path d="M3 7h2.5M10.5 7H21M3 17h10.5M18.5 17H21"/>',
@@ -428,7 +430,7 @@ const NAV=[
 ['Grades',[['grades','Grades'],['submissions','Assignment Submissions'],['cfas','CFAs'],['insights','Strengths & Weaknesses']]],
 ['Behavior',[['behavior','Praises / Demerits'],['sotm','Student of the Month'],['gamification','Gamification']]],
 ['Play & share',[['games','Arcade'],['qbank','Question Bank'],['feed','Class feed']]],
-['Plan',[['planner','Course Planner'],['calendar','Calendar'],['subplans','Sub Plans'],['school','School & Prep']]],
+['Plan',[['planner','Course Planner'],['calendar','Calendar'],['subplans','Sub Plans'],['subs','Subs'],['school','School & Prep']]],
 ['Resources',[['resources','Resources'],['google','Google Workspace'],['sitepages','Site Pages']]],
 ['Account',[['features','My tabs'],['billing','Plan & billing']]]];
 const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${I[k]||I.grades}</svg>`;
@@ -871,8 +873,9 @@ V.calendar=()=>{const ev={4:['Logo redesign due','var(--l)'],9:['Color quiz','va
 return `<div class="head"><div><h1>December 2026</h1><p>Due dates, games and school events for every class in one month.</p></div><button class="btn y" id="addEv">Add event</button></div>
 <div class="scroll"><div style="display:grid;grid-template-columns:repeat(7,minmax(90px,1fr));gap:8px;min-width:680px">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<b style="text-align:center">${d}</b>`).join('')}${cells}</div></div>`};
 
-V.subplans=()=>`<div class="head"><div><h1>Sub Plans</h1><p>Build it once, print or share a link the morning you're out. The sub sees the plan, seating chart and roster, nothing else.</p></div><div style="display:flex;gap:10px"><button class="btn" id="copySub">Copy text</button><button class="btn y">Share sub link</button></div></div>
-<div class="grid g2">${[['Day','Friday, Dec 18 · all periods'],['Bell schedule','Regular day · P1 7:45, P3 9:40, P4 10:40, P6 1:15'],['Warm-up','Reflection prompt is already posted. Students answer on their laptops.'],['Main activity','Students finish type posters and submit by end of class. Rubric is on their Classwork page.'],['If they finish early','Play any Solo Practice game assigned in the Arcade.'],['Helpful students','P1: Ava B. · P3: Mateo R. · P6: Camila H.'],['Emergency','Follow the red folder by the door. Front office ext. 2100.']].map(x=>`<div class="box pad"><h3>${x[0]}</h3><p style="margin:6px 0 0" contenteditable="true">${x[1]}</p></div>`).join('')}</div>`;
+// Sub Plans and Subs: /assets/subs.js
+V.subplans=()=>Subs.planView();
+V.subs=()=>Subs.view();
 
 V.school=()=>{if(!SCHED.length)defaultScheds().forEach(x=>SCHED.push(x));const today=todaySched();if(state.sch==null||!SCHED[state.sch])state.sch=SCHED.indexOf(today);const sc=SCHED[state.sch],n=dayNow(),isToday=sc===today;
 const preps=n&&!n.weekend?n.bl.filter(b=>(b[3]==='prep'||b[3]==='specials')&&toMin(b[2])>n.m):[];const prepTxt=!n?'Add your bell schedule to see your prep.':n.weekend?'No school today.':!n.bl.some(b=>b[3]==='prep'||b[3]==='specials')?'No prep on this schedule. Set a block to Prep or Specials in Edit.':preps.length?(toMin(preps[0][1])<=n.m?`You're on prep now, until ${fmtT12(preps[0][2])}.`:`Next prep: ${esc(preps[0][0])} at ${fmtT12(preps[0][1])}.`):'No more prep today.';
@@ -958,7 +961,7 @@ V.sitepages=()=>`<div class="head"><div><h1>Site Pages</h1><p>Change the heading
 /* ---- My tabs: each teacher picks the features they use ---- */
 const LOCK=new Set(['today','students','grades','features','billing']);
 const LINK={behavior:'Points on Home and Profile',warmups:'Warm ups',games:'Arcade (join live games)',qbank:'Arcade',feed:'Feed',calendar:'Calendar',resources:'Resources',active:'Slide decks',gamification:'Profile ranks and badges',submissions:'Classwork',cfas:'My CFAs on Home',sitepages:'Page headings'};
-const PRESETS={Everything:[],Essentials:['active','warmups','todo','requests','submissions','cfas','insights','sotm','gamification','games','qbank','calendar','subplans','school','resources','google','sitepages'],'Behavior and games':['submissions','cfas','insights','subplans','school','resources','google','sitepages','planner'],'Grades and data':['active','sotm','gamification','games','qbank','feed','sitepages','resources']};
+const PRESETS={Everything:[],Essentials:['active','warmups','todo','requests','submissions','cfas','insights','sotm','gamification','games','qbank','calendar','subplans','subs','school','resources','google','sitepages'],'Behavior and games':['submissions','cfas','insights','subplans','subs','school','resources','google','sitepages','planner'],'Grades and data':['active','sotm','gamification','games','qbank','feed','sitepages','resources']};
 let HID=new Set(),NAMES={};
 try{HID=new Set(JSON.parse(localStorage.getItem('cb-hidden')||'[]'));NAMES=JSON.parse(localStorage.getItem('cb-names')||'{}')}catch{}
 if(LIVE){HID=new Set((LIVE.settings&&LIVE.settings.hidden_tabs)||[]);NAMES=(LIVE.settings&&LIVE.settings.tab_names)||{}}
@@ -1026,7 +1029,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('side').classList
 // Sidebar sections the teacher has closed, remembered on this device.
 const NAV_SHUT=new Set((()=>{try{return JSON.parse(localStorage.getItem('oc-nav-shut')||'[]')}catch(e){return []}})());
 document.addEventListener('click',e=>{const b=e.target.closest('.grp[data-grp]');if(!b)return;const g=b.dataset.grp,open=b.getAttribute('aria-expanded')!=='true';open?NAV_SHUT.delete(g):NAV_SHUT.add(g);try{localStorage.setItem('oc-nav-shut',JSON.stringify([...NAV_SHUT]))}catch(e){}b.setAttribute('aria-expanded',open);const box=document.getElementById(b.getAttribute('aria-controls'));if(box)box.hidden=!open});
-const LIVE_TABS=new Set(['today','planner','submissions','students','grades','behavior','gamification','school','resources','google','qbank','cfas','seating','features','billing']);
+const LIVE_TABS=new Set(['today','planner','submissions','students','grades','behavior','gamification','school','resources','google','qbank','cfas','seating','features','billing','subplans','subs']);
 function render(){const v=(location.hash.slice(1)||'today');const k=V[v]?v:'today';
 $('nav').innerHTML=NAV.map((g,gi)=>{const items=g[1].filter(([id])=>!HID.has(id));if(!items.length)return '';const open=!NAV_SHUT.has(g[0]);return `<button type="button" class="grp" data-grp="${esc(g[0])}" aria-expanded="${open}" aria-controls="grp${gi}"><span>${g[0]}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="grp-items" id="grp${gi}" ${open?'':'hidden'}>`+items.map(([id,n])=>`<a href="#${id}" ${id===k?'aria-current="page"':''}>${icon(id)}${esc(NAMES[id]||n)}</a>`).join('')+'</div>'}).join('');
 renderTabbar(k);$('periods').innerHTML=PERIODS.map(p=>`<button aria-pressed="${p.id===state.p}" data-p="${p.id}">${p.name}</button>`).join('');dayline();
@@ -1171,7 +1174,6 @@ if(t.id==='addRw'){rwEditor(-1);return}
 if(d.rwed){rwEditor(+d.rwed);return}
 if(d.rwdel){REWARDS.splice(+d.rwdel,1);$('dlg').close();saveRw();return}
 if(d.rwsave!==undefined){const i=+d.rwsave,v=Math.max(0,Math.round(+$('rwPts').value||0)),tt=$('rwTitle').value.trim();if(!tt){toast('Write what the student earns');return}if(i<0)REWARDS.push([v,tt]);else{REWARDS[i][0]=v;REWARDS[i][1]=tt}$('dlg').close();saveRw();return}
-if(t.id==='copySub'){const txt=[...document.querySelectorAll('#view .box')].map(b=>b.innerText).join('\n\n');navigator.clipboard?.writeText(txt).then(()=>toast('Sub plan copied'),()=>toast('Copy was blocked here'))}
 if(d.page)modal(`<h2>${esc(d.page)} page</h2><label class="f">Heading<input value="${d.page==='Home'?'Welcome back, designers':esc(d.page)}"></label><label class="f">Intro<input placeholder="A short line under the heading"></label><label class="f">Accent<select><option>Yellow</option><option>Salmon</option><option>Dark teal</option></select></label>`);
 if(t.id==='reteach')toast('Reteach practice assigned');
 if(t.id==='newWk'){modal(`<h2>${{newWk:'New warm-up week'}[t.id]}</h2><p>In the real hub this opens the full form.</p>`)}
@@ -1191,6 +1193,8 @@ else tb.hidden=true;
 const acct=()=>modal(`<h2>${esc(ME.full||ME.call)}</h2><p>${esc(a.email||'')}</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn sm" href="/setup/">Edit setup</a><a class="btn sm" href="#billing" data-close>Plan &amp; billing</a>${a.role==='owner'?'<a class="btn sm b" href="/admin/">Owner console</a>':''}<button class="btn sm" data-signout>Log out</button></div>`);
 $('meAv').addEventListener('click',acct);$('meAv').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();acct()}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-signout]'))CB.signOut()})}
+Subs.init({live:!!LIVE,esc,modal,toast,render,today:isoDay,current:()=>state.p,closeModal:()=>$('dlg').close(),
+classes:()=>PERIODS.filter(p=>p.id!=='none').map(p=>({id:p.id,name:p.name,course:p.course}))});
 /* Google Workspace tab: /assets/google-workspace.js */
 const localDay=iso=>{const x=new Date(iso);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 GoogleWorkspace.init({live:!!LIVE,esc,modal,toast,render,reload:reloadLive,

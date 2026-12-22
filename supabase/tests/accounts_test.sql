@@ -102,3 +102,50 @@ delete from google_connections;
 select 'trial ended can disconnect (0):', count(*) from google_connections;
 reset role; set role anon;
 select count(*) from google_connections;  -- error: permission denied
+-- substitutes: a one-day link shows only the shared class and can write only the sub's note
+reset role; reset request.headers;
+update teachers set status='active' where id='11111111-1111-1111-1111-111111111111';
+set role authenticated; set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+create temp table sp as select id as class_id, name from classes order by name limit 1; grant select on sp to anon;
+insert into sub_plans (teacher_id, general, classes) select auth.uid(), '{"start":"Red folder"}', jsonb_build_object(class_id::text, jsonb_build_object('plan','Finish posters')) from sp;
+delete from seating_charts where class_id in (select class_id from sp);
+insert into seating_charts (teacher_id, class_id, layout) select auth.uid(), class_id, '{"items":[{"id":"t1","kind":"desk","x":50,"y":40,"r":0,"n":1}]}' from sp;
+create temp table pass as select create_sub_pass(jsonb_build_object('name','Pat Lee','day',(now() at time zone 'America/Los_Angeles')::date,'tz','America/Los_Angeles','classes',jsonb_build_array(class_id))) j from sp; grant select on pass to anon;
+create temp table later as select create_sub_pass(jsonb_build_object('name','Later','day',(now() at time zone 'America/Los_Angeles')::date + 3,'tz','America/Los_Angeles','grades',true,'points',true,'classes',jsonb_build_array(class_id))) j from sp; grant select on later to anon;
+select create_sub_pass(jsonb_build_object('name','Past','day',current_date - 5,'classes',jsonb_build_array(class_id))) from sp;  -- error: pick today or a day in the next six months
+select create_sub_pass('{"name":"None","day":"2999-01-01","classes":[]}');  -- error: pick today or a day in the next six months
+select token_hash from sub_passes;  -- error: permission denied
+update sub_passes set expires_at = now() + interval '1 year';  -- error: permission denied
+select 'teacher sees own passes (2):', count(*) from sub_passes;
+select 'preview of a later day works (true):', sub_preview((select (j->>'id')::uuid from later))->>'ok';
+select 'preview with grades on shows averages (true):', bool_or(s ? 'average') from jsonb_array_elements(sub_preview((select (j->>'id')::uuid from later))->'classes'->0->'students') s;
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+select 'someone else sees no passes or plans (0, 0):', (select count(*) from sub_passes), (select count(*) from sub_plans);
+select 'someone else cannot preview (null):', sub_preview((select (j->>'id')::uuid from pass)) is null;
+select create_sub_pass(jsonb_build_object('name','Thief','day',current_date,'classes',jsonb_build_array(class_id))) from sp;  -- error: pick at least one class (not theirs)
+select revoke_sub_pass((select (j->>'id')::uuid from pass));
+reset role; reset request.jwt.claim.sub; set role anon;
+select 'sub link works after someone else tried to turn it off (true, 1 class, Red folder, Finish posters):', v->>'ok', jsonb_array_length(v->'classes'), v->'general'->>'start', v->'classes'->0->'plan'->>'plan' from (select sub_view(j->>'token') v from pass) q;
+select 'sub sees the seating chart (1):', jsonb_array_length(sub_view(j->>'token')->'classes'->0->'seating'->'layout'->'items') from pass;
+select 'grades and points hidden by default (f, f):', bool_or(s ? 'average' or s ? 'missing'), bool_or(s ? 'points') from (select sub_view(j->>'token') v from pass) q, jsonb_array_elements(v->'classes'->0->'students') s;
+select 'no PIN or class code in what a sub gets (f):', (v::text ~* 'pin_|join_code|code|email') from (select sub_view(j->>'token') v from pass) q;
+select 'link for a later day (early):', sub_view(j->>'token')->>'error' from later;
+select 'made-up token (invalid):', sub_view(repeat('a', 64))->>'error';
+select count(*) from sub_passes;  -- error: permission denied
+select count(*) from sub_plans;  -- error: permission denied
+select sub_payload((select (j->>'id')::uuid from pass));  -- error: permission denied
+select 'sub saves a note (true):', sub_save_note(j->>'token', jsonb_build_array(jsonb_build_object('class_id', null, 'text', 'Great day'), jsonb_build_object('class_id', class_id, 'text', 'All done'), jsonb_build_object('class_id', gen_random_uuid(), 'text', 'not my class'), jsonb_build_object('class_id', class_id, 'text', '  ')))->>'ok' from pass, sp;
+select 'note too long (too_long):', sub_save_note(j->>'token', jsonb_build_array(jsonb_build_object('text', repeat('x', 5001))))->>'error' from pass;
+select 'note on a later day (early):', sub_save_note(j->>'token', '[{"text":"hi"}]')->>'error' from later;
+reset role; update sub_passes set starts_at = starts_at - interval '2 days', expires_at = expires_at - interval '2 days' where sub_name = 'Pat Lee'; set role anon;
+select 'link the next day (ended, ended):', sub_view(j->>'token')->>'error', sub_save_note(j->>'token', '[]')->>'error' from pass;
+reset role; set role authenticated; set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+select 'teacher keeps the note after the link ends (2, Great day):', jsonb_array_length(notes), notes->0->>'text' from sub_passes where sub_name = 'Pat Lee';
+select renew_sub_pass((select (j->>'id')::uuid from pass));  -- error: already ended
+create temp table renewed as select renew_sub_pass((select (j->>'id')::uuid from later)) t; grant select on renewed to anon;
+reset role; set role anon;
+select 'old link after making a new one (invalid), new one (early):', (select sub_view(j->>'token')->>'error' from later), (select sub_view(t)->>'error' from renewed);
+reset role; set role authenticated;
+select revoke_sub_pass((select (j->>'id')::uuid from later));
+reset role; set role anon;
+select 'turned off (off):', sub_view(t)->>'error' from renewed;

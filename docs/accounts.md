@@ -17,6 +17,7 @@ Until the two Supabase settings are added in Cloudflare, the site stays in previ
 | Points | Praise / demerit buttons write `behavior_events`; totals and ranks are calculated from them. |
 | Student log in | `/login.html` → I'm a student: class code, first name (plus last initial if two students share a name) and PIN. Five wrong PINs lock that student for 15 minutes; 40 failed tries on one class code in 10 minutes pause that code briefly. Sessions last 12 hours and end when the tab closes. |
 | Student Hub | Home and Classwork show the student's real assignments, scores, grade and points. Other tabs are sample pages. |
+| Substitutes | **Sub Plans** saves the teacher's plan. **Subs** makes a private link for one sub and one date and keeps the notes subs leave. The sub opens `/sub/#<token>` with no account and sees the shared classes' plans, schedule, seating chart, roster and assignments. Grades and points are off unless the teacher ticks them for that sub. |
 | Trial | The sidebar and Plan & billing show days left. When the trial ends without a plan, the teacher can still read everything but can't save changes, and student sign-in pauses. Nothing is deleted. |
 | Owner | `teachers.role = 'owner'` can read and write every row. `/assets/admin-guard.js` sends anyone else away from `/admin/`. |
 
@@ -42,6 +43,8 @@ The admin console's billing, invoice, support and email tables (see `docs/admin-
 - Students have no Supabase Auth account. `student_sign_in()` checks the PIN and returns a random token; the page sends it as the `x-student-token` header and `current_student_id()` turns it into a student id for the policies. Students can read only their own row, their classes, published assignments, their own submissions and points, and their teacher's rank ladder. They can't write anything yet; turning work in will go through a function.
 - `students.pin_hash` and the lockout columns aren't granted to API roles at all, so no query can read them.
 - Owner notes are in a separate table only the owner can read.
+
+- Subs have no account and no table access. `sub_view(token)` returns only the classes on their pass, from midnight to midnight on its date in the teacher's time zone, and `sub_save_note(token, notes)` writes only that pass's note. Only a hash of the token is stored. Turning a link off, or the teacher's account being paused, stops it at once. `sub_passes` and `sub_plans` are private to the teacher; the owner role can't read them.
 
 ### Privacy choices
 

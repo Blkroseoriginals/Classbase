@@ -9,6 +9,7 @@ All-in-one platform for teachers: marketing site, Teacher Hub and Student Hub.
   - `teacher/` – Teacher Hub prototype (served at `/teacher/`)
   - `student/` – Student Hub prototype (served at `/student/`)
   - `setup/` – teacher setup wizard after Sign up (served at `/setup/`); saves to the teacher's account (or localStorage in preview) and opens `/teacher/`
+  - `sub/` – the view-only page a substitute opens from their one-day link (served at `/sub/`)
   - `reset.html` – set a new password from the reset email
   - `assets/` – shared CSS, JS, fonts and favicon; `cb.js` is the accounts and data layer, `vendor/` holds the Supabase client
 - `src/worker.js` – serves `/config.js` (Supabase URL and publishable key from Cloudflare variables) and the static site

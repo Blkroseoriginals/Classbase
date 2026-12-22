@@ -118,11 +118,11 @@ const NAV=[
 ['Grades',[['grades','Grades'],['submissions','Assignment Submissions'],['cfas','CFAs'],['insights','Strengths & Weaknesses']]],
 ['Behavior',[['behavior','Praises / Demerits'],['sotm','Student of the Month'],['gamification','Gamification']]],
 ['Play & share',[['games','Arcade'],['qbank','Question Bank'],['feed','Class feed']]],
-['Plan',[['planner','Course Planner'],['calendar','Calendar'],['subplans','Sub Plans'],['school','School & Prep']]],
+['Plan',[['planner','Course Planner'],['calendar','Calendar'],['subplans','Sub Plans'],['subs','Subs'],['school','School & Prep']]],
 ['Resources',[['resources','Design Resources'],['google','Google Workspace'],['sitepages','Site Pages']]],
 ['Account',[['features','My tabs'],['billing','Plan & billing']]]];
 const LOCK=new Set(['today','students','grades','features','billing']);
-const PRESETS={Everything:[],Essentials:['active','warmups','todo','requests','submissions','cfas','insights','sotm','gamification','games','qbank','calendar','subplans','school','resources','google','sitepages'],'Behavior and games':['submissions','cfas','insights','subplans','school','resources','google','sitepages','planner'],'Grades and data':['active','sotm','gamification','games','qbank','feed','sitepages','resources']};
+const PRESETS={Everything:[],Essentials:['active','warmups','todo','requests','submissions','cfas','insights','sotm','gamification','games','qbank','calendar','subplans','subs','school','resources','google','sitepages'],'Behavior and games':['submissions','cfas','insights','subplans','subs','school','resources','google','sitepages','planner'],'Grades and data':['active','sotm','gamification','games','qbank','feed','sitepages','resources']};
 /* Where Finish sends the teacher. On the live site the hub is at /teacher. */
 const HUB=/claude\.ai|claudeusercontent|artifact/.test(location.href+' '+document.referrer)?'https://claude.ai/artifact/Hg5PtPVLdMvtWJe8SDGWPT':'/teacher';
 const STEPS=['You','School','Classes','Students','Tabs','Grading','Review'];
