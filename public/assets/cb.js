@@ -151,7 +151,7 @@
   async function loadHub() {
     const s = await session();
     const uid = s.user.id;
-    const [acct, me, settings, ranks, skills, classes, rewards, schedules, links] = await Promise.all([
+    const [acct, me, settings, ranks, skills, classes, rewards, schedules, links, qcats, questions] = await Promise.all([
       account(),
       teacherProfile(),
       sb.from('hub_settings').select('hidden_tabs,tab_names,grading_scale,points_on,ranks_on,feed_approval,parent_reports').eq('teacher_id', uid).maybeSingle().then(check),
@@ -161,6 +161,8 @@
       sb.from('rewards').select('id,points,title,sort_order').eq('teacher_id', uid).order('points').order('sort_order').then(check),
       sb.from('bell_schedules').select('id,name,is_main,weekdays,dates,off_dates,blocks,sort_order').eq('teacher_id', uid).order('sort_order').then(check),
       sb.from('teacher_links').select('id,title,url,category,sort_order').eq('teacher_id', uid).order('sort_order').then(check),
+      sb.from('question_categories').select('id,name,sort_order').eq('teacher_id', uid).order('sort_order').order('created_at').then(check),
+      sb.from('questions').select('id,category_id,type,prompt,data,sort_order').eq('teacher_id', uid).order('sort_order').order('updated_at').then(check),
     ]);
     const ids = classes.map((c) => c.id);
     let enrollments = [], categories = [], assignments = [], submissions = [], points = [];
@@ -173,7 +175,7 @@
         fetchAll(() => sb.from('student_points').select('student_id,class_id,points,points_today').in('class_id', ids)),
       ]);
     }
-    return { account: acct, me, settings, ranks, rewards, schedules, links, skills, classes, enrollments, categories, assignments, submissions, points };
+    return { account: acct, me, settings, ranks, rewards, schedules, links, qcats, questions, skills, classes, enrollments, categories, assignments, submissions, points };
   }
 
   // v: number = graded score, 'late', null = missing, '' = not graded yet (row removed)
@@ -286,6 +288,24 @@
     return add.length ? check(await sb.from('teacher_links').insert(add).select('id,url,title')) : [];
   }
 
+  // Question Bank. Saved one item at a time, since a question can carry a picture.
+  async function saveQCategory(c) {
+    const uid = (await session()).user.id;
+    const row = { ...(c.id ? { id: c.id } : {}), teacher_id: uid, name: c.name, sort_order: c.sort || 0 };
+    return check(await sb.from('question_categories').upsert(row).select('id,name,sort_order').single());
+  }
+  async function deleteQCategory(id) {
+    check(await sb.from('question_categories').delete().eq('id', id));
+  }
+  async function saveQuestion(q) {
+    const uid = (await session()).user.id;
+    const row = { ...(q.id ? { id: q.id } : {}), teacher_id: uid, category_id: q.cat, type: q.type, prompt: q.prompt, data: q.data, sort_order: q.sort || 0, updated_at: new Date().toISOString() };
+    return check(await sb.from('questions').upsert(row).select('id').single());
+  }
+  async function deleteQuestion(id) {
+    check(await sb.from('questions').delete().eq('id', id));
+  }
+
   // Signed-in teacher's access token, for the Worker endpoints that need one.
   async function accessToken() {
     const s = await session();
@@ -348,7 +368,7 @@
     live, sb, friendly,
     session, signUp, signIn, google, providers, resetPassword, updatePassword, signOut,
     account, requireTeacher, requireOwner, teacherProfile, saveSetup,
-    loadHub, saveScore, addAssignment, addStudents, removeStudent, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken, googleApi,
+    loadHub, saveScore, addAssignment, addStudents, removeStudent, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken, saveQCategory, deleteQCategory, saveQuestion, deleteQuestion, googleApi,
     studentToken, studentSignIn, studentMe, studentSignOut,
   };
 })();
