@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Omnichalk Teacher Hub prototype</title>
 <meta name="claude:search" content="A clickable prototype of the Omnichalk Teacher Hub, a classroom dashboard for teachers. Switch class periods, give praise and demerit points, edit a gradebook, post to a class feed, launch subject games, arrange a seating chart and check trial billing. Bold cream, black, yellow, red and blue design with thick outlines and hard shadows, like a playful school admin app.">
 <script>try{var t=localStorage.getItem("oc-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -277,12 +277,48 @@ label.f input{border:2.5px solid var(--line);border-radius:12px;padding:10px 12p
 .room{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:600px){.g4,.g3,.g2{grid-template-columns:minmax(0,1fr)}.stat .n{font-size:32px}}
+/* Phones and small tablets: a bottom tab bar for the main pages, and "More" opens every page as a sheet. */
+.tabbar,.sheet-head,.side-scrim{display:none}
+@media(max-width:860px){
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+.menu{display:none}
+.tabbar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--g);border-top:3px solid var(--k);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:12px;color:var(--chalk);text-decoration:none;font:700 11px/1.1 inherit;background:none;border:2.5px solid transparent;cursor:pointer;min-width:0}
+.tabbar span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabbar svg{width:24px;height:24px}
+.tabbar [aria-current],.tabbar [aria-expanded="true"]{background:var(--y);color:var(--k);border-color:var(--k)}
+.side{inset:auto 0 0 0;width:auto;height:auto;max-height:82dvh;border-right:0;border-top:3px solid var(--k);border-radius:22px 22px 0 0;transform:translateY(105%);padding:14px 14px calc(18px + env(safe-area-inset-bottom));z-index:9}
+.side.open{transform:none;box-shadow:0 -6px 0 #0006}
+.side .logo{display:none}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;color:var(--y);font-family:'Chalk Accent',cursive;font-size:20px}
+.sheet-head .btn{background:var(--chalk);color:var(--k)}
+.side nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}
+.side .grp{grid-column:1/-1}.side .grp-items{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}
+.side nav a{padding:9px 10px;font-size:14px}
+.side-scrim{display:block;position:fixed;inset:0;background:#0007;z-index:8}.side-scrim[hidden]{display:none}
+main{padding:12px 14px 24px}
+.top{margin:-12px -14px 16px;padding:10px 14px;gap:8px}
+.top .search{order:1;flex:1 1 0;width:auto;min-width:0;height:40px;font-size:15px}.top .theme-btn{order:2;width:40px;height:40px}.top #meAv{order:3}.top .dayline{order:5}.top .periods{order:4;flex-basis:100%}
+body.sheet-open #chalke-chat{display:none}
+.head{align-items:stretch;margin-bottom:16px}.head h1{font-size:clamp(30px,9vw,44px)}
+.head>div:last-child:not(:first-child){width:100%}
+.head .btn{flex:1 1 auto;justify-content:center}
+.box.pad{padding:16px}
+.li{flex-wrap:wrap;row-gap:8px}
+.scroll,.box.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{font-size:14px}
+dialog,dialog.wide{max-width:100vw;width:100vw;max-height:92dvh;margin:auto 0 0;border-radius:22px 22px 0 0;border-width:3px 0 0;box-shadow:none;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.note{margin-bottom:8px}
+.pop{bottom:calc(84px + env(safe-area-inset-bottom))}
+#chalke-chat:not(.open){bottom:calc(84px + env(safe-area-inset-bottom))!important;right:12px!important}#chalke-chat .cc-launch{width:54px;height:54px}
+}
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="side" id="side">
   <div class="logo"><img src="/assets/brand/mark-cream-180.png" alt="" width="180" height="180"><span>OmniChalk</span></div>
+  <div class="sheet-head"><b>All pages</b><button class="btn sm" id="sideClose" type="button" aria-label="Close menu">✕</button></div>
   <nav id="nav"></nav>
   <div class="trial" id="trialBox"><b>Trial: 19 days left</b><div class="meter"><i style="width:37%"></i></div><small>Free until Jan 5. Then $25/month.</small><br><a class="btn sm y" href="#billing" style="margin-top:8px;text-decoration:none">Add card</a></div>
 </aside>
@@ -297,6 +333,8 @@ label.f input{border:2.5px solid var(--line);border-radius:12px;padding:10px 12p
     <span class="av" id="meAv" role="button" tabindex="0" aria-label="Account" style="background:var(--r);color:#fff;border-color:var(--k);cursor:pointer">TF</span>
   </div>
   <div id="view"></div>
+  <nav class="tabbar" id="tabbar" aria-label="Main"></nav>
+  <div class="side-scrim" id="sideScrim" hidden></div>
   <p class="note" id="protoNote">Prototype with sample students and data. Nothing here is saved.</p>
 </main>
 </div>
@@ -873,14 +911,21 @@ document.addEventListener('input',e=>{if(e.target.id==='cfQ'&&CF){CF.q=e.target.
 document.addEventListener('change',e=>{const t=e.target;if(t.name==='qType'){qRead();if(QD.type!==t.value){QD.type=t.value;QD.data=blankData(t.value)}qDraw()}else if(t.name==='qStyle'){qRead();QD.data=t.value==='match'?{style:'match',pairs:[['',''],['',''],['','']]}:{style:'order',items:['','','']};qDraw()}
   else if(t.id==='qImgFile'&&t.files[0]){qRead();qShrink(t.files[0]).then(src=>{if(src.length>650000){toast('That picture is too detailed. Try a smaller one.');return}QD.data.src=src;QD.data.targets=[];qDraw()},err=>toast(err.message))}});
 /* render */
+// Bottom tab bar on phones: the first four visible main pages, then More for everything else.
+const TABS=['today','students','grades','behavior','games','school'];
+function renderTabbar(k){const el=$('tabbar');if(!el)return;const vis=TABS.filter(id=>!HID.has(id)).slice(0,4);const flat=Object.fromEntries(NAV.flatMap(g=>g[1]));const short={today:'Today',students:'Roster',grades:'Grades',behavior:'Behavior',games:'Arcade',school:'School'};const open=$('side').classList.contains('open');
+ el.innerHTML=vis.map(id=>`<a href="#${id}" ${id===k&&!open?'aria-current="page"':''}>${icon(id)}<span>${esc(short[id]||NAMES[id]||flat[id])}</span></a>`).join('')+`<button type="button" id="moreBtn" aria-expanded="${open}" aria-controls="side"${!vis.includes(k)&&!open?' aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>More</span></button>`}
+function sideOpen(on){$('side').classList.toggle('open',on);$('sideScrim').hidden=!on;document.body.style.overflow=on?'hidden':'';document.body.classList.toggle('sheet-open',on);renderTabbar((location.hash.slice(1)||'today'))}
+document.addEventListener('click',e=>{if(e.target.closest('#moreBtn')){sideOpen(!$('side').classList.contains('open'));return}if(e.target.closest('#sideClose')||e.target.id==='sideScrim'){sideOpen(false)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('side').classList.contains('open'))sideOpen(false)});
 // Sidebar sections the teacher has closed, remembered on this device.
 const NAV_SHUT=new Set((()=>{try{return JSON.parse(localStorage.getItem('oc-nav-shut')||'[]')}catch(e){return []}})());
 document.addEventListener('click',e=>{const b=e.target.closest('.grp[data-grp]');if(!b)return;const g=b.dataset.grp,open=b.getAttribute('aria-expanded')!=='true';open?NAV_SHUT.delete(g):NAV_SHUT.add(g);try{localStorage.setItem('oc-nav-shut',JSON.stringify([...NAV_SHUT]))}catch(e){}b.setAttribute('aria-expanded',open);const box=document.getElementById(b.getAttribute('aria-controls'));if(box)box.hidden=!open});
 const LIVE_TABS=new Set(['today','students','grades','behavior','gamification','school','resources','google','qbank','cfas','features','billing']);
 function render(){const v=(location.hash.slice(1)||'today');const k=V[v]?v:'today';
 $('nav').innerHTML=NAV.map((g,gi)=>{const items=g[1].filter(([id])=>!HID.has(id));if(!items.length)return '';const open=!NAV_SHUT.has(g[0]);return `<button type="button" class="grp" data-grp="${esc(g[0])}" aria-expanded="${open}" aria-controls="grp${gi}"><span>${g[0]}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="grp-items" id="grp${gi}" ${open?'':'hidden'}>`+items.map(([id,n])=>`<a href="#${id}" ${id===k?'aria-current="page"':''}>${icon(id)}${esc(NAMES[id]||n)}</a>`).join('')+'</div>'}).join('');
-$('periods').innerHTML=PERIODS.map(p=>`<button aria-pressed="${p.id===state.p}" data-p="${p.id}">${p.name}</button>`).join('');dayline();
-$('view').innerHTML=(LIVE&&!LIVE_TABS.has(k)?'<div class="box pad" style="margin-bottom:18px;border-style:dashed"><b>Sample data.</b> This tab isn\u2019t connected to your account yet, so changes here aren\u2019t saved.</div>':'')+V[k]();if(NAMES[k]){const h=$('view').querySelector('h1');if(h)h.textContent=NAMES[k]}$('side').classList.remove('open');}
+renderTabbar(k);$('periods').innerHTML=PERIODS.map(p=>`<button aria-pressed="${p.id===state.p}" data-p="${p.id}">${p.name}</button>`).join('');dayline();
+$('view').innerHTML=(LIVE&&!LIVE_TABS.has(k)?'<div class="box pad" style="margin-bottom:18px;border-style:dashed"><b>Sample data.</b> This tab isn\u2019t connected to your account yet, so changes here aren\u2019t saved.</div>':'')+V[k]();if(NAMES[k]){const h=$('view').querySelector('h1');if(h)h.textContent=NAMES[k]}if($('side').classList.contains('open'))sideOpen(false);}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 /* modal helper */
