@@ -317,6 +317,36 @@
     check(await sb.from('cfas').delete().eq('id', id));
   }
 
+  // Substitutes: the teacher's sub plan, one-day links and the notes subs leave.
+  // Subs have no account. subView and subSaveNote go by the token in their link.
+  async function loadSubs() {
+    const uid = (await session()).user.id;
+    const [plan, passes] = await Promise.all([
+      sb.from('sub_plans').select('general,classes').eq('teacher_id', uid).maybeSingle().then(check),
+      fetchAll(() => sb.from('sub_passes').select('id,sub_name,day,starts_at,expires_at,class_ids,show_grades,show_points,show_links,message,revoked_at,opened_at,notes,notes_at')
+        .eq('teacher_id', uid).order('day', { ascending: false }).order('created_at', { ascending: false }).order('id')),
+    ]);
+    return { plan: plan || { general: {}, classes: {} }, passes };
+  }
+  async function saveSubPlan(plan) {
+    const uid = (await session()).user.id;
+    return check(await sb.from('sub_plans').upsert({ teacher_id: uid, general: plan.general, classes: plan.classes }));
+  }
+  async function createSubPass(p) { return check(await sb.rpc('create_sub_pass', { p })); }
+  async function renewSubPass(id) { return check(await sb.rpc('renew_sub_pass', { p_id: id })); }
+  async function revokeSubPass(id) { return check(await sb.rpc('revoke_sub_pass', { p_id: id })); }
+  async function deleteSubPass(id) { return check(await sb.from('sub_passes').delete().eq('id', id)); }
+  async function subPreview(id) { return check(await sb.rpc('sub_preview', { p_id: id })); }
+  let subClient = null;
+  function subSb() {
+    subClient = subClient || window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'cb-sub-auth' },
+    });
+    return subClient;
+  }
+  async function subView(token) { return check(await subSb().rpc('sub_view', { p_token: token })); }
+  async function subSaveNote(token, notes) { return check(await subSb().rpc('sub_save_note', { p_token: token, p_notes: notes })); }
+
   // Signed-in teacher's access token, for the Worker endpoints that need one.
   async function accessToken() {
     const s = await session();
@@ -380,6 +410,7 @@
     session, signUp, signIn, google, providers, resetPassword, updatePassword, signOut,
     account, requireTeacher, requireOwner, teacherProfile, saveSetup,
     loadHub, saveScore, addAssignment, addStudents, removeStudent, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken, saveQCategory, deleteQCategory, saveQuestion, deleteQuestion, saveCfa, deleteCfa, googleApi,
+    loadSubs, saveSubPlan, createSubPass, renewSubPass, revokeSubPass, deleteSubPass, subPreview, subView, subSaveNote,
     studentToken, studentSignIn, studentMe, studentSignOut,
   };
 })();

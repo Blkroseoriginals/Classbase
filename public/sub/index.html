@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Substitute view · Omnichalk</title>
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="icon" href="/assets/brand/mark-32.png" type="image/png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FDF5DE,#0B2621);--card:light-dark(#fff,#123329);--ink:light-dark(#141414,#F6EFDF);--line:light-dark(#141414,#F6EFDF);--soft:light-dark(#F3E6C4,#1C4237);--y:#F5CB2E;--r:#F2642A;--g:#0F3D33;--chalk:#F6EFDF;--b:#2F4BF0;--m:#8EE6A6;--k:#141414}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Space Grotesk',system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:'Papernotes',sans-serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,6vw,46px)}h2{font-size:24px}h3{font-size:18px}
+header{background:var(--g) url(/assets/brand/chalkboard-texture.webp) 0 0/1024px;color:var(--chalk);padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header img{width:36px;height:36px}header b{flex:1;min-width:160px}
+main{max-width:1080px;margin:0 auto;padding:26px 20px 80px}
+section{margin-top:30px}section>h2{margin-bottom:12px}
+.box{background:var(--card);border:3px solid var(--line);border-radius:18px;box-shadow:5px 5px 0 var(--line);padding:16px 18px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.txt{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.chip{border:2.5px solid var(--line);border-radius:99px;padding:2px 11px;font-weight:700;font-size:13px;background:var(--y);color:var(--k);white-space:nowrap}
+.btn{border:3px solid var(--line);border-radius:99px;padding:9px 18px;min-height:44px;font-weight:700;background:var(--card);box-shadow:3px 3px 0 var(--line);cursor:pointer;text-decoration:none;color:inherit;display:inline-block}
+.btn.y,.btn[aria-pressed=true]{background:var(--y);color:var(--k)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.li{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:2px solid var(--soft)}.li:first-of-type{border-top:0}
+.li b{flex:1}.li.now{background:var(--m);color:var(--k);border-radius:10px;padding:9px 12px}
+.sub{font-size:14px;opacity:.8}
+.av{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:12px;flex:none;color:var(--k)}
+.kids{display:grid;gap:0 22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+label{display:block;font-weight:700;margin-top:14px}
+textarea{display:block;width:100%;margin-top:6px;border:3px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);min-height:90px;resize:vertical;font-size:16px;font-weight:500}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+@media print{header button,.classes,#note,.btn{display:none!important}.box{box-shadow:none;break-inside:avoid}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<header><img src="/assets/brand/mark-cream-180.png" alt=""><b id="who">Substitute view</b><button class="btn" id="print" type="button" style="color:var(--ink)" hidden>Print</button></header>
+<main id="main"><p>Loading…</p></main>
+<script src="/config.js"></script>
+<script src="/assets/vendor/supabase-2.120.1.js"></script>
+<script src="/assets/cb.js"></script>
+<script src="/assets/sub-view.js"></script>
+</body>
+</html>
