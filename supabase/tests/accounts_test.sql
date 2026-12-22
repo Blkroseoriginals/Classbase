@@ -36,6 +36,8 @@ insert into cfas (teacher_id, title, state, grade, subject, standards) values ('
 select 'teacher saves a CFA with standards (1, 5.NF.A.1):', count(*), max(standards->0->>'c') from cfas;
 insert into cfas (teacher_id, title, state, grade, subject, course, course_file, standards) values ('11111111-1111-1111-1111-111111111111', 'Brand project', 'California', '10', 'cte', 'Design, Visual, and Media Arts', 'design-visual-and-media-arts-abc123', '[{"c":"A1.1","t":"Use digital tools"}]');
 select 'teacher saves a CTE CFA (Design, Visual, and Media Arts):', max(course) from cfas where subject = 'cte';
+insert into seating_charts (teacher_id, class_id, layout, seats) select '11111111-1111-1111-1111-111111111111', id, '{"items":[{"id":"t1","kind":"round","x":50,"y":35,"r":0,"n":6}]}', '{}' from classes limit 1;
+select 'teacher saves a seating chart (1 item):', jsonb_array_length(layout->'items') from seating_charts;
 select 'teacher edits a reward (Homework pass!):', title from rewards where points=200;
 -- student sign-in as anon
 reset role; set role anon; reset request.jwt.claim.sub;
@@ -55,6 +57,7 @@ select 'student reading bell schedules (permission denied):'; select count(*) fr
 select 'student reading resource links (permission denied):'; select count(*) from teacher_links;
 select 'student reading questions (permission denied):'; select count(*) from questions;
 select 'student reading CFAs (permission denied):'; select count(*) from cfas;
+select 'student reading seating charts (permission denied):'; select count(*) from seating_charts;
 insert into behavior_events (class_id, student_id, points) select class_id, student_id, 100 from enrollments limit 1;
 update submissions set score=50;
 select 'student cannot write: max score still (30):', max(score) from submissions;
