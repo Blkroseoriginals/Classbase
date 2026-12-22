@@ -11,7 +11,7 @@ Until the two Supabase settings are added in Cloudflare, the site stays in previ
 | Teacher sign-up | `/signup.html` creates an account with email and password, or with Google. Every new teacher starts a 30-day free trial with no card. |
 | Teacher log in | `/login.html` with email and password or Google, plus Forgot password (email link to `/reset.html`). |
 | Setup wizard | `/setup/` needs a signed-in teacher, pre-fills their name, saves progress on the device, and on Finish saves profile, classes (with class codes), students, tabs and grading settings to the database in one transaction. Running it again updates classes with the same code instead of duplicating them. |
-| Teacher Hub, live tabs | Today, Roster, Grades, Praises / Demerits, Gamification (rank ladder), My tabs and Plan & billing read and write the teacher's real data. Other tabs still show sample data under a "Sample data" banner. |
+| Teacher Hub, live tabs | Today, Course Planner (assignments on their due dates), Assignment Submissions (read and grade work), Roster, Grades, Praises / Demerits, Gamification (rank ladder), My tabs and Plan & billing read and write the teacher's real data. Other tabs still show sample data under a "Sample data" banner. |
 | Roster | Add students by pasting names. **Login cards** makes 4-digit PINs and shows them once for printing; **New PIN** resets one student. PINs are stored only as bcrypt hashes. |
 | Gradebook | New assignment (title, category, points, due date). Type a score, `M` for missing or `L` for late; each change saves. Grades use the class's category weights. |
 | Points | Praise / demerit buttons write `behavior_events`; totals and ranks are calculated from them. |
@@ -76,7 +76,7 @@ The full flow (sign up → setup wizard → hub → login cards → gradebook �
 
 ## Next steps
 
-- Wire the remaining hub tabs (feed, warm-ups, games, seating, planner) to tables.
+- Wire the remaining hub tabs (feed, warm-ups, games, seating) to tables.
 - Student turn-in through a `student_submit()` function.
 - Hide Student Hub tabs the teacher turned off.
 - Stripe checkout and webhooks that set `teachers.status`.
