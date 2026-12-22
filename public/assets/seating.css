@@ -1,0 +1,22 @@
+/* Omnichalk seating charts (see seating.js). Sizes are in cqw of .oc-room. */
+.oc-room{position:relative;container-type:inline-size;aspect-ratio:100/70;width:100%;border:3px solid var(--line,#141414);border-radius:16px;overflow:hidden;
+  background:var(--card,#fff) radial-gradient(circle,color-mix(in srgb,var(--line,#141414) 18%,transparent) 1px,transparent 1.2px) 0 0/2.5cqw 2.5cqw}
+.oc-item{position:absolute;transform-origin:50% 50%}
+.oc-table{position:absolute;display:grid;place-items:center;background:#E7C08E;border:.32cqw solid var(--line,#141414);border-radius:1cqw;color:#141414;font:700 1.3cqw/1 'Space Grotesk',system-ui,sans-serif}
+.oc-table.round{border-radius:50%}
+.oc-table.board{background:#1F4A3D;color:#F4EFE3;border-radius:.6cqw;box-shadow:inset 0 -.6cqw 0 #B8743C;font-family:'Chalk Accent','Kalam',cursive;font-size:1.6cqw}
+.oc-table.door{background:#fff;border-style:dashed;font-size:1.1cqw}
+.oc-seat{position:absolute;display:grid;place-items:center;padding:.2cqw;margin:0;border:.3cqw solid var(--line,#141414);border-radius:50%;background:var(--card,#fff);color:var(--ink,#141414);
+  font:700 1.25cqw/1.05 'Space Grotesk',system-ui,sans-serif;text-align:center;overflow:hidden;cursor:pointer;box-shadow:.25cqw .25cqw 0 var(--line,#141414)}
+.oc-seat.desk{border-radius:.8cqw;background:#F7E7CF;color:#141414}
+.oc-seat span{display:block;max-width:100%;overflow:hidden;word-break:break-word}
+.oc-seat:not(.on){border-style:dashed;box-shadow:none;opacity:.75}
+.oc-seat.on{background:var(--y,#F5CB2E);color:#141414;touch-action:none}
+.oc-seat.pick{outline:.5cqw solid var(--r,#F2602B);outline-offset:.2cqw}
+.oc-seat.hit{background:var(--r,#F2602B);color:#fff;transform:scale(1.12)}
+.oc-room.ro .oc-seat{cursor:default}
+.oc-room.arrange .oc-item{cursor:grab;touch-action:none}
+.oc-room.arrange .oc-seat{pointer-events:none}
+.oc-room.arrange .oc-item:hover{filter:drop-shadow(0 0 .5cqw color-mix(in srgb,var(--y,#F5CB2E) 90%,transparent))}
+.oc-room.arrange .oc-item.sel{outline:.4cqw dashed var(--r,#F2602B);outline-offset:.6cqw;border-radius:1cqw}
+@media print{.oc-room{border:1px solid #000;background:#fff}.oc-seat{box-shadow:none}}

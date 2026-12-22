@@ -151,7 +151,7 @@
   async function loadHub() {
     const s = await session();
     const uid = s.user.id;
-    const [acct, me, settings, ranks, skills, classes, rewards, schedules, links, qcats, questions, cfas] = await Promise.all([
+    const [acct, me, settings, ranks, skills, classes, rewards, schedules, links, qcats, questions, cfas, seating] = await Promise.all([
       account(),
       teacherProfile(),
       sb.from('hub_settings').select('hidden_tabs,tab_names,grading_scale,points_on,ranks_on,feed_approval,parent_reports').eq('teacher_id', uid).maybeSingle().then(check),
@@ -164,6 +164,7 @@
       sb.from('question_categories').select('id,name,sort_order').eq('teacher_id', uid).order('sort_order').order('created_at').then(check),
       sb.from('questions').select('id,category_id,type,prompt,data,sort_order').eq('teacher_id', uid).order('sort_order').order('updated_at').then(check),
       sb.from('cfas').select('id,class_id,title,given_on,state,grade,subject,course,course_file,standards').eq('teacher_id', uid).order('given_on', { nullsFirst: false }).order('created_at').then(check),
+      sb.from('seating_charts').select('class_id,layout,seats').eq('teacher_id', uid).then(check),
     ]);
     const ids = classes.map((c) => c.id);
     let enrollments = [], categories = [], assignments = [], submissions = [], points = [];
@@ -176,7 +177,7 @@
         fetchAll(() => sb.from('student_points').select('student_id,class_id,points,points_today').in('class_id', ids)),
       ]);
     }
-    return { account: acct, me, settings, ranks, rewards, schedules, links, qcats, questions, cfas, skills, classes, enrollments, categories, assignments, submissions, points };
+    return { account: acct, me, settings, ranks, rewards, schedules, links, qcats, questions, cfas, seating, skills, classes, enrollments, categories, assignments, submissions, points };
   }
 
   // v: number = graded score, 'late', null = missing, '' = not graded yet
@@ -311,6 +312,12 @@
     check(await sb.from('questions').delete().eq('id', id));
   }
 
+  // Seating charts: one row per class (layout and seats are described in /assets/seating.js).
+  async function saveSeating(classId, layout, seats) {
+    const uid = (await session()).user.id;
+    return check(await sb.from('seating_charts').upsert({ teacher_id: uid, class_id: classId, layout, seats, updated_at: new Date().toISOString() }, { onConflict: 'class_id' }));
+  }
+
   // CFAs and the standards they measure.
   async function saveCfa(c) {
     const uid = (await session()).user.id;
@@ -383,7 +390,7 @@
     live, sb, friendly,
     session, signUp, signIn, google, providers, resetPassword, updatePassword, signOut,
     account, requireTeacher, requireOwner, teacherProfile, saveSetup,
-    loadHub, saveScore, addAssignment, addStudents, removeStudent, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken, saveQCategory, deleteQCategory, saveQuestion, deleteQuestion, saveCfa, deleteCfa, googleApi,
+    loadHub, saveScore, addAssignment, addStudents, removeStudent, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken, saveQCategory, deleteQCategory, saveQuestion, deleteQuestion, saveCfa, deleteCfa, saveSeating, googleApi,
     studentToken, studentSignIn, studentMe, studentSignOut,
   };
 })();
