@@ -406,6 +406,12 @@
     const { data, error } = await c.rpc('student_me');
     if (error) throw new Error(friendly(error));
     if (!data) sessionStorage.removeItem(STUDENT_KEY);   // expired, removed, or teacher paused
+    else {   // the student's own seat number from the teacher's seating chart, if they have one
+      const seat = await c.rpc('student_seat').then(r => r.data, () => null);
+      data.seat = seat && seat.seat ? seat.seat : null;
+      data.seatKey = seat && seat.seat_key || null;
+      data.room = seat && seat.room || null;   // tables only, no classmates
+    }
     return data;
   }
 

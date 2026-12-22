@@ -38,6 +38,11 @@ insert into cfas (teacher_id, title, state, grade, subject, course, course_file,
 select 'teacher saves a CTE CFA (Design, Visual, and Media Arts):', max(course) from cfas where subject = 'cte';
 insert into seating_charts (teacher_id, class_id, layout, seats) select '11111111-1111-1111-1111-111111111111', id, '{"items":[{"id":"t1","kind":"round","x":50,"y":35,"r":0,"n":6}]}', '{}' from classes limit 1;
 select 'teacher saves a seating chart (1 item):', jsonb_array_length(layout->'items') from seating_charts;
+insert into seating_charts (teacher_id, class_id, layout, seats)
+  select '11111111-1111-1111-1111-111111111111', e.class_id, '{"items":[{"id":"b1","kind":"board","x":50,"y":3,"n":4},{"id":"d1","kind":"desk","x":10,"y":20},{"id":"t1","kind":"round","x":50,"y":35,"n":6}]}',
+    jsonb_build_object('t1.2', st.id::text, 'd1.0', (select s2.id::text from students s2 where s2.first_name = 'Mateo' limit 1))
+  from students st join enrollments e on e.student_id = st.id where st.last_name = 'Brown' limit 1
+  on conflict (class_id) do update set layout = excluded.layout, seats = excluded.seats;
 select 'teacher edits a reward (Homework pass!):', title from rewards where points=200;
 -- student sign-in as anon
 reset role; set role anon; reset request.jwt.claim.sub;
@@ -52,6 +57,8 @@ select 'student reading teachers (permission denied):'; select count(*) from tea
 select 'student sees points rows (1):', count(*) from student_points;
 select 'student_me:', student_me()->'student'->>'first_name', student_me()->>'points', jsonb_array_length(student_me()->'work'), student_me()->'teacher'->>'call_me';
 select 'student_me rewards (3, Homework pass!):', jsonb_array_length(student_me()->'rewards'), student_me()->'rewards'->1->>1;
+select 'student_seat (4 of 7, t1.2, 3 items, no seats key):', student_seat()->>'seat', student_seat()->>'seats', student_seat()->>'seat_key', jsonb_array_length(student_seat()->'room'->'items'), student_seat()->'room' ? 'seats';
+select 'student cannot read the seating chart (permission denied):'; select seats from seating_charts;
 select 'student reading rewards (permission denied):'; select count(*) from rewards;
 select 'student reading bell schedules (permission denied):'; select count(*) from bell_schedules;
 select 'student reading resource links (permission denied):'; select count(*) from teacher_links;
