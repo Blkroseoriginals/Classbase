@@ -15,7 +15,10 @@
   // service_role key here.
   "vars": {
     "SUPABASE_URL": "https://igiahktsigonoixgtqqu.supabase.co",
-    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_mylnkSOiRjZ5pi0228JMbg_DoeLE5xI"
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_mylnkSOiRjZ5pi0228JMbg_DoeLE5xI",
+    // Google OAuth client for /api/google/* (public). Its secret, GOOGLE_CLIENT_SECRET,
+    // is stored in Cloudflare only.
+    "GOOGLE_CLIENT_ID": "370511456325-0s9ahtt3kc6d5oo1a1lo9g1amrrkoal6.apps.googleusercontent.com"
   },
   "assets": {
     "directory": "./public",
