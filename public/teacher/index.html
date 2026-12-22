@@ -414,7 +414,6 @@ insights:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
 billing:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>'
 };
 Object.assign(I,{
-requests:'<circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6 7-6M17 14v6M14 17h6"/>',
 sotm:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>',
 active:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
 warmups:'<path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/>',
@@ -435,7 +434,7 @@ sitepages:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 2
 });
 const NAV=[
 ['Daily',[['today','Today Studio'],['active','Active Classroom'],['warmups','Warm ups'],['todo','To Do List']]],
-['Students',[['students','Roster'],['studentview','Student View'],['requests','Account Requests'],['seating','Seating Charts']]],
+['Students',[['students','Roster'],['studentview','Student View'],['seating','Seating Charts']]],
 ['Grades',[['grades','Grades'],['submissions','Assignment Submissions'],['cfas','CFAs'],['insights','Strengths & Weaknesses']]],
 ['Behavior',[['behavior','Praises / Demerits'],['sotm','Student of the Month'],['gamification','Gamification']]],
 ['Play & share',[['games','Arcade'],['qbank','Question Bank'],['feed','Class feed']]],
@@ -584,7 +583,7 @@ return `<div class="head"><div><h1>Good morning, <span class="serif">${esc(ME.ca
 <div class="box pad" style="margin-top:22px"><div class="sec"><h2>Today's plan</h2><a class="chip" href="#planner">Course Planner</a></div><div class="acts">${LIVE?(dueOn(new Date()).map(planEv).join('')||'<p>Nothing due today for this class.</p>'):WEEK[3][1].map(e=>`<span class="ev" style="background:${e[1]}">${esc(e[0])}</span>`).join('')+'<span class="ev" style="background:var(--card);color:var(--ink)">Seating: groups of 4</span>'}</div></div>`};
 
 V.students=()=>`<div class="head"><div><h1>Roster</h1><p>Students join with the class code and their PIN. No student email needed.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><span class="sticker">Class code: ${per().code||state.p.toUpperCase()+'-KX7Q'}</span>${LIVE?'<button class="btn b" id="cards">Login cards</button>':''}<button class="btn y" id="addSt">Add students</button></div></div>
-${LIVE?(DB[state.p].length?'':'<div class="box pad" style="margin-bottom:22px"><h2>No students yet</h2><p>Click Add students to paste your roster. Then print login cards so each student gets a PIN.</p></div>'):`<div class="box pad" style="margin-bottom:22px;background:var(--l);color:var(--k)"><div class="sec" style="margin:0"><div><h2>2 join requests</h2><div>Students who typed your class code and are waiting for you.</div></div><div style="display:flex;gap:8px"><button class="btn sm m" id="appr">Approve both</button><button class="btn sm">Review</button></div></div></div>`}
+${LIVE?(DB[state.p].length?'':'<div class="box pad" style="margin-bottom:22px"><h2>No students yet</h2><p>Click Add students to paste your roster. Then print login cards so each student gets a PIN.</p></div>'):''}
 <div class="sec" style="margin:0 0 10px;justify-content:flex-start;gap:10px"><label class="f" style="display:flex;gap:8px;align-items:center;margin:0">Sort by<select id="rSort" class="sel" style="width:auto">${Object.entries(RSORT).map(([k,v])=>`<option value="${k}" ${k===(state.rsort||'az')?'selected':''}>${v}</option>`).join('')}</select></label></div><div class="box scroll"><table><thead><tr><th>Student</th><th>Seat</th><th>Grade</th><th>Missing</th><th>Points</th><th>Rank</th><th>PIN</th><th></th></tr></thead><tbody>${(()=>{const seat=seatNums();return rosterSorted(seat).map(s=>{const g=pct(s);return `<tr><td><span style="display:flex;gap:10px;align-items:center">${avatar(s)}<b>${esc(s.name)}</b></span></td><td>${seat[s.id]?`<span class="chip">${seat[s.id]}</span>`:'—'}</td><td class="grade">${hasG(s)?`${letter(g)} <small>${g.toFixed(0)}%</small>`:'—'}</td><td>${missingCount(s)?`<span class="chip" style="background:var(--p);color:var(--k)">${missingCount(s)}</span>`:'—'}</td><td><b>${s.pts}</b></td><td>${rank(s.pts)}</td><td>${LIVE?(s.pin?'Set':'<span class="chip" style="background:var(--y);color:var(--k)">Not set</span>')+` <button class="btn sm" data-pin="${s.id}">New PIN</button>`:'••••'}</td><td><button class="btn sm" data-prof="${s.id}">Profile</button></td></tr>`}).join('')})()}</tbody></table></div>`;
 // Roster sorting. Seat numbers come from the class's seating chart (1, 2, 3 in layout order, as drawn there).
 const RSORT={az:'Name, A to Z',za:'Name, Z to A',seat:'Seat number',ghi:'Grade, highest first',glo:'Grade, lowest first',rhi:'Rank, highest first',rlo:'Rank, lowest first',mhi:'Most missing work',mlo:'Least missing work'};
@@ -766,7 +765,6 @@ function showPins(rows){if(!rows.length){toast('Everyone already has a PIN');ret
 modal(`<h2>New PINs for ${esc(p.name)}</h2><p>These won\u2019t be shown again. Print the cards or copy the list now.</p><div id="pinCards" style="max-height:50vh;overflow:auto;margin-top:10px">${rows.map(r=>`<div class="c box pad" style="margin:6px 0"><div>${esc(r.first_name)} ${esc(r.last_name)}</div><div>Go to <b>${esc(location.host)}/login.html</b> · I'm a student</div><div>Class code <b>${esc(p.code)}</b> · PIN <b>${esc(r.pin)}</b></div></div>`).join('')}</div><div style="display:flex;gap:10px;margin-top:12px"><button class="btn y" id="printCards">Print cards</button><button class="btn" id="copyPins">Copy list</button></div>`);reloadLive()}
 
 /* ---- remaining tabs from Mr. Farias' Hub ---- */
-const REQ=[{n:'Jordan P.',p:'p1',via:'Class code',when:'10 min ago'},{n:'Riley S.',p:'p1',via:'Class code',when:'1 h ago'},{n:'Sam T.',p:'p4',via:'Google sign-in',when:'Yesterday'},{n:'Alex M.',p:'p6',via:'Class code',when:'Yesterday'}];
 const TODO=[['Grade 5 type posters',false,'Today'],['Print Student of the Month certificate',false,'Fri'],['Upload Monday warm-up slides',true,'Done'],["Email Liam D.'s family about missing work",false,'Today'],['Order more sketchbooks',false,'Next week']];
 // Resources: links to the other tools a teacher uses outside Omnichalk.
 if(!LIVE)LINKS.push({title:'Kahoot!',url:'https://kahoot.com',cat:'Games & quizzes'},{title:'Quizlet',url:'https://quizlet.com',cat:'Practice'},{title:'Canva',url:'https://www.canva.com',cat:'Slides & design'});
@@ -787,10 +785,6 @@ let NG=null,HOST=null,hostT=null;
 const STD=['Elements of design','Typography','Color theory','Software skills','Critique'];
 const lvl=v=>v>=3.5?['Exceeds','var(--m)']:v>=2.5?['Meets','#9ED8FF']:v>=1.5?['Approaching','var(--y)']:['Not yet','var(--p)'];
 const pad=(n)=>String(n).padStart(2,'0');
-
-V.requests=()=>`<div class="head"><div><h1>Account Requests</h1><p>Students who typed a class code or signed in with Google wait here until you approve them.</p></div><button class="btn m" id="apprAll">Approve all</button></div>
-<div class="box">${REQ.length?REQ.map((r,i)=>`<div class="li" style="padding:14px 18px">${avatar({name:r.n,col:COLS[i%6]})}<div class="nm">${esc(r.n)}<div class="sub">${PERIODS.find(p=>p.id===r.p).name} · ${esc(r.via)} · ${esc(r.when)}</div></div><button class="btn sm m" data-rq="${i}">Approve</button><button class="btn sm" data-rd="${i}">Decline</button></div>`).join(''):'<p class="pad">No requests waiting. Share your class code to add students.</p>'}</div>
-<div class="grid g2" style="margin-top:22px">${PERIODS.map(p=>`<div class="box pad"><div class="sec" style="margin:0"><div><h3>${p.name}</h3><div class="sub">${esc(p.course)}</div></div><span class="sticker">${p.id.toUpperCase()}-KX7Q</span></div></div>`).join('')}</div>`;
 
 V.sotm=()=>{const top=[...DB[state.p]].sort((a,b)=>b.pts-a.pts).slice(0,5);return `<div class="head"><div><h1>Student of the <span class="serif">Month</span></h1><p>December shortlist for ${esc(per().name)}, ranked by positive points. Pick one to announce.</p></div></div>
 <div class="grid g21"><div class="box pad"><h2>Shortlist</h2><div class="list" style="margin-top:8px">${top.map((s,i)=>`<div class="li">${avatar(s)}<div class="nm">${esc(s.name)}<div class="sub">${s.pts} points · ${rank(s.pts)}</div></div><button class="btn sm ${i?'':'y'}" data-win="${s.id}">Choose</button></div>`).join('')}</div></div>
@@ -1028,7 +1022,7 @@ V.sitepages=()=>`<div class="head"><div><h1>Site Pages</h1><p>Change the heading
 /* ---- My tabs: each teacher picks the features they use ---- */
 const LOCK=new Set(['today','students','grades','features','billing']);
 const LINK={behavior:'Points on Home and Profile',warmups:'Warm ups',games:'Arcade (join live games)',qbank:'Arcade',feed:'Feed',calendar:'Calendar',resources:'Resources',active:'Slide decks',gamification:'Profile ranks and badges',submissions:'Classwork',cfas:'My CFAs on Home',sitepages:'Page headings'};
-const PRESETS={Everything:[],Essentials:['active','warmups','todo','requests','submissions','cfas','insights','sotm','gamification','games','qbank','calendar','subplans','subs','school','resources','google','sitepages'],'Behavior and games':['submissions','cfas','insights','subplans','subs','school','resources','google','sitepages','planner'],'Grades and data':['active','sotm','gamification','games','qbank','feed','sitepages','resources']};
+const PRESETS={Everything:[],Essentials:['active','warmups','todo','submissions','cfas','insights','sotm','gamification','games','qbank','calendar','subplans','subs','school','resources','google','sitepages'],'Behavior and games':['submissions','cfas','insights','subplans','subs','school','resources','google','sitepages','planner'],'Grades and data':['active','sotm','gamification','games','qbank','feed','sitepages','resources']};
 let HID=new Set(),NAMES={};
 try{HID=new Set(JSON.parse(localStorage.getItem('cb-hidden')||'[]'));NAMES=JSON.parse(localStorage.getItem('cb-names')||'{}')}catch{}
 if(LIVE){HID=new Set((LIVE.settings&&LIVE.settings.hidden_tabs)||[]);NAMES=(LIVE.settings&&LIVE.settings.tab_names)||{}}
@@ -1169,7 +1163,6 @@ if(d.pin){const s=DB[state.p].find(x=>x.id===d.pin);if(!confirm('Give '+s.name+'
 if(t.id==='printCards'){const w=window.open('','_blank');if(!w){toast('Allow pop-ups to print, or use Copy');return}w.document.write('<title>Login cards</title><style>body{font-family:system-ui;margin:20px}.c{display:inline-block;width:30%;margin:1%;padding:14px;border:2px dashed #333;border-radius:10px;vertical-align:top}b{font-size:20px}</style>'+$('pinCards').innerHTML);w.document.close();w.print();return}
 if(t.id==='copyPins'){navigator.clipboard?.writeText(PINS_TXT).then(()=>toast('Copied'),()=>toast('Copy was blocked here'));return}
 if(t.id==='newA'||t.id==='addSt'||t.id==='newQ'||t.id==='addEv'){const ttl={newA:'New assignment',addSt:'Add students',newQ:'New question',addEv:'Add to week'}[t.id];modal(`<h2>${ttl}</h2><p>${t.id==='addSt'?'Paste names, one per line, or import a CSV or Google Classroom roster. Each student gets a 4-digit PIN.':'In the real hub this opens the full form.'}</p>${t.id==='addSt'?'<textarea placeholder="Ava B.\nMateo R."></textarea>':''}`)}
-if(t.id==='appr'){t.closest('.box').remove();toast('2 students added to '+per().name)}
 if(d.prof){const s=DB[state.p].find(x=>x.id===d.prof);modal(`<div style="display:flex;gap:14px;align-items:center">${avatar(s)}<div><h2>${esc(s.name)}</h2><div>${rank(s.pts)} · ${s.pts} points</div></div></div><div class="list" style="margin-top:14px">${ASSIGN.map((a,i)=>`<div class="li"><span class="nm">${esc(a.t)}</span><b>${s.scores[i]===null?'Missing':s.scores[i]==='late'?'Late':s.scores[i]===''?'Not graded':s.scores[i]+'/'+a.max}</b></div>`).join('')}</div><div class="acts" style="margin-top:14px"><a class="btn sm y" href="#studentview" data-close data-sv="${s.id}">Student View &amp; report</a></div>`)}
 if(d.sv)state.sv=d.sv;
 if(d.svmode){svMode=d.svmode;render()}
@@ -1177,9 +1170,6 @@ if(d.svstep){const r=[...DB[state.p]].sort((a,b)=>a.name.localeCompare(b.name));
 if(t.id==='svPdf')svPdf();
 if(t.id==='svPrint'){try{window.print()}catch{}setTimeout(()=>toast('If no print window opened, use Download PDF and print that'),400)}
 if(d.preset){HID=new Set(PRESETS[d.preset]);saveTabs();render();toast(d.preset+' preset applied')}
-if(t.id==='apprAll'){const n=REQ.length;REQ.length=0;render();toast(n+' students approved')}
-if(d.rq){const r=REQ.splice(+d.rq,1)[0];render();toast(r.n+' added to '+PERIODS.find(p=>p.id===r.p).name)}
-if(d.rd){REQ.splice(+d.rd,1);render();toast('Request declined')}
 if(d.win){const s=DB[state.p].find(x=>x.id===d.win);modal(`<span class="sticker">Student of the Month</span><div style="display:flex;gap:14px;align-items:center;margin-top:18px">${avatar(s)}<div style="font-family:'Papernotes';font-size:30px">${esc(s.name)}</div></div><p>Badge added, feed post drafted and certificate ready to print.</p>`)}
 if(t.id==='roll'){$('die').textContent=1+Math.floor(Math.random()*6)}
 if(t.id==='rsBtn'){const r=DB[state.p];$('rs').textContent=r[Math.floor(Math.random()*r.length)].name}
