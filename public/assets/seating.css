@@ -9,6 +9,9 @@
 .oc-seat{position:absolute;display:grid;place-items:center;padding:.2cqw;margin:0;border:.3cqw solid var(--line,#141414);border-radius:50%;background:var(--card,#fff);color:var(--ink,#141414);
   font:700 1.25cqw/1.05 'Space Grotesk',system-ui,sans-serif;text-align:center;overflow:hidden;cursor:pointer;box-shadow:.25cqw .25cqw 0 var(--line,#141414)}
 .oc-seat.desk{border-radius:.8cqw;background:#F7E7CF;color:#141414}
+.oc-seat{overflow:visible}
+.oc-num{position:absolute;top:-.7cqw;left:-.7cqw;min-width:2.1cqw;height:2.1cqw;padding:0 .3cqw;border-radius:1.05cqw;background:var(--g,#0F3D33);color:#fff;font:700 1.15cqw/2.1cqw 'Space Grotesk',system-ui,sans-serif;text-align:center;box-shadow:0 0 0 .2cqw var(--card,#fff);pointer-events:none;z-index:1}
+.oc-seat.desk .oc-num{top:-.6cqw;left:-.6cqw}
 .oc-seat span{display:block;max-width:100%;overflow:hidden;word-break:break-word}
 .oc-seat:not(.on){border-style:dashed;box-shadow:none;opacity:.75}
 .oc-seat.on{background:var(--y,#F5CB2E);color:#141414;touch-action:none}

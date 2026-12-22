@@ -8,7 +8,7 @@
      kind: round | square | rect | desk | row | teacher | door | board
    seats = { "<itemId>.<seatIndex>": "<student id>" }
 
-   roomHTML(layout, seats, namesById, opts) returns the room's HTML. Put it inside an element
+   roomHTML(layout, seats, namesById, opts) returns the room's HTML. Seats show numbers 1, 2, 3 in layout order. Put it inside an element
    with a width: everything is sized in container-query units (cqw) of the .oc-room element.
    opts: { readOnly, selected (item id), pick (seat key), arrange (bool) } */
 (function () {
@@ -108,7 +108,7 @@
   const short = name => { const p = String(name || '').trim().split(/\s+/); return p.length > 1 ? p[0] + ' ' + p[p.length - 1][0] + '.' : p[0] || ''; };
   const u = v => (Math.round(v * 100) / 100) + 'cqw';
 
-  function itemHTML(it, seats, names, opts) {
+  function itemHTML(it, seats, names, opts, first) {
     const g = geom(it), r = it.r || 0;
     const tables = g.tables.map(t => `<div class="oc-table${t.round ? ' round' : ''}${t.cls ? ' ' + t.cls : ''}" style="left:${u(t.x)};top:${u(t.y)};width:${u(t.w)};height:${u(t.h)}">${t.label ? `<span style="transform:rotate(${-r}deg)">${t.label}</span>` : ''}</div>`).join('');
     const ss = g.seats.map((s, i) => {
@@ -116,14 +116,15 @@
       const w = s.desk ? 7.2 : SEAT, h = s.desk ? 5.4 : SEAT;
       const cls = 'oc-seat' + (s.desk ? ' desk' : '') + (sid ? ' on' : '') + (opts.pick === k ? ' pick' : '');
       const tag = opts.readOnly ? 'div' : 'button';
-      return `<${tag} ${tag === 'button' ? 'type="button" ' : ''}class="${cls}" data-seatk="${k}" style="left:${u(s.x - w / 2)};top:${u(s.y - h / 2)};width:${u(w)};height:${u(h)}" ${nm ? `title="${esc(nm)}"` : ''} aria-label="${nm ? esc(nm) : 'Empty seat'}"><span style="transform:rotate(${-r}deg)">${esc(short(nm))}</span></${tag}>`;
+      return `<${tag} ${tag === 'button' ? 'type="button" ' : ''}class="${cls}" data-seatk="${k}" style="left:${u(s.x - w / 2)};top:${u(s.y - h / 2)};width:${u(w)};height:${u(h)}" ${nm ? `title="${esc(nm)}"` : ''} aria-label="Seat ${first + i}${nm ? ': ' + esc(nm) : ', empty'}"><b class="oc-num">${first + i}</b><span style="transform:rotate(${-r}deg)">${esc(short(nm))}</span></${tag}>`;
     }).join('');
     return `<div class="oc-item k-${it.kind}${opts.selected === it.id ? ' sel' : ''}" data-it="${esc(it.id)}" style="left:${u(it.x - g.w / 2)};top:${u(it.y - g.h / 2)};width:${u(g.w)};height:${u(g.h)};transform:rotate(${r}deg)">${tables}${ss}</div>`;
   }
 
   function roomHTML(layout, seats, names, opts = {}) {
     const items = (layout && layout.items) || [];
-    return `<div class="oc-room${opts.arrange ? ' arrange' : ''}${opts.readOnly ? ' ro' : ''}" id="${opts.id || ''}">${items.map(it => itemHTML(it, seats || {}, names || {}, opts)).join('')}</div>`;
+    let n = 1; // seats are numbered 1, 2, 3 in layout order, the same order as seatKeys()
+    return `<div class="oc-room${opts.arrange ? ' arrange' : ''}${opts.readOnly ? ' ro' : ''}" id="${opts.id || ''}">${items.map(it => { const h = itemHTML(it, seats || {}, names || {}, opts, n); n += seatsOf(it); return h; }).join('')}</div>`;
   }
 
   // Move an item's element without redrawing the room (used while dragging).
