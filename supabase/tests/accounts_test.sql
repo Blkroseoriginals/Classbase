@@ -32,6 +32,8 @@ select 'teacher saves a resource link (1):', count(*) from teacher_links;
 insert into teacher_links (teacher_id, title, url) values ('11111111-1111-1111-1111-111111111111', 'Bad', 'javascript:alert(1)');
 select 'non-web link refused, still (1):', count(*) from teacher_links;
 update rewards set title='Homework pass!' where points=200;
+insert into cfas (teacher_id, title, state, grade, subject, standards) values ('11111111-1111-1111-1111-111111111111', 'Unit 3: Fractions', 'California', '5', 'math', '[{"c":"5.NF.A.1","t":"Add and subtract fractions"}]');
+select 'teacher saves a CFA with standards (1, 5.NF.A.1):', count(*), max(standards->0->>'c') from cfas;
 select 'teacher edits a reward (Homework pass!):', title from rewards where points=200;
 -- student sign-in as anon
 reset role; set role anon; reset request.jwt.claim.sub;
@@ -50,6 +52,7 @@ select 'student reading rewards (permission denied):'; select count(*) from rewa
 select 'student reading bell schedules (permission denied):'; select count(*) from bell_schedules;
 select 'student reading resource links (permission denied):'; select count(*) from teacher_links;
 select 'student reading questions (permission denied):'; select count(*) from questions;
+select 'student reading CFAs (permission denied):'; select count(*) from cfas;
 insert into behavior_events (class_id, student_id, points) select class_id, student_id, 100 from enrollments limit 1;
 update submissions set score=50;
 select 'student cannot write: max score still (30):', max(score) from submissions;
