@@ -1,0 +1,6 @@
+State academic standards in this folder come from the Learning Commons Knowledge Graph
+(https://learningcommons.org), version 1.18.0, under the CC BY 4.0 license
+(https://creativecommons.org/licenses/by/4.0/). Each state's standards are provided by that
+state's department or board of education, as credited in the Knowledge Graph.
+Rebuilt with scripts/build-standards.py: one file per state and subject, with
+groups (domain › cluster) and items [code, text, grades, group index, is-sub-item].
