@@ -156,3 +156,19 @@ reset role; set role authenticated;
 select revoke_sub_pass((select (j->>'id')::uuid from later));
 reset role; set role anon;
 select 'turned off (off):', sub_view(t)->>'error' from renewed;
+-- Course Planner sections (the second teacher was made the owner above, so make them an ordinary teacher first)
+reset role; alter table teachers disable trigger user; update teachers set role = 'teacher' where id = '22222222-2222-2222-2222-222222222222'; alter table teachers enable trigger user; set role authenticated; set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111'; select set_config('request.headers', '', false) is not null;
+insert into course_sections (class_id, name) select id, 'Unit 1' from classes where join_code = 'ABC234';
+insert into assignments (class_id, section_id, title, published) select s.class_id, s.id, 'Saved for later', false from course_sections s;
+select 'teacher saves a section and an assignment in it (1, 1):', (select count(*) from course_sections), (select count(*) from assignments where section_id is not null);
+insert into assignments (class_id, section_id, title) select c.id, s.id, 'Wrong class' from classes c, course_sections s where c.join_code = 'ZZZ999';  -- error: foreign key
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+select 'someone else sees no sections (0):', count(*) from course_sections;
+insert into course_sections (class_id, name) select class_id, 'Not mine' from sp;  -- error: row-level security
+reset role; reset request.jwt.claim.sub; set role anon;
+select set_config('request.headers', json_build_object('x-student-token', student_sign_in('ABC234','Mateo', (select pin from pins where first_name='Mateo'))->>'token')::text, false) is not null as mateo_signed_in;
+select 'student does not see saved-for-later work (0, f):', (select count(*) from assignments where title = 'Saved for later'), student_me()::text like '%Saved for later%';
+select count(*) from course_sections;  -- error: permission denied
+reset role; set role authenticated; set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+delete from course_sections;
+select 'deleting a section keeps its assignments (1, 0):', count(*), count(section_id) from assignments where title = 'Saved for later';
