@@ -387,3 +387,22 @@ a.contact-card:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--i
 .contact-done h2{margin-top:18px}
 @media (max-width:900px){.contact-hero .contact-top,.contact-grid{grid-template-columns:1fr}.contact-chalke{max-width:240px}}
 @media (max-width:560px){.row2{grid-template-columns:1fr}}
+
+/* Privacy and terms pages */
+.legal-hero .wrap{max-width:820px;padding:56px 0 48px}
+.legal-hero h1{font-size:clamp(42px,6vw,76px);margin:14px 0 16px}
+.legal-hero p{max-width:640px;font-size:18px;line-height:1.55;color:#D8E3DA}
+.legal-hero p.small{font-size:15px;margin-top:14px}
+.legal{max-width:820px;padding:44px 0 88px;font-size:17px;line-height:1.65}
+.legal h2{font-size:clamp(24px,2.6vw,30px);line-height:1.2;margin:44px 0 12px}
+.legal h3{font-size:19px;margin:22px 0 8px}
+.legal p,.legal ul{margin:0 0 14px}
+.legal ul{padding-left:22px;list-style:disc}
+.legal li{margin-bottom:8px}
+.legal-short{background:var(--mint);padding:26px 28px}
+.legal-short h2{margin-top:0}
+.legal-short ul{margin-bottom:0}
+.legal-table{overflow-x:auto;margin:0 0 16px}
+.legal-table table{width:100%;min-width:560px;border-collapse:collapse;background:#fff;font-size:15.5px;line-height:1.5}
+.legal-table th,.legal-table td{border:2px solid var(--ink);padding:10px 12px;text-align:left;vertical-align:top}
+.legal-table th{background:var(--yellow)}

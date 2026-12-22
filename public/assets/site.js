@@ -49,7 +49,7 @@
             <p style="margin-top:16px;max-width:320px;opacity:.8">Every teaching tool on one platform, for teachers who'd rather be teaching. Made by a teacher, for teachers.</p></div>
           <div><h5>Product</h5><ul><li><a href="features.html">Teacher Hub</a></li><li><a href="students.html">Student Hub</a></li><li><a href="games.html">Games library</a></li><li><a href="pricing.html">Pricing</a></li></ul></div>
           <div><h5>Get started</h5><ul><li><a href="signup.html">Start free trial</a></li><li><a href="login.html">Teacher log in</a></li><li><a href="login.html?role=student">Student log in</a></li><li><a href="pricing.html#faq">FAQ</a></li></ul></div>
-          <div><h5>Help</h5><ul><li><a href="#">Help center</a></li><li><a href="#">Privacy &amp; student safety</a></li><li><a href="#">Terms</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+          <div><h5>Help</h5><ul><li><a href="#">Help center</a></li><li><a href="privacy.html">Privacy &amp; student safety</a></li><li><a href="terms.html">Terms</a></li><li><a href="contact.html">Contact</a></li></ul></div>
         </div>
         <div class="fbottom"><span>© ${new Date().getFullYear()} Omnichalk. All rights reserved.</span><span>Made with ☕ and a red pen.</span></div>
       </div>`;
