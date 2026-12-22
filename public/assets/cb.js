@@ -163,7 +163,7 @@
       sb.from('teacher_links').select('id,title,url,category,sort_order').eq('teacher_id', uid).order('sort_order').then(check),
       sb.from('question_categories').select('id,name,sort_order').eq('teacher_id', uid).order('sort_order').order('created_at').then(check),
       sb.from('questions').select('id,category_id,type,prompt,data,sort_order').eq('teacher_id', uid).order('sort_order').order('updated_at').then(check),
-      sb.from('cfas').select('id,class_id,title,given_on,state,grade,subject,standards').eq('teacher_id', uid).order('given_on', { nullsFirst: false }).order('created_at').then(check),
+      sb.from('cfas').select('id,class_id,title,given_on,state,grade,subject,course,course_file,standards').eq('teacher_id', uid).order('given_on', { nullsFirst: false }).order('created_at').then(check),
     ]);
     const ids = classes.map((c) => c.id);
     let enrollments = [], categories = [], assignments = [], submissions = [], points = [];
@@ -310,7 +310,7 @@
   // CFAs and the standards they measure.
   async function saveCfa(c) {
     const uid = (await session()).user.id;
-    const row = { ...(c.id ? { id: c.id } : {}), teacher_id: uid, class_id: c.cls || null, title: c.title, given_on: c.date || null, state: c.state, grade: c.grade, subject: c.subject, standards: c.standards };
+    const row = { ...(c.id ? { id: c.id } : {}), teacher_id: uid, class_id: c.cls || null, title: c.title, given_on: c.date || null, state: c.state, grade: c.grade, subject: c.subject, course: c.course || '', course_file: c.courseFile || '', standards: c.standards };
     return check(await sb.from('cfas').upsert(row).select('id').single());
   }
   async function deleteCfa(id) {

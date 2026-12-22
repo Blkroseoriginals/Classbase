@@ -34,6 +34,8 @@ select 'non-web link refused, still (1):', count(*) from teacher_links;
 update rewards set title='Homework pass!' where points=200;
 insert into cfas (teacher_id, title, state, grade, subject, standards) values ('11111111-1111-1111-1111-111111111111', 'Unit 3: Fractions', 'California', '5', 'math', '[{"c":"5.NF.A.1","t":"Add and subtract fractions"}]');
 select 'teacher saves a CFA with standards (1, 5.NF.A.1):', count(*), max(standards->0->>'c') from cfas;
+insert into cfas (teacher_id, title, state, grade, subject, course, course_file, standards) values ('11111111-1111-1111-1111-111111111111', 'Brand project', 'California', '10', 'cte', 'Design, Visual, and Media Arts', 'design-visual-and-media-arts-abc123', '[{"c":"A1.1","t":"Use digital tools"}]');
+select 'teacher saves a CTE CFA (Design, Visual, and Media Arts):', max(course) from cfas where subject = 'cte';
 select 'teacher edits a reward (Homework pass!):', title from rewards where points=200;
 -- student sign-in as anon
 reset role; set role anon; reset request.jwt.claim.sub;
