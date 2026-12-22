@@ -151,7 +151,7 @@
   async function loadHub() {
     const s = await session();
     const uid = s.user.id;
-    const [acct, me, settings, ranks, skills, classes, rewards] = await Promise.all([
+    const [acct, me, settings, ranks, skills, classes, rewards, schedules, links] = await Promise.all([
       account(),
       teacherProfile(),
       sb.from('hub_settings').select('hidden_tabs,tab_names,grading_scale,points_on,ranks_on,feed_approval,parent_reports').eq('teacher_id', uid).maybeSingle().then(check),
@@ -159,6 +159,8 @@
       sb.from('behavior_skills').select('id,name,points,sort_order').eq('teacher_id', uid).order('sort_order').then(check),
       sb.from('classes').select('id,name,course,join_code,sort_order,start_time,end_time').eq('teacher_id', uid).is('archived_at', null).order('sort_order').then(check),
       sb.from('rewards').select('id,points,title,sort_order').eq('teacher_id', uid).order('points').order('sort_order').then(check),
+      sb.from('bell_schedules').select('id,name,is_main,weekdays,dates,off_dates,blocks,sort_order').eq('teacher_id', uid).order('sort_order').then(check),
+      sb.from('teacher_links').select('id,title,url,category,sort_order').eq('teacher_id', uid).order('sort_order').then(check),
     ]);
     const ids = classes.map((c) => c.id);
     let enrollments = [], categories = [], assignments = [], submissions = [], points = [];
@@ -171,7 +173,7 @@
         fetchAll(() => sb.from('student_points').select('student_id,class_id,points,points_today').in('class_id', ids)),
       ]);
     }
-    return { account: acct, me, settings, ranks, rewards, skills, classes, enrollments, categories, assignments, submissions, points };
+    return { account: acct, me, settings, ranks, rewards, schedules, links, skills, classes, enrollments, categories, assignments, submissions, points };
   }
 
   // v: number = graded score, 'late', null = missing, '' = not graded yet (row removed)
@@ -236,6 +238,44 @@
     return add.length ? check(await sb.from('rewards').insert(add).select('id,points,title,sort_order')) : [];
   }
 
+  // schedules: [{ id?, name, main, days: [weekday 0-6], dates: ['YYYY-MM-DD'], blocks: [[label, start, end, what]] }].
+  // Saves the whole list like saveRewards and returns the rows it added, with their new ids.
+  async function saveSchedules(list) {
+    const uid = (await session()).user.id;
+    const keep = list.filter((x) => x.id).map((x) => x.id);
+    let del = sb.from('bell_schedules').delete().eq('teacher_id', uid);
+    if (keep.length) del = del.not('id', 'in', `(${keep.join(',')})`);
+    check(await del);
+    const rows = list.map((x, i) => ({
+      ...(x.id ? { id: x.id } : {}), teacher_id: uid, name: x.name, is_main: !!x.main, weekdays: x.days, dates: x.dates, off_dates: x.main ? (x.off || []) : [],
+      blocks: x.blocks.map((b) => ({ label: b[0], start: b[1], end: b[2], what: b[3] })), sort_order: i + 1,
+    }));
+    const upd = rows.filter((r) => r.id), add = rows.filter((r) => !r.id);
+    if (upd.length) check(await sb.from('bell_schedules').upsert(upd));
+    return add.length ? check(await sb.from('bell_schedules').insert(add).select('id,name')) : [];
+  }
+
+  // Resources: the teacher's links to outside tools. Same save pattern as schedules.
+  async function saveLinks(list) {
+    const uid = (await session()).user.id;
+    const keep = list.filter((x) => x.id).map((x) => x.id);
+    let del = sb.from('teacher_links').delete().eq('teacher_id', uid);
+    if (keep.length) del = del.not('id', 'in', `(${keep.join(',')})`);
+    check(await del);
+    const rows = list.map((x, i) => ({
+      ...(x.id ? { id: x.id } : {}), teacher_id: uid, title: x.title, url: x.url, category: x.cat || '', sort_order: i + 1,
+    }));
+    const upd = rows.filter((r) => r.id), add = rows.filter((r) => !r.id);
+    if (upd.length) check(await sb.from('teacher_links').upsert(upd));
+    return add.length ? check(await sb.from('teacher_links').insert(add).select('id,url,title')) : [];
+  }
+
+  // Signed-in teacher's access token, for the Worker endpoints that need one.
+  async function accessToken() {
+    const s = await session();
+    return s && s.access_token;
+  }
+
   // ---------------------------------------------------------------- students
 
   function studentToken() {
@@ -292,7 +332,7 @@
     live, sb, friendly,
     session, signUp, signIn, google, providers, resetPassword, updatePassword, signOut,
     account, requireTeacher, requireOwner, teacherProfile, saveSetup,
-    loadHub, saveScore, addAssignment, addStudents, removeStudent, resetPins, givePoints, saveTabs, saveRanks, saveRewards,
+    loadHub, saveScore, addAssignment, addStudents, removeStudent, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken,
     studentToken, studentSignIn, studentMe, studentSignOut,
   };
 })();
