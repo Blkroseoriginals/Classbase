@@ -245,6 +245,9 @@ select.sel{border:2.5px solid var(--line);border-radius:12px;padding:10px 12px;b
 .ans .sh{font-size:26px}.ans .ct{margin-left:auto;font-family:'Papernotes'}.ans.dim{opacity:.35}.ans.right{outline:4px solid var(--line);outline-offset:3px}
 .podium .li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:2px solid var(--soft)}.podium .rk{font-family:'Papernotes';font-size:22px;width:28px}.podium .nm{flex:1}
 @media(max-width:640px){.answers{grid-template-columns:1fr}}
+/* Active Classroom: plain cards on the chalkboard keep dark green text in light and dark mode */
+#boardGrid>.box:not([style*="background"]){background:#FFFDF7;color:#0F3D33}
+#boardGrid>.box:not([style*="background"]) h3{color:#0F3D33}
 /* seating (room drawing styles live in /assets/seating.css) */
 .st-wrap{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:16px;align-items:start}
 .st-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
