@@ -13,6 +13,9 @@ insert into submissions (assignment_id, student_id, status, score) select a.id, 
 insert into submissions (assignment_id, student_id, status, score) select a.id, s.id, 'graded', 30 from assignments a, students s where s.first_name='Ava' and s.last_name='Brown';
 insert into behavior_events (class_id, student_id, label, points) select e.class_id, e.student_id, 'On task', 5 from enrollments e;
 select 'points view (teacher)', count(*) from student_points;  -- 4
+select 'starting rewards (3):', count(*) from rewards;
+update rewards set title='Homework pass!' where points=200;
+select 'teacher edits a reward (Homework pass!):', title from rewards where points=200;
 -- student sign-in as anon
 reset role; set role anon; reset request.jwt.claim.sub;
 select 'ambiguous (need_initial):', student_sign_in('abc-234','ava', (select pin from pins where first_name='Mateo'))->>'error';
@@ -25,6 +28,8 @@ select 'student sees classes (1):', count(*) from classes;
 select 'student reading teachers (permission denied):'; select count(*) from teachers;
 select 'student sees points rows (1):', count(*) from student_points;
 select 'student_me:', student_me()->'student'->>'first_name', student_me()->>'points', jsonb_array_length(student_me()->'work'), student_me()->'teacher'->>'call_me';
+select 'student_me rewards (3, Homework pass!):', jsonb_array_length(student_me()->'rewards'), student_me()->'rewards'->1->>1;
+select 'student reading rewards (permission denied):'; select count(*) from rewards;
 insert into behavior_events (class_id, student_id, points) select class_id, student_id, 100 from enrollments limit 1;
 update submissions set score=50;
 select 'student cannot write: max score still (30):', max(score) from submissions;

@@ -151,13 +151,14 @@
   async function loadHub() {
     const s = await session();
     const uid = s.user.id;
-    const [acct, me, settings, ranks, skills, classes] = await Promise.all([
+    const [acct, me, settings, ranks, skills, classes, rewards] = await Promise.all([
       account(),
       teacherProfile(),
       sb.from('hub_settings').select('hidden_tabs,tab_names,grading_scale,points_on,ranks_on,feed_approval,parent_reports').eq('teacher_id', uid).maybeSingle().then(check),
       sb.from('rank_levels').select('level,title,threshold').eq('teacher_id', uid).order('threshold').then(check),
       sb.from('behavior_skills').select('id,name,points,sort_order').eq('teacher_id', uid).order('sort_order').then(check),
       sb.from('classes').select('id,name,course,join_code,sort_order,start_time,end_time').eq('teacher_id', uid).is('archived_at', null).order('sort_order').then(check),
+      sb.from('rewards').select('id,points,title,sort_order').eq('teacher_id', uid).order('points').order('sort_order').then(check),
     ]);
     const ids = classes.map((c) => c.id);
     let enrollments = [], categories = [], assignments = [], submissions = [], points = [];
@@ -170,7 +171,7 @@
         fetchAll(() => sb.from('student_points').select('student_id,class_id,points,points_today').in('class_id', ids)),
       ]);
     }
-    return { account: acct, me, settings, ranks, skills, classes, enrollments, categories, assignments, submissions, points };
+    return { account: acct, me, settings, ranks, rewards, skills, classes, enrollments, categories, assignments, submissions, points };
   }
 
   // v: number = graded score, 'late', null = missing, '' = not graded yet (row removed)
@@ -216,8 +217,23 @@
 
   async function saveRanks(ranks) {
     const uid = (await session()).user.id;
+    // ranks: [[threshold, title], ...] sorted by threshold. Levels past the end are removed.
     const rows = ranks.map((r, i) => ({ teacher_id: uid, level: i + 1, title: r[1], threshold: r[0] }));
-    return check(await sb.from('rank_levels').upsert(rows, { onConflict: 'teacher_id,level' }));
+    check(await sb.from('rank_levels').upsert(rows, { onConflict: 'teacher_id,level' }));
+    return check(await sb.from('rank_levels').delete().eq('teacher_id', uid).gt('level', rows.length));
+  }
+
+  // rewards: [[points, title, id?], ...]. Saves the whole list: kept rows are updated, new ones added, missing ones deleted.
+  async function saveRewards(rewards) {
+    const uid = (await session()).user.id;
+    const keep = rewards.filter((r) => r[2]).map((r) => r[2]);
+    let del = sb.from('rewards').delete().eq('teacher_id', uid);
+    if (keep.length) del = del.not('id', 'in', `(${keep.join(',')})`);
+    check(await del);
+    const rows = rewards.map((r, i) => ({ ...(r[2] ? { id: r[2] } : {}), teacher_id: uid, points: r[0], title: r[1], sort_order: i + 1 }));
+    const upd = rows.filter((r) => r.id), add = rows.filter((r) => !r.id);
+    if (upd.length) check(await sb.from('rewards').upsert(upd));
+    return add.length ? check(await sb.from('rewards').insert(add).select('id,points,title,sort_order')) : [];
   }
 
   // ---------------------------------------------------------------- students
@@ -276,7 +292,7 @@
     live, sb, friendly,
     session, signUp, signIn, google, providers, resetPassword, updatePassword, signOut,
     account, requireTeacher, requireOwner, teacherProfile, saveSetup,
-    loadHub, saveScore, addAssignment, addStudents, removeStudent, resetPins, givePoints, saveTabs, saveRanks,
+    loadHub, saveScore, addAssignment, addStudents, removeStudent, resetPins, givePoints, saveTabs, saveRanks, saveRewards,
     studentToken, studentSignIn, studentMe, studentSignOut,
   };
 })();

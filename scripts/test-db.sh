@@ -12,6 +12,8 @@ q "$BIN/pg_ctl -D $DIR/data -o '-p $PORT -k $DIR' -l $DIR/log -w start" >/dev/nu
 trap 'q "$BIN/pg_ctl -D $DIR/data -m fast stop" >/dev/null; rm -rf "$DIR"' EXIT
 P="psql -h $DIR -p $PORT -U postgres -X -q"
 $P -v ON_ERROR_STOP=1 -f supabase/tests/stub-auth.sql
-$P -v ON_ERROR_STOP=1 -f supabase/migrations/20261217000000_accounts.sql 2>&1 | grep -v 'already exists' || true
+for m in supabase/migrations/*.sql; do
+  $P -v ON_ERROR_STOP=1 -f "$m" 2>&1 | grep -v 'already exists' || true
+done
 echo "Migration applied. Test results (expected values are in brackets):"
 $P -f supabase/tests/accounts_test.sql 2>&1 | grep -v '^$'
