@@ -8,6 +8,7 @@
 // this file refuses to serve one.
 
 import { handleChalke } from './chalke.js';
+import { handleGoogle } from './google.js';
 import { handleBellImport } from './bell-import.js';
 
 function isSecretKey(key) {
@@ -51,6 +52,7 @@ export default {
       });
     }
     if (pathname === '/api/chalke') return handleChalke(request, env);
+    if (pathname.startsWith('/api/google/')) return handleGoogle(request, env);
     if (pathname === '/api/bell-import') return handleBellImport(request, env);
     return env.ASSETS.fetch(request);
   },

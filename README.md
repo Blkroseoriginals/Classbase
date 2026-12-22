@@ -13,6 +13,7 @@ All-in-one platform for teachers: marketing site, Teacher Hub and Student Hub.
   - `assets/` – shared CSS, JS, fonts and favicon; `cb.js` is the accounts and data layer, `vendor/` holds the Supabase client
 - `src/worker.js` – serves `/config.js` (Supabase URL and publishable key from Cloudflare variables) and the static site
 - `supabase/` – database migration (tables, row-level security, sign-in functions) and tests
+- `src/google.js` – `/api/google/*`, the Classroom, Drive and Calendar connections (see `docs/google-workspace.md`)
 - `docs/accounts.md` – how accounts work and how to turn them on
 - `wrangler.jsonc` – Cloudflare Workers config
 - `scripts/sync-hubs.sh` – drop in new versions of the hub prototypes

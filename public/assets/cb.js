@@ -238,6 +238,22 @@
     return add.length ? check(await sb.from('rewards').insert(add).select('id,points,title,sort_order')) : [];
   }
 
+  // Google Classroom, Drive and Calendar (src/google.js). Errors carry .code, e.g. 'reconnect'.
+  async function googleApi(path, body) {
+    const s = await session();
+    let r;
+    try {
+      r = await fetch('/api/google/' + path, {
+        method: body ? 'POST' : 'GET',
+        headers: { authorization: 'Bearer ' + (s ? s.access_token : ''), ...(body ? { 'content-type': 'application/json' } : {}) },
+        body: body && JSON.stringify(body),
+      });
+    } catch (e) { throw new Error(friendly(e)); }
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(data.error || friendly()), { code: data.code });
+    return data;
+  }
+
   // schedules: [{ id?, name, main, days: [weekday 0-6], dates: ['YYYY-MM-DD'], blocks: [[label, start, end, what]] }].
   // Saves the whole list like saveRewards and returns the rows it added, with their new ids.
   async function saveSchedules(list) {
@@ -332,7 +348,7 @@
     live, sb, friendly,
     session, signUp, signIn, google, providers, resetPassword, updatePassword, signOut,
     account, requireTeacher, requireOwner, teacherProfile, saveSetup,
-    loadHub, saveScore, addAssignment, addStudents, removeStudent, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken,
+    loadHub, saveScore, addAssignment, addStudents, removeStudent, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken, googleApi,
     studentToken, studentSignIn, studentMe, studentSignOut,
   };
 })();

@@ -71,3 +71,19 @@ reset role; set role authenticated; set request.jwt.claim.sub = '11111111-1111-1
 select 'after owner activates (active, true):', my_account()->>'state', my_account()->>'can_write';
 update teachers set role='owner' where id=auth.uid();  -- error: only ClassBase can change plan or billing fields
 select 'owner notes hidden from teacher (0):', count(*) from teacher_admin_notes;
+-- google connections: private to the teacher, read-only once a trial ends, disconnect always works
+insert into google_connections (service, google_email, token_cipher) values ('drive', 'a@school.org', 'x.y');
+select 'teacher sees own google connection (1):', count(*) from google_connections;
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+select 'owner cannot see it (0):', count(*) from google_connections;
+insert into google_connections (teacher_id, service, token_cipher) values ('11111111-1111-1111-1111-111111111111', 'calendar', 'x.y');  -- error: row-level security
+delete from google_connections;
+reset role;
+select 'still there after someone else deletes (1):', count(*) from google_connections;
+update teachers set status='trial', trial_ends_at = now() - interval '1 day' where id='11111111-1111-1111-1111-111111111111';
+set role authenticated; set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+insert into google_connections (service, token_cipher) values ('calendar', 'x.y');  -- error: row-level security
+delete from google_connections;
+select 'trial ended can disconnect (0):', count(*) from google_connections;
+reset role; set role anon;
+select count(*) from google_connections;  -- error: permission denied
