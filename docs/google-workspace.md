@@ -22,7 +22,7 @@ Teachers connect Google Classroom, Drive and Calendar in **Teacher Hub → Googl
 2. In Google Cloud, enable the **Google Classroom API**, **Google Drive API** and **Google Calendar API**.
 3. On the existing OAuth client, add these **Authorized redirect URIs**: `https://omnichalk.com/api/google/callback` and `https://www.omnichalk.com/api/google/callback`.
 4. Under **Data access**, add the five permissions in the table above.
-5. In Cloudflare (**Workers & Pages → classbase → Settings → Variables and Secrets**) add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, both as type **Secret** (plain text variables that aren't in `wrangler.jsonc` are removed on deploy). Never commit the secret.
+5. In Cloudflare (**Workers & Pages → classbase → Settings → Variables and Secrets**) add `GOOGLE_CLIENT_SECRET` as type **Secret**. The client ID is already in `wrangler.jsonc`. Never commit the secret.
 
 Until step 5 is done, the tab says "Coming soon" and the Connect buttons are off.
 
