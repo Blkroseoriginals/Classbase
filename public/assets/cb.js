@@ -172,23 +172,27 @@
       [enrollments, categories, assignments, submissions, points] = await Promise.all([
         fetchAll(() => sb.from('enrollments').select('class_id,seat_index,students(id,first_name,last_name,avatar_color,pin_set_at)').in('class_id', ids).eq('status', 'active').order('student_id')),
         fetchAll(() => sb.from('grade_categories').select('id,class_id,name,weight,sort_order').in('class_id', ids).order('sort_order')),
-        fetchAll(() => sb.from('assignments').select('id,class_id,category_id,title,points_possible,due_at,kind,sort_order,created_at').in('class_id', ids).order('created_at')),
-        fetchAll(() => sb.from('submissions').select('assignment_id,student_id,status,score,feedback,submitted_at,assignments!inner(class_id)').in('assignments.class_id', ids).order('id')),
+        fetchAll(() => sb.from('assignments').select('id,class_id,category_id,title,description,points_possible,due_at,kind,sort_order,created_at').in('class_id', ids).order('created_at')),
+        fetchAll(() => sb.from('submissions').select('assignment_id,student_id,status,score,feedback,body,submitted_at,assignments!inner(class_id)').in('assignments.class_id', ids).order('id')),
         fetchAll(() => sb.from('student_points').select('student_id,class_id,points,points_today').in('class_id', ids)),
       ]);
     }
     return { account: acct, me, settings, ranks, rewards, schedules, links, qcats, questions, cfas, seating, skills, classes, enrollments, categories, assignments, submissions, points };
   }
 
-  // v: number = graded score, 'late', null = missing, '' = not graded yet (row removed)
-  async function saveScore(assignmentId, studentId, v) {
+  // v: number = graded score, 'late', null = missing, '' = not graded yet
+  // (work the student turned in goes back to waiting for a grade; otherwise the row is removed)
+  async function saveScore(assignmentId, studentId, v, feedback) {
     if (v === '' || v === undefined) {
-      return check(await sb.from('submissions').delete().eq('assignment_id', assignmentId).eq('student_id', studentId));
+      check(await sb.from('submissions').update({ status: 'submitted', score: null, graded_at: null })
+        .eq('assignment_id', assignmentId).eq('student_id', studentId).not('submitted_at', 'is', null));
+      return check(await sb.from('submissions').delete().eq('assignment_id', assignmentId).eq('student_id', studentId).is('submitted_at', null));
     }
     const row = { assignment_id: assignmentId, student_id: studentId, status: 'graded', score: null, graded_at: new Date().toISOString() };
     if (v === null) Object.assign(row, { status: 'missing', graded_at: null });
     else if (v === 'late') Object.assign(row, { status: 'late', graded_at: null });
     else row.score = v;
+    if (feedback !== undefined) row.feedback = feedback;
     return check(await sb.from('submissions').upsert(row, { onConflict: 'assignment_id,student_id' }));
   }
 
