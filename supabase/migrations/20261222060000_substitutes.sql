@@ -167,6 +167,8 @@ returns jsonb language sql stable security definer set search_path = '' as $$
       select jsonb_agg(jsonb_build_object(
         'id', c.id, 'name', c.name, 'course', c.course, 'start', c.start_time, 'end', c.end_time,
         'plan', coalesce(sp.classes -> c.id::text, '{}'),
+        'seating', (select jsonb_build_object('layout', sc.layout, 'seats', sc.seats)
+                    from public.seating_charts sc where sc.class_id = c.id),
         'assignments', coalesce((
           select jsonb_agg(jsonb_build_object('title', a.title, 'description', a.description, 'due_at', a.due_at)
                            order by a.due_at nulls last)

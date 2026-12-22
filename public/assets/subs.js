@@ -144,7 +144,7 @@ ${p.notes.length ? p.notes.map((n) => `<div style="margin-top:10px"><b>${h.esc(n
 <fieldset style="border:0;padding:0;margin:0 0 12px"><legend style="font-weight:700;font-size:14px;padding:0">Classes</legend>${cls.map((c) => box(`data-spclass="${h.esc(c.id)}"`, h.esc(c.name + (c.course ? ' · ' + c.course : '')), true)).join('')}</fieldset>
 <fieldset style="border:0;padding:0;margin:0 0 12px"><legend style="font-weight:700;font-size:14px;padding:0">Also show</legend>${box('id="spLinks"', 'My Resources links', true)}${box('id="spGrades"', 'Grades and missing work', false)}${box('id="spPoints"', 'Praise and demerit points', false)}</fieldset>
 <label class="f">Message for this sub (optional)<textarea id="spMsg" rows="3" maxlength="4000" placeholder="Anything special about this day"></textarea></label>
-<p class="sub" style="margin:0 0 12px">They’ll also see your sub plan, bell schedule, roster and assignments. They never see PINs, class codes or your account.</p>
+<p class="sub" style="margin:0 0 12px">They’ll also see your sub plan, bell schedule, seating charts, roster and assignments. They never see PINs, class codes or your account.</p>
 <button class="btn y" data-sub="create">Make the link</button>`);
   }
 

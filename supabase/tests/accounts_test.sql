@@ -36,6 +36,8 @@ insert into cfas (teacher_id, title, state, grade, subject, standards) values ('
 select 'teacher saves a CFA with standards (1, 5.NF.A.1):', count(*), max(standards->0->>'c') from cfas;
 insert into cfas (teacher_id, title, state, grade, subject, course, course_file, standards) values ('11111111-1111-1111-1111-111111111111', 'Brand project', 'California', '10', 'cte', 'Design, Visual, and Media Arts', 'design-visual-and-media-arts-abc123', '[{"c":"A1.1","t":"Use digital tools"}]');
 select 'teacher saves a CTE CFA (Design, Visual, and Media Arts):', max(course) from cfas where subject = 'cte';
+insert into seating_charts (teacher_id, class_id, layout, seats) select '11111111-1111-1111-1111-111111111111', id, '{"items":[{"id":"t1","kind":"round","x":50,"y":35,"r":0,"n":6}]}', '{}' from classes limit 1;
+select 'teacher saves a seating chart (1 item):', jsonb_array_length(layout->'items') from seating_charts;
 select 'teacher edits a reward (Homework pass!):', title from rewards where points=200;
 -- student sign-in as anon
 reset role; set role anon; reset request.jwt.claim.sub;
@@ -55,6 +57,7 @@ select 'student reading bell schedules (permission denied):'; select count(*) fr
 select 'student reading resource links (permission denied):'; select count(*) from teacher_links;
 select 'student reading questions (permission denied):'; select count(*) from questions;
 select 'student reading CFAs (permission denied):'; select count(*) from cfas;
+select 'student reading seating charts (permission denied):'; select count(*) from seating_charts;
 insert into behavior_events (class_id, student_id, points) select class_id, student_id, 100 from enrollments limit 1;
 update submissions set score=50;
 select 'student cannot write: max score still (30):', max(score) from submissions;
@@ -105,6 +108,8 @@ update teachers set status='active' where id='11111111-1111-1111-1111-1111111111
 set role authenticated; set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
 create temp table sp as select id as class_id, name from classes order by name limit 1; grant select on sp to anon;
 insert into sub_plans (teacher_id, general, classes) select auth.uid(), '{"start":"Red folder"}', jsonb_build_object(class_id::text, jsonb_build_object('plan','Finish posters')) from sp;
+delete from seating_charts where class_id in (select class_id from sp);
+insert into seating_charts (teacher_id, class_id, layout) select auth.uid(), class_id, '{"items":[{"id":"t1","kind":"desk","x":50,"y":40,"r":0,"n":1}]}' from sp;
 create temp table pass as select create_sub_pass(jsonb_build_object('name','Pat Lee','day',(now() at time zone 'America/Los_Angeles')::date,'tz','America/Los_Angeles','classes',jsonb_build_array(class_id))) j from sp; grant select on pass to anon;
 create temp table later as select create_sub_pass(jsonb_build_object('name','Later','day',(now() at time zone 'America/Los_Angeles')::date + 3,'tz','America/Los_Angeles','grades',true,'points',true,'classes',jsonb_build_array(class_id))) j from sp; grant select on later to anon;
 select create_sub_pass(jsonb_build_object('name','Past','day',current_date - 5,'classes',jsonb_build_array(class_id))) from sp;  -- error: pick today or a day in the next six months
@@ -121,6 +126,7 @@ select create_sub_pass(jsonb_build_object('name','Thief','day',current_date,'cla
 select revoke_sub_pass((select (j->>'id')::uuid from pass));
 reset role; reset request.jwt.claim.sub; set role anon;
 select 'sub link works after someone else tried to turn it off (true, 1 class, Red folder, Finish posters):', v->>'ok', jsonb_array_length(v->'classes'), v->'general'->>'start', v->'classes'->0->'plan'->>'plan' from (select sub_view(j->>'token') v from pass) q;
+select 'sub sees the seating chart (1):', jsonb_array_length(sub_view(j->>'token')->'classes'->0->'seating'->'layout'->'items') from pass;
 select 'grades and points hidden by default (f, f):', bool_or(s ? 'average' or s ? 'missing'), bool_or(s ? 'points') from (select sub_view(j->>'token') v from pass) q, jsonb_array_elements(v->'classes'->0->'students') s;
 select 'no PIN or class code in what a sub gets (f):', (v::text ~* 'pin_|join_code|code|email') from (select sub_view(j->>'token') v from pass) q;
 select 'link for a later day (early):', sub_view(j->>'token')->>'error' from later;

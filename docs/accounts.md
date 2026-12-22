@@ -17,7 +17,7 @@ Until the two Supabase settings are added in Cloudflare, the site stays in previ
 | Points | Praise / demerit buttons write `behavior_events`; totals and ranks are calculated from them. |
 | Student log in | `/login.html` → I'm a student: class code, first name (plus last initial if two students share a name) and PIN. Five wrong PINs lock that student for 15 minutes; 40 failed tries on one class code in 10 minutes pause that code briefly. Sessions last 12 hours and end when the tab closes. |
 | Student Hub | Home and Classwork show the student's real assignments, scores, grade and points. Other tabs are sample pages. |
-| Substitutes | **Sub Plans** saves the teacher's plan. **Subs** makes a private link for one sub and one date and keeps the notes subs leave. The sub opens `/sub/#<token>` with no account and sees the shared classes' plans, schedule, roster and assignments. Grades and points are off unless the teacher ticks them for that sub. |
+| Substitutes | **Sub Plans** saves the teacher's plan. **Subs** makes a private link for one sub and one date and keeps the notes subs leave. The sub opens `/sub/#<token>` with no account and sees the shared classes' plans, schedule, seating chart, roster and assignments. Grades and points are off unless the teacher ticks them for that sub. |
 | Trial | The sidebar and Plan & billing show days left. When the trial ends without a plan, the teacher can still read everything but can't save changes, and student sign-in pauses. Nothing is deleted. |
 | Owner | `teachers.role = 'owner'` can read and write every row. `/assets/admin-guard.js` sends anyone else away from `/admin/`. |
 

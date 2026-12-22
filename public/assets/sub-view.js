@@ -22,7 +22,8 @@
     schedule: { name: 'Regular day', blocks: [{ label: 'P1', start: '07:45', end: '08:40', what: 'p1' }, { label: 'P2', start: '08:46', end: '09:34', what: 'prep' }] },
     links: [{ title: 'Kahoot!', url: 'https://kahoot.com', category: '' }], notes: [],
     classes: [{ id: 'p1', name: 'P1', course: 'Digital Design', plan: { plan: 'Students finish type posters and submit by the end of class.', early: 'Play any practice game in the Arcade.', helpers: 'Ava B.' },
-      assignments: [{ title: 'Type poster', due_at: null }], students: [{ first: 'Ava', last: 'Brown', color: '#8EE6A6' }, { first: 'Mateo', last: 'Ruiz', color: '#F5CB2E' }] }],
+      assignments: [{ title: 'Type poster', due_at: null }], seating: { layout: { items: [{ id: 'b', kind: 'board', x: 50, y: 6, r: 0, n: 4 }, { id: 't1', kind: 'round', x: 50, y: 40, r: 0, n: 6 }] }, seats: { 't1.0': 's1', 't1.2': 's2' } },
+      students: [{ id: 's1', first: 'Ava', last: 'Brown', color: '#8EE6A6' }, { id: 's2', first: 'Mateo', last: 'Ruiz', color: '#F5CB2E' }] }],
   };
 
   const WHY = {
@@ -52,6 +53,13 @@
     }).join('')}</div></section>`;
   }
 
+  function seating(c) {
+    if (!c.seating || !(c.seating.layout.items || []).length) return '';
+    const names = Object.fromEntries(c.students.map((s) => [s.id, `${s.first} ${s.last}`.trim()]));
+    const seats = window.OCSeating.prune(c.seating.layout, c.seating.seats, Object.keys(names));
+    return `<div class="box" style="margin-top:18px;break-inside:avoid"><h3 style="margin-bottom:12px">Seating chart</h3>${window.OCSeating.roomHTML(c.seating.layout, seats, names, { readOnly: true, id: 'room-' + esc(c.id) })}</div>`;
+  }
+
   function classView(id) {
     const c = data.classes.find((x) => x.id === id);
     if (!c) return '<p>No classes to show.</p>';
@@ -59,6 +67,7 @@
     const plans = card('What to do in class', p.plan) + card('If they finish early', p.early) + card('Helpful students', p.helpers);
     return `<div class="grid">${plans || '<div class="box"><p style="margin:0">No plan was written for this class. Check with the front office.</p></div>'}
 ${c.assignments.length ? `<div class="box"><h3>Current assignments</h3>${c.assignments.map((a) => `<div class="li"><b>${esc(a.title)}${a.description ? `<br><span class="sub txt">${esc(a.description)}</span>` : ''}</b><span class="sub">${a.due_at ? 'Due ' + new Date(a.due_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}</span></div>`).join('')}</div>` : ''}</div>
+${seating(c)}
 <div class="box" style="margin-top:18px"><h3>Roster <span class="sub">${c.students.length} student${c.students.length === 1 ? '' : 's'}</span></h3><div class="kids">${c.students.map((s) => {
       const more = [];
       if (data.show_grades) { more.push(s.average === null ? 'No grade yet' : s.average + '%'); if (s.missing.length) more.push('Missing: ' + s.missing.join(', ')); }
