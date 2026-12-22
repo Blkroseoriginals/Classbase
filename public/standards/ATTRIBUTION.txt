@@ -4,3 +4,10 @@ State academic standards in this folder come from the Learning Commons Knowledge
 state's department or board of education, as credited in the Knowledge Graph.
 Rebuilt with scripts/build-standards.py: one file per state and subject, with
 groups (domain › cluster) and items [code, text, grades, group index, is-sub-item].
+
+CTE (career technical education) standards in */cte.json and */cte/ come from the Common
+Standards Project (https://commonstandardsproject.com), which republishes each state's CTE
+standards under the license recorded in each file (for example CC BY 3.0 US, rights holder
+JES & Co.). Built with scripts/build-cte.py. California's sectors are split into their
+pathways using the pathway names in the California Department of Education's CTE Model
+Curriculum Standards (https://www.cde.ca.gov/ci/ct/sf/ctemcstandards.asp).
