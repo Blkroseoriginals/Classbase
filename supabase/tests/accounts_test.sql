@@ -14,6 +14,12 @@ insert into submissions (assignment_id, student_id, status, score) select a.id, 
 insert into behavior_events (class_id, student_id, label, points) select e.class_id, e.student_id, 'On task', 5 from enrollments e;
 select 'points view (teacher)', count(*) from student_points;  -- 4
 select 'starting rewards (3):', count(*) from rewards;
+select 'starter question bank (Math basics, 7):', (select name from question_categories), (select count(*) from questions);
+select 'question types (fill,image,mc,puzzle):', string_agg(distinct type, ',' order by type) from questions;
+insert into question_categories (teacher_id, name) values ('11111111-1111-1111-1111-111111111111', 'math BASICS');
+select 'category names are unique, still (1):', count(*) from question_categories;
+insert into questions (teacher_id, category_id, type, prompt) select teacher_id, id, 'essay', 'Why?' from question_categories;
+select 'unknown question type refused, still (7):', count(*) from questions;
 insert into bell_schedules (teacher_id, name, is_main, blocks) values ('11111111-1111-1111-1111-111111111111', 'Regular day', true, '[{"label":"P1","start":"07:45","end":"08:40","what":"prep"}]');
 insert into bell_schedules (teacher_id, name, weekdays, dates) values ('11111111-1111-1111-1111-111111111111', 'Minimum day', '{3}', '{2027-01-08}');
 select 'teacher saves bell schedules (2):', count(*) from bell_schedules;
@@ -43,6 +49,7 @@ select 'student_me rewards (3, Homework pass!):', jsonb_array_length(student_me(
 select 'student reading rewards (permission denied):'; select count(*) from rewards;
 select 'student reading bell schedules (permission denied):'; select count(*) from bell_schedules;
 select 'student reading resource links (permission denied):'; select count(*) from teacher_links;
+select 'student reading questions (permission denied):'; select count(*) from questions;
 insert into behavior_events (class_id, student_id, points) select class_id, student_id, 100 from enrollments limit 1;
 update submissions set score=50;
 select 'student cannot write: max score still (30):', max(score) from submissions;
