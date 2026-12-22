@@ -45,7 +45,7 @@ The teacher's command center. Everything shares one roster and one login. Main p
 - **Subject games**: arcade-style review games for Math, ELA, Science and Social Studies, assigned by subject and skill. Scores flow into the gradebook. New games every month. Teachers can run live games and challenges.
 - **Class feed**: announcements, shout-outs, photos and homework reminders on a wall only the class can see. Pin due dates. The teacher approves every comment. No ads and no direct messages.
 - **Classroom tools**: today's plan, warm-ups, slides, a course planner, sub plans, a question bank, a to-do list, roster and contacts, seating charts, bell schedule, timer, random student picker, dice, noise level meter, live polls, gamification with badges, XP levels and a rank ladder, and a student view to see what students see.
-- **Connections**: Google Classroom, Google Drive and Google Workspace.
+- **Connections** (Google Workspace tab): import rosters from Google Classroom, save gradebooks to Google Drive as Sheets, and see Google Calendar events and send due dates to it.
 - **Plan & billing**: where a teacher adds a card or manages the subscription.
 
 ## Student Hub (/students.html)
