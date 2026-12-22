@@ -19,6 +19,12 @@ insert into bell_schedules (teacher_id, name, weekdays, dates) values ('11111111
 select 'teacher saves bell schedules (2):', count(*) from bell_schedules;
 insert into bell_schedules (teacher_id, name, is_main) values ('11111111-1111-1111-1111-111111111111', 'Second main', true);
 select 'only one main schedule (1):', count(*) from bell_schedules where is_main;
+update bell_schedules set off_dates='{2027-01-18,2027-02-15}' where is_main;
+select 'days off saved (2):', cardinality(off_dates) from bell_schedules where is_main;
+insert into teacher_links (teacher_id, title, url, category) values ('11111111-1111-1111-1111-111111111111', 'Kahoot!', 'https://kahoot.com', 'Games & quizzes');
+select 'teacher saves a resource link (1):', count(*) from teacher_links;
+insert into teacher_links (teacher_id, title, url) values ('11111111-1111-1111-1111-111111111111', 'Bad', 'javascript:alert(1)');
+select 'non-web link refused, still (1):', count(*) from teacher_links;
 update rewards set title='Homework pass!' where points=200;
 select 'teacher edits a reward (Homework pass!):', title from rewards where points=200;
 -- student sign-in as anon
@@ -36,6 +42,7 @@ select 'student_me:', student_me()->'student'->>'first_name', student_me()->>'po
 select 'student_me rewards (3, Homework pass!):', jsonb_array_length(student_me()->'rewards'), student_me()->'rewards'->1->>1;
 select 'student reading rewards (permission denied):'; select count(*) from rewards;
 select 'student reading bell schedules (permission denied):'; select count(*) from bell_schedules;
+select 'student reading resource links (permission denied):'; select count(*) from teacher_links;
 insert into behavior_events (class_id, student_id, points) select class_id, student_id, 100 from enrollments limit 1;
 update submissions set score=50;
 select 'student cannot write: max score still (30):', max(score) from submissions;
