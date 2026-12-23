@@ -336,10 +336,75 @@ const COVERS=[
 '<rect width="1200" height="300" fill="#2F4BF0"/><circle cx="930" cy="90" r="50" fill="#F5CB2E"/><path d="M-20 320L250 90l190 160L620 60l260 260z" fill="#B9A6FF"/><path d="M560 320c120-120 300-130 420-60s200 40 260-10v80z" fill="#8EE6A6"/><path d="M-20 320c80-90 260-110 420-30s240 20 300 40z" fill="#0F3D33"/><path d="M700 44v20M690 54h20M1090 60v20M1080 70h20M120 60v20M110 70h20" fill="none"/>'];
 const coverArt=i=>COVERS[i]?`<svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" stroke="#141414" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${COVERS[i]}</svg>`:'<svg class="chalk" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#F6EFDF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M430 200c40-90 90-90 130 0s90 90 130 0M800 90l24 48 52 8-38 37 9 52-47-25-47 25 9-52-38-37 52-8zM960 210h120M1020 150v120M560 80h70v70h-70zM1080 60a34 34 0 1 1-.1 0" opacity=".55"/></svg>';
 
+// One short line a day, the same for every student. It changes at midnight where the student is.
+const DAILY=[
+"You've got this!",
+"Big brains only today!",
+"Let's make today awesome!",
+"Mistakes help you grow.",
+"Be the reason someone smiles.",
+"Small steps, big wins.",
+"Today is your day!",
+"Stay curious!",
+"Dream big. Start small.",
+"Your ideas matter.",
+"Ready, set, learn!",
+"Be brave. Try it!",
+"High five for showing up!",
+"Kindness is a superpower.",
+"One more try can change it all.",
+"Shine bright today!",
+"You're braver than you think.",
+"Ask the big questions!",
+"Level up your brain!",
+"Good things take practice.",
+"Do your best, then rest.",
+"Adventure starts here!",
+"Not yet? Keep going!",
+"You make this class better.",
+"Think it. Try it. Do it.",
+"Today's goal: learn one cool thing.",
+"Your effort counts!",
+"Be a good friend today.",
+"Hard things get easier.",
+"Let your imagination loose!",
+"Believe in you!",
+"Fresh day, fresh start!",
+"Make yourself proud.",
+"Teamwork makes it fun!",
+"Your brain loves a challenge.",
+"Be kind. Work hard. Have fun.",
+"You're on a roll!",
+"Wonder out loud!",
+"Progress beats perfect.",
+"Go get it, superstar!",
+"Every expert was once a beginner.",
+"Bring your best self!",
+"Learning looks good on you.",
+"Try something new today!",
+"You can do hard things.",
+"Laugh a little, learn a lot.",
+"Your voice matters.",
+"Keep going, keep growing!",
+"Let's do something great!",
+"Be curious, not perfect.",
+"One page closer!",
+"Surprise yourself today!",
+"You belong here.",
+"Turn \"I can't\" into \"I'll try.\"",
+"Cheer someone on today!",
+"Focus mode: on!",
+"Great minds ask why.",
+"Make today count!",
+"Smart is something you build.",
+"Happy brain, happy day!",
+"Take a breath. You're ready."];
+const dailyLine=(d=new Date())=>DAILY[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%DAILY.length];
+
 const V={};
 V.home=()=>{const r=rankOf(S.pts);const missing=allItems().filter(x=>x[4]==='Missing');const turned=allItems().filter(x=>x[4]==='Graded'||x[4]==='Turned in').length;
 const periods=[['P1',55,'var(--y)'],['P2',48,'var(--soft)'],['P3',55,'var(--l)'],['P4',55,'var(--m)'],['Lunch',40,'var(--soft)'],['P5',49,'var(--p)'],['P6',55,'#9ED8FF']];const tot=periods.reduce((a,p)=>a+p[1],0);
-return `<section class="box cover-box"><div class="cover">${coverArt(S.fav)}${ME?'':`<a class="cover-edit" href="#profile" aria-label="Change your cover image" title="Change your cover image">${ic('camera')}</a>`}</div><div class="hero"><button class="photo" id="photoBtn" aria-label="Profile settings">${esc(INI)}</button><div><div class="daily">Thursday · grids day. You've got this!</div><h1>Good morning, <span class="serif">${esc(FIRST)}</span></h1><div class="chips"><span class="chip">${esc(CLASSNAME)}</span></div></div>
+return `<section class="box cover-box"><div class="cover">${coverArt(S.fav)}${ME?'':`<a class="cover-edit" href="#profile" aria-label="Change your cover image" title="Change your cover image">${ic('camera')}</a>`}</div><div class="hero"><button class="photo" id="photoBtn" aria-label="Profile settings">${esc(INI)}</button><div><div class="daily">${esc(dailyLine())}</div><h1>Good morning, <span class="serif">${esc(FIRST)}</span></h1><div class="chips"><span class="chip">${esc(CLASSNAME)}</span></div></div>
 <div class="hstats"><a class="hstat" href="#classwork" style="text-decoration:none;color:inherit"><small>Current grade</small><b>${esc(GRADE)}</b></a><button class="hstat" id="rankBtn" style="display:flex;gap:10px;align-items:center"><span class="rankimg" style="background:${COLS[r.i]}">${badgeSvg(r.i)}</span><span><small>Points balance · Level ${r.i+1}</small><b>${S.pts}</b></span></button><button class="hstat" id="seatBtn"><small>Your assigned seat</small><b>${S.seat?'Seat '+S.seat:'Not yet'}</b></button></div></div></section>
 <section class="box pad" style="margin-top:18px"><div class="sec"><h2>School day</h2><span class="chip">Now: Period 4 · ends 11:36 AM PT</span></div><div class="day-track">${periods.map(p=>`<i style="width:${p[1]/tot*100}%;background:${p[2]}">${p[0]}</i>`).join('')}<span class="now" style="left:62%"></span></div></section>
 <div class="grid g21" style="margin-top:18px"><section class="box pad"><div class="sec"><h2>Current assignments</h2><span class="chip" style="background:var(--y);color:var(--k)">Section 4 · Day 4</span></div>
