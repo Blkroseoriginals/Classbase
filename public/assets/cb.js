@@ -178,7 +178,8 @@
         fetchAll(() => sb.from('course_sections').select('id,class_id,name,sort_order').in('class_id', ids).order('sort_order').order('created_at').order('id')),
         fetchAll(() => sb.from('assignment_copies').select('assignment_id,student_id,url,assignments!inner(class_id)').in('assignments.class_id', ids).order('assignment_id').order('student_id')),
         fetchAll(() => sb.from('skill_ratings').select('id,class_id,student_id,code,title,stars,note').in('class_id', ids).order('id')),
-        sb.from('class_checks').select('class_id,report,created_at').in('class_id', ids).then(check),
+        // Null when Chalk Check's table can't be read, so the rest of the hub still opens without it.
+        sb.from('class_checks').select('class_id,report,created_at').in('class_id', ids).then((r) => (r.error ? null : r.data)),
       ]);
     }
     return { account: acct, me, settings, ranks, rewards, schedules, links, qcats, questions, cfas, seating, skills, classes, enrollments, categories, assignments, submissions, points, sections, copies, ratings, checks };
