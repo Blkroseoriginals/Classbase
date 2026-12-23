@@ -184,6 +184,11 @@ th{font-size:13px;background:var(--soft);border-top:0}
 td input{width:64px;border:2px solid var(--line);border-radius:8px;padding:4px 6px;background:var(--bg);text-align:right;font-weight:700}
 .missing{background:color-mix(in srgb,var(--r) 22%,transparent)}
 .late{background:color-mix(in srgb,var(--y) 35%,transparent)}
+/* Gradebook colors: A, B, C green, D yellow, F red. Missing and late are striped so they don't read as an F or a D. */
+.g-ok{background:light-dark(#A9E8B8,#1F6B3C)}.g-low{background:light-dark(#FFE169,#E3BC2B);color:var(--k)}#gb td input{color:var(--ink)}.g-bad{background:light-dark(#FF9C94,#8F2A25)}
+#gb td.missing,.gb-key .missing{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--r) 34%,transparent) 0 5px,transparent 5px 10px)}
+#gb td.late,.gb-key .late{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--y) 45%,transparent) 0 5px,transparent 5px 10px)}
+#gb th .gd{display:none}#gb th.g-ok .gd{display:inline}
 .turned{background:color-mix(in srgb,var(--l) 40%,transparent)}
 .grade{font-family:'Papernotes'}
 /* behavior */
@@ -587,6 +592,7 @@ setInterval(dayline,30000);
 function pct(s){let tot=0,wt=0;const by={};ASSIGN.forEach((a,i)=>{const v=s.scores[i];if(typeof v!=='number')return;(by[a.cat]??=[0,0]);by[a.cat][0]+=v;by[a.cat][1]+=a.max});const cs=Object.keys(by),useW=cs.some(c=>W[c]>0);for(const c of cs){const w=useW?(W[c]||0):1;tot+=by[c][0]/by[c][1]*w;wt+=w}return wt?tot/wt*100:0}
 const hasG=s=>s.scores.some(v=>typeof v==='number');
 const letter=g=>g>=90?'A':g>=80?'B':g>=70?'C':g>=60?'D':'F';
+const gradeCls=g=>({D:'g-low',F:'g-bad'})[letter(g)]||'g-ok';
 const missingCount=s=>s.scores.filter(v=>v===null).length;
 function toast(t){const p=$('pop');p.textContent=t;p.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>p.classList.remove('on'),1800)}
 // Student photos. PHOTOS holds approved ones by student id; PENDING is what students sent in, from every class.
@@ -648,10 +654,12 @@ function rosterSorted(seat){const L=roster().slice(),m=state.rsort||'az',nm=(a,b
  if(m==='rhi'||m==='rlo'){const d=m==='rhi'?-1:1;return L.sort((a,b)=>d*((+a.pts||0)-(+b.pts||0))||nm(a,b))}// rank comes from points
  if(m==='ghi'||m==='glo'){const d=m==='ghi'?-1:1;return L.sort((a,b)=>last(hasG(a)?pct(a):null,d)-last(hasG(b)?pct(b):null,d)||nm(a,b))}return L.sort(nm)}
 
-const cellCls=(s,i)=>{const v=s.scores[i];return v===null?'missing':v==='late'?'late':v===''&&s.work&&s.work[i]&&s.work[i].submitted_at?'turned':''};
+const cellCls=(s,i)=>{const v=s.scores[i];return v===null?'missing':v==='late'?'late':v===''&&s.work&&s.work[i]&&s.work[i].submitted_at?'turned':typeof v==='number'&&ASSIGN[i].max>0?gradeCls(v/ASSIGN[i].max*100):''};
+// An assignment is graded once every student has a score, Missing or Late, and no turned-in work is waiting.
+const isGraded=i=>{const all=DB[state.p];return all.some(s=>typeof s.scores[i]==='number')&&all.every(s=>{const v=s.scores[i];return v!==''&&!(v==='late'&&s.work&&s.work[i]&&s.work[i].submitted_at)})};
 V.grades=()=>`<div class="head"><div><h1>Gradebook</h1><p>${Object.keys(W).length?'Rubric: '+esc(Object.entries(W).map(([c,w])=>c+' '+Math.round(w*100)+'%').join(', '))+'. ':''}${LIVE?'Type a score, M for missing or L for late. Changes save as you go.':'Click a score to change it.'}</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn y" id="newA">New assignment</button><button class="btn" id="csv">Copy as CSV</button></div></div>
-<div class="acts" style="margin-bottom:14px"><span class="chip missing">Missing</span><span class="chip late">Late</span>${LIVE?'<span class="chip turned">Turned in, needs a grade</span>':''}</div>
-<div class="box scroll"><table id="gb"><thead><tr><th>Student</th>${ASSIGN.map(a=>`<th>${esc(a.t)}<br><small>${esc(a.cat)} · /${a.max} · ${esc(a.due)}</small></th>`).join('')}<th>Overall</th></tr></thead>${LIVE&&!ASSIGN.length?'<tbody><tr><td style="padding:24px">No assignments yet. Click New assignment to add one.</td></tr></tbody>':''}<tbody>${roster().map(s=>{const g=pct(s);return `<tr><td><b>${esc(s.name)}</b></td>${s.scores.map((v,i)=>`<td class="${cellCls(s,i)}"><input aria-label="${esc(s.name)} ${esc(ASSIGN[i].t)}" data-s="${s.id}" data-a="${i}" value="${v===null?(LIVE?'M':''):v==='late'?'L':v}"></td>`).join('')}<td class="grade" id="ov-${s.id}">${hasG(s)?letter(g)+' '+g.toFixed(1)+'%':'—'}</td></tr>`}).join('')}</tbody></table></div>`;
+<div class="acts gb-key" style="margin-bottom:14px"><span class="chip g-ok">A, B, C or graded assignment</span><span class="chip g-low">D</span><span class="chip g-bad">F</span><span class="chip missing">Missing</span><span class="chip late">Late</span>${LIVE?'<span class="chip turned">Turned in, needs a grade</span>':''}</div>
+<div class="box scroll"><table id="gb"><thead><tr><th>Student</th>${ASSIGN.map((a,i)=>`<th id="gh-${i}" class="${isGraded(i)?'g-ok':''}">${esc(a.t)}<br><small>${esc(a.cat)} · /${a.max} · ${esc(a.due)}<span class="gd"> · ✓ Graded</span></small></th>`).join('')}<th>Overall</th></tr></thead>${LIVE&&!ASSIGN.length?'<tbody><tr><td style="padding:24px">No assignments yet. Click New assignment to add one.</td></tr></tbody>':''}<tbody>${roster().map(s=>{const g=pct(s);return `<tr><td><b>${esc(s.name)}</b></td>${s.scores.map((v,i)=>`<td class="${cellCls(s,i)}"><input aria-label="${esc(s.name)} ${esc(ASSIGN[i].t)}" data-s="${s.id}" data-a="${i}" value="${v===null?(LIVE?'M':''):v==='late'?'L':v}"></td>`).join('')}<td class="grade ${hasG(s)?gradeCls(g):''}" id="ov-${s.id}">${hasG(s)?letter(g)+' '+g.toFixed(1)+'%':'—'}</td></tr>`}).join('')}</tbody></table></div>`;
 
 V.behavior=()=>{const r=roster();return `<div class="head"><div><h1>Praises / Demerits</h1><p>Select one or more students, then tap a skill. Points move them up your ranks, unlock rewards and feed the Student of the Month pick.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="selAll">Select whole class</button><button class="btn b" id="sotm">Student of the Month</button></div></div>
 <div class="box pad" style="margin-bottom:22px"><div class="sec"><h2>Skills</h2><span class="chip" id="selN">${state.sel.size} selected</span></div><div class="skills">${SK.map((k,i)=>`<button class="skill ${k[1]>0?'pos':'neg'}" data-sk="${i}">${esc(k[0])}<span>${k[1]>0?'+':''}${k[1]*5}</span></button>`).join('')}</div></div>
@@ -1368,7 +1376,7 @@ if(t.id==='reteach')toast('Reteach practice assigned');
 if(t.id==='newWk'){modal(`<h2>${{newWk:'New warm-up week'}[t.id]}</h2><p>In the real hub this opens the full form.</p>`)}
 if(t.id==='card'){modal('<h2>Stripe Checkout</h2><p>In the real hub this opens Stripe\'s secure page. Omnichalk never sees card numbers.</p>')}
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.s){const s=DB[state.p].find(x=>x.id===t.dataset.s);const a=+t.dataset.a;const v=t.value.trim().toUpperCase();s.scores[a]=v===''?(LIVE?'':null):v==='L'?'late':LIVE&&v==='M'?null:Math.max(0,Math.min(ASSIGN[a].max,+v||0));if(LIVE)CB.saveScore(ASSIGN[a].id,s.id,s.scores[a]).catch(liveErr);const td=t.parentElement;td.className=cellCls(s,a);const g=pct(s);$('ov-'+s.id).textContent=hasG(s)?letter(g)+' '+g.toFixed(1)+'%':'—'}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.s){const s=DB[state.p].find(x=>x.id===t.dataset.s);const a=+t.dataset.a;const v=t.value.trim().toUpperCase();s.scores[a]=v===''?(LIVE?'':null):v==='L'?'late':LIVE&&v==='M'?null:Math.max(0,Math.min(ASSIGN[a].max,+v||0));if(LIVE)CB.saveScore(ASSIGN[a].id,s.id,s.scores[a]).catch(liveErr);const td=t.parentElement;td.className=cellCls(s,a);$('gh-'+a).className=isGraded(a)?'g-ok':'';const g=pct(s),ov=$('ov-'+s.id);ov.className='grade '+(hasG(s)?gradeCls(g):'');ov.textContent=hasG(s)?letter(g)+' '+g.toFixed(1)+'%':'—'}});
 document.addEventListener('submit',e=>{if(e.target.id==='todoF'){e.preventDefault();const v=$('todoIn').value.trim();if(v){TODO.unshift([v,false,'New']);render()}}});
 document.addEventListener('change',e=>{if(e.target.id==='todaySch'){const x=SCHED[+e.target.value],iso=isoDay();SCHED.forEach(y=>{y.dates=y.dates.filter(dt=>dt!==iso)});if(x!==todaySched())x.dates.push(iso);state.sch=SCHED.indexOf(x);saveSched('Today uses '+x.name);return}
 if(e.target.id==='svPick'){state.sv=e.target.value;render();return}const g=e.target.dataset.tog;if(g){e.target.checked?HID.delete(g):HID.add(g);saveTabs();render();toast((NAMES[g]||NAV.flatMap(x=>x[1]).find(x=>x[0]===g)[1])+(e.target.checked?' is on':' is hidden'));return}const nm=e.target.dataset.name;if(nm){const v=e.target.value.trim();v?NAMES[nm]=v:delete NAMES[nm];saveTabs();render();toast('Tab renamed');return}const i=e.target.dataset.td;if(i!==undefined){TODO[i][1]=e.target.checked;render()}});

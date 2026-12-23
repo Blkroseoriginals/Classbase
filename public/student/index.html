@@ -186,7 +186,9 @@ label.f input{border:2.5px solid var(--line);border-radius:12px;padding:10px 12p
 </head>
 <body>
 <style>
-.view-as{display:flex;align-items:center;justify-content:center;gap:8px 16px;flex-wrap:wrap;padding:8px 14px;background:#141414;color:#fff;font-size:15px}.view-as .btn{background:#fff;color:#141414;min-height:36px;padding:4px 14px;box-shadow:none}
+.view-as{display:flex;align-items:center;justify-content:center;gap:8px 16px;flex-wrap:wrap;padding:8px 14px;background:#141414;color:#fff;font-size:15px}.view-as select{font:inherit;font-weight:700;color:#141414;background:#F5CB2E;border:0;border-radius:99px;padding:5px 12px;min-height:36px;max-width:220px;cursor:pointer}.view-as :focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:600px){.view-as{gap:8px}.view-as select{max-width:150px}.va-note{font-size:13px}}
+.view-as .btn{background:#fff;color:#141414;min-height:36px;padding:4px 14px;box-shadow:none}
 .portal{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
 .portal.mini{grid-template-columns:72px minmax(0,1fr)}
 .sb{background:var(--side,var(--g) url(/assets/brand/chalkboard-texture.webp) 0 0/1024px 1024px repeat);color:var(--side-t,var(--chalk));border-right:3px solid var(--k);padding:16px 12px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;overflow:auto}
@@ -330,7 +332,7 @@ input[type=range]{width:100%;accent-color:var(--g);height:30px}
 let ME=null;
 // ?as=<student>&class=<class>: a signed-in teacher looking at this student's hub, read-only.
 const Q=new URLSearchParams(location.search),VIEW=Q.has('as');
-if(VIEW&&window.CB&&CB.live){ME=await CB.viewAsStudent(Q.get('as'),Q.get('class')).catch(()=>null);if(!ME){location.replace('/teacher/#studentview');await new Promise(()=>{})}}
+if(VIEW&&window.CB&&CB.live){try{ME=await CB.viewAsStudent(Q.get('as'),Q.get('class'))}catch(e){}if(!ME){location.replace('/teacher/#studentview');await new Promise(()=>{})}}
 else if(window.CB&&CB.live){ME=CB.studentToken()?await CB.studentMe().catch(()=>null):null;if(!ME){location.replace('/login.html?role=student');await new Promise(()=>{})}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -348,6 +350,12 @@ const SECTIONS=[
 {n:'Section 3 · Logos',items:[['Logo sketches','Day 1',['Slides'],'Graded','10/10'],['Logo redesign','Day 4',['Template','Rubric'],'Graded','46/50']]},
 {n:'Section 4 · Typography',items:[['Type anatomy notes','Day 1',['Slides','Video'],'Turned in',''],['Type poster','Day 3',['Template','Rubric'],'Turned in','',{id:'s1',directions:'Pick one word and make a poster that shows what it means using only type.',file:{name:'Type poster planning sheet',mode:'copy',url:'sample'}}],['Pen tool practice','Day 4',['Video'],'Assigned',''],['Grid flyer','Day 5',['Template'],'Assigned','',{id:'s2',directions:'Fill in the planning sheet, then lay out your flyer on the grid.',file:{name:'Grid flyer planning sheet',mode:'copy',url:'sample'}}]]},
 {n:'Section 5 · Layout',items:[['Layout critique','Day 1',['Slides'],'Upcoming',''],['Magazine spread','Day 3',['Template','Rubric'],'Upcoming','']]}];
+// The teacher's period and student menus in the "Viewing as" bar. One class shows as plain text.
+function viewMenus(){const L=ME&&ME.classes||[],cid=Q.get('class'),c=L.find(x=>x.id===cid);if(!c)return `<span>Viewing as <b>${esc(S.name)}</b></span>`;
+const pick=(id,label,list,on)=>`<select id="${id}" aria-label="${label}">${list.map(x=>`<option value="${esc(x.id)}" ${x.id===on?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
+return `<span>Viewing as</span>${L.length>1?pick('vaClass','Period',L,cid):`<b>${esc(c.name)}</b>`}${pick('vaStudent','Student',c.students,Q.get('as'))}`}
+// Opens another student on the same tab of the hub. A new period starts with its first student.
+function viewGo(cid,sid){const c=ME.classes.find(x=>x.id===cid);location.href=`/student/?as=${encodeURIComponent(sid||c.students[0].id)}&class=${encodeURIComponent(cid)}${location.hash}`}
 // The three parts a student can color, with each one's original color.
 const PARTS={side:['Left sidebar','#0f3d33'],top:['Top bar','#f5cb2e'],bg:['Page','#fdf5de']};
 const S={play:null,arcadeLive:0,signed:false,name:'Ava B.',pts:585,arcade:7420,seat:14,photo:{},colors:{side:'',top:'',bg:''},mini:false,cwView:'list',cwFilter:'All',open:{3:true},section:4,
@@ -573,7 +581,7 @@ function login(){return `<div class="login"><form class="box" id="loginF"><div c
 
 function render(){const root=$('root');if(!S.signed){root.innerHTML=login();return}
 const k=V[location.hash.slice(1)]?location.hash.slice(1):'home';
-root.innerHTML=`${VIEW?`<div class="view-as" role="status"><span>Viewing as <b>${esc(S.name)}</b> · Nothing you do here is saved.</span><a class="btn sm" href="/teacher/#studentview">Back to Teacher Hub</a></div>`:''}<div class="portal ${S.mini?'mini':''} ${skin(S.colors).cls}" style="${skin(S.colors).style}"><aside class="sb" id="sb" aria-label="Hub sidebar"><div class="brand">${logo}<span class="t">OmniChalk</span></div><div class="hi">Student Hub</div><nav aria-label="Hub menu">${TABS.filter(([id])=>id!=='hallpass'||HallPass.on()).map(([id,n])=>`<a href="#${id}" ${id===k?'aria-current="page"':''} title="${n}">${ic(id)}<span class="lbl">${n}</span>${id==='feed'&&S.feed.some(f=>f.unread)?'<span class="dot lbl" style="margin-left:auto"></span>':''}</a>`).join('')}</nav>
+root.innerHTML=`${VIEW?`<div class="view-as" role="status">${viewMenus()}<span class="va-note">Nothing you do here is saved.</span><a class="btn sm" href="/teacher/#studentview">Back to Teacher Hub</a></div>`:''}<div class="portal ${S.mini?'mini':''} ${skin(S.colors).cls}" style="${skin(S.colors).style}"><aside class="sb" id="sb" aria-label="Hub sidebar"><div class="brand">${logo}<span class="t">OmniChalk</span></div><div class="hi">Student Hub</div><nav aria-label="Hub menu">${TABS.filter(([id])=>id!=='hallpass'||HallPass.on()).map(([id,n])=>`<a href="#${id}" ${id===k?'aria-current="page"':''} title="${n}">${ic(id)}<span class="lbl">${n}</span>${id==='feed'&&S.feed.some(f=>f.unread)?'<span class="dot lbl" style="margin-left:auto"></span>':''}</a>`).join('')}</nav>
 <div class="foot"><button id="bgBtn">${ic('bg')}<span class="lbl">Change colors</span></button><button id="miniBtn" aria-label="Collapse sidebar">${ic('col')}<span class="lbl">Collapse sidebar</span></button><button id="out">${ic('out')}<span class="lbl">${VIEW?'Back to Teacher Hub':'Sign out'}</span></button></div></aside>
 <main class="pmain"><div class="topline"><button class="btn sm mtoggle" id="menu">Menu</button><button class="av" id="photoBtn2" aria-label="Profile settings" title="Your profile" style="background:var(--l);color:var(--k);border-color:var(--k);cursor:pointer;width:40px;height:40px;flex:none">${face()}</button><span class="cls">${esc(CLASSNAME)}</span>${S.seat?`<button type="button" class="chip seat-chip" id="seatBtn2" title="Your seat in the seating chart">Seat ${S.seat}</button>`:''}<span class="grow"></span>${HallPass.chip()}<span class="chip pts">★ ${S.pts} pts</span>${themeBtn()}</div>${ME&&!LIVE_TABS.has(k)?'<div class="box pad" style="margin-bottom:18px;border-style:dashed"><b>Sample page.</b> Your teacher hasn\u2019t connected this part yet.</div>':''}${V[k]()}${ME?'':'<p class="note">Prototype with sample student data, modeled on the Mr. F Hub student side. Nothing here is saved.</p>'}</main></div>`}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
@@ -582,7 +590,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
 if(f.id==='loginF'){S.name=$('who').value;S.signed=true;if(!location.hash)location.hash='home';render();toast('Welcome back!')}
 if(f.dataset.cm!==undefined){const i=f.querySelector('input');if(i.value.trim()){i.value='';toast('Comment sent to Mr. F for approval')}}
 if(f.id==='joinF'){const v=$('joinCode').value.trim();if(!/^\d{6}$/.test(v)){toast('Enter the 6-digit code on the board');return}S.play={code:v,stage:'wait',qi:0,picked:null};S.arcadeLive=0;render();setTimeout(()=>{if(S.play&&S.play.stage==='wait'){S.play.stage='q';render()}},2500)}});
-document.addEventListener('change',e=>{if(e.target.id==='cvF'||e.target.id==='phF'){coverPick(e.target.files[0],e.target.id==='phF'?'photo':'cover');e.target.value=''}});
+document.addEventListener('change',e=>{if(e.target.id==='vaClass')viewGo(e.target.value);if(e.target.id==='vaStudent')viewGo(Q.get('class'),e.target.value);if(e.target.id==='cvF'||e.target.id==='phF'){coverPick(e.target.files[0],e.target.id==='phF'?'photo':'cover');e.target.value=''}});
 document.addEventListener('input',e=>{if(e.target.id==='cOwn')colorSet(e.target.value);if(e.target.id==='cvR')coverDraw();if(e.target.id==='secRange'){S.section=+e.target.value;S.open={[S.section-1]:true};render();$('secRange')?.focus()}});
 document.addEventListener('click',e=>{if(!ME&&e.target.closest('#cvTpl')){e.preventDefault();modal(`<h2>Cover template</h2><p>In the real hub this downloads to the student\u2019s device.</p><img src="/assets/cover-template.png" alt="Template, 1200 by 300 pixels" style="width:100%;border:3px solid var(--line)">`);$('dlg').classList.add('wide');return}
 const cp=e.target.closest('[data-cpart]');if(cp&&pick){pick.part=cp.dataset.cpart;colorShow();if(cp.tagName==='BUTTON')$('cParts').querySelector('[aria-pressed=true]').focus();return}
