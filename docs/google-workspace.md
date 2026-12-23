@@ -6,7 +6,7 @@ Teachers connect Google Classroom, Drive and Calendar in **Teacher Hub → Googl
 | --- | --- | --- |
 | Classroom | Import a class roster, then check for new students later. Copies names only and never removes anyone. | `classroom.courses.readonly`, `classroom.rosters.readonly` |
 | Drive | Save a class gradebook as a Google Sheet in an "Omnichalk" folder. | `drive.file` (only files Omnichalk made) |
-| Calendar | See the next two weeks, and send upcoming due dates to an "Omnichalk due dates" calendar. Sending again updates the same events. | `calendar.events.readonly`, `calendar.app.created` |
+| Calendar | See the next two weeks, and send upcoming due dates to an "Omnichalk due dates" calendar. Sending again updates the same events. | `calendar.events.owned.readonly`, `calendar.app.created` |
 
 ## How it works
 
@@ -28,7 +28,7 @@ Until step 5 is done, the tab says "Coming soon" and the Connect buttons are off
 
 ## Opening it to every teacher
 
-While the Google app is in Testing, only listed test users (up to 100) can connect, and Google makes them reconnect every 7 days. To open it up, the app has to be published and pass Google's verification: a live privacy policy on omnichalk.com, proof of domain ownership, a reason for each permission and a demo video. School Google admins may also have to approve Omnichalk for their district.
+The Google app is published (In production) with verified branding, so any Google account can connect Classroom and Drive. Reading calendar events is a sensitive permission: until Google approves it (a reason and a YouTube demo video, sent from Google Auth Platform > Verification Center), teachers may see an "unverified app" warning when connecting Calendar, and at most 100 people can. School Google admins may also have to approve Omnichalk for their district.
 
 ## Testing
 
