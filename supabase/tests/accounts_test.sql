@@ -309,3 +309,16 @@ select 'another teacher sees none (0):', count(*) from skill_ratings;
 insert into skill_ratings (class_id, title, stars) select class_id, 'Not mine', 1 from va;  -- error: row-level security
 reset role; reset request.jwt.claim.sub; set role anon;
 select count(*) from skill_ratings;  -- error: permission denied
+-- Chalk Check reports
+reset role; reset request.jwt.claim.sub; set role authenticated; set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+select 'a check starts once a minute (ok, wait):', start_class_check(class_id), start_class_check(class_id) from va;
+select count(*) from class_check_runs;  -- error: permission denied
+insert into class_checks (class_id, report) select class_id, '{"summary": "ok"}' from va;
+select 'its teacher sees the report (1):', count(*) from class_checks;
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+select 'another teacher can''t start one or see it (missing, 0):', start_class_check(class_id), (select count(*) from class_checks) from va;
+insert into class_checks (class_id, report) select class_id, '{}' from va;  -- error: row-level security
+reset role; reset request.jwt.claim.sub; set role anon;
+select start_class_check(class_id) from va;  -- error: permission denied
+reset role; delete from students where id = (select student_id from va);
+select 'deleting a student deletes the report (0):', count(*) from class_checks;
