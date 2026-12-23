@@ -235,6 +235,18 @@
     check(await sb.from('course_sections').delete().eq('id', id));
   }
 
+  // Rubrics: the weighted categories classes are graded on. plans: [{classId, rows: [{id, name, weight}], moves: [{from, to}], none}].
+  // Assignments move to their new category before the old one is deleted. none is where work without a category goes, if anywhere.
+  async function saveRubrics(plans) {
+    check(await sb.from('grade_categories').upsert(plans.flatMap((p) => p.rows.map((r, i) => ({ id: r.id, class_id: p.classId, name: r.name, weight: r.weight, sort_order: i })))));
+    const moves = plans.flatMap((p) => p.moves);
+    for (const p of plans) {
+      if (p.none) check(await sb.from('assignments').update({ category_id: p.none }).eq('class_id', p.classId).is('category_id', null));
+    }
+    for (const m of moves) check(await sb.from('assignments').update({ category_id: m.to }).eq('category_id', m.from));
+    if (moves.length) check(await sb.from('grade_categories').delete().in('id', moves.map((m) => m.from)));
+  }
+
   async function addStudents(classId, names) {
     return check(await sb.rpc('add_students', { p_class: classId, p_names: names }));
   }
@@ -575,7 +587,7 @@
     live, sb, friendly,
     session, signUp, signIn, google, providers, resetPassword, updatePassword, signOut,
     account, requireTeacher, requireOwner, teacherProfile, saveSetup,
-    loadHub, saveScore, addAssignment, updateAssignment, deleteAssignment, saveSection, sortSections, deleteSection, addStudents, removeStudent, studentCover, removeStudentCover, pendingPhotos, approvedPhotos, reviewPhoto, setStudentPhoto, removeStudentPhoto, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken, saveQCategory, deleteQCategory, saveQuestion, deleteQuestion, saveCfa, deleteCfa, saveSeating, googleApi, uploadAssignmentFile,
+    loadHub, saveScore, addAssignment, updateAssignment, deleteAssignment, saveSection, sortSections, deleteSection, saveRubrics, addStudents, removeStudent, studentCover, removeStudentCover, pendingPhotos, approvedPhotos, reviewPhoto, setStudentPhoto, removeStudentPhoto, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken, saveQCategory, deleteQCategory, saveQuestion, deleteQuestion, saveCfa, deleteCfa, saveSeating, googleApi, uploadAssignmentFile,
     loadSubs, saveSubPlan, createSubPass, renewSubPass, revokeSubPass, deleteSubPass, subPreview, subView, subSaveNote,
     hallOpen, hallDecide, hallLog,
     viewAsStudent, studentToken, studentSignIn, studentMe, studentHall, studentTurnIn, studentTakeBack, studentSetCover, studentSetColors, studentSetPhoto, studentSignOut,

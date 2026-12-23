@@ -282,3 +282,19 @@ set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
 select 'someone else''s student (t):', view_as_student(student_id, class_id) is null from va;
 reset role; select 'and no session is left behind (t):', (select count(*) from student_sessions) = n from sess;
 set role anon; select view_as_student(student_id, class_id) from va;  -- error: permission denied
+-- Rubrics: a teacher renames a category, adds one, and moves work out of one before deleting it (saveRubrics in cb.js)
+reset role; reset request.jwt.claim.sub; select set_config('request.headers', '', false) is not null; set role authenticated; set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+create temp table rb as select g.id, g.class_id, g.name from grade_categories g join classes c on c.id = g.class_id where c.join_code = 'ABC234';
+grant select on rb to anon;
+select 'work in the first category before (t):', count(*) > 0 from assignments where category_id = (select id from rb order by name limit 1);
+insert into grade_categories (id, class_id, name, weight, sort_order) select id, class_id, name || ' renamed', 40, 0 from rb on conflict (id) do update set name = excluded.name, weight = excluded.weight, sort_order = excluded.sort_order;
+insert into grade_categories (id, class_id, name, weight, sort_order) select '99999999-0000-0000-0000-000000000001', class_id, 'Labs', 60, 1 from rb limit 1;
+update assignments set category_id = '99999999-0000-0000-0000-000000000001' where category_id in (select id from rb);
+delete from grade_categories where id in (select id from rb);
+select 'one category left, holding the work (1, t):', (select count(*) from grade_categories where class_id = (select class_id from rb limit 1)), count(*) > 0 from assignments where category_id = '99999999-0000-0000-0000-000000000001';
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+update grade_categories set weight = 1 where name = 'Labs';
+insert into grade_categories (class_id, name) select class_id, 'Not mine' from rb limit 1;  -- error: row-level security
+reset role; reset request.jwt.claim.sub; set role anon;
+select set_config('request.headers', json_build_object('x-student-token', student_sign_in('ABC234','Mateo', (select pin from pins where first_name='Mateo'))->>'token')::text, false) is not null as mateo_signed_in;
+select 'student sees the new name and percentage, unchanged by the other teacher (Labs, 60):', w->>'category', w->>'weight' from jsonb_array_elements(student_me()->'work') w where w->>'title' = 'Poster';
