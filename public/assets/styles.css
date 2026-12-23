@@ -170,6 +170,14 @@ a.feat:hover{transform:translate(-3px,-3px) rotate(-.5deg)}
 .field .err{color:#B3261E;font-weight:700;font-size:14px;margin-top:4px;display:none}
 .field.invalid input,.field.invalid select{border-color:#B3261E}
 .field.invalid .err{display:block}
+.consent{display:grid;grid-template-columns:24px 1fr;gap:4px 12px;align-items:start}
+.consent input{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;border:3px solid var(--ink);border-radius:7px;background:var(--cream) center/16px no-repeat;cursor:pointer}
+.consent input:checked{background-color:var(--mint);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23111' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.5 3.5L13 4.5'/%3E%3C/svg%3E")}
+.consent input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.consent label{font-size:14px;font-weight:600;line-height:1.6;padding-top:1px;cursor:pointer}
+.consent .err{grid-column:2;color:#B3261E;font-weight:700;font-size:14px;display:none}
+.consent.invalid input{border-color:#B3261E}
+.consent.invalid .err{display:block}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .role-toggle{display:grid;grid-template-columns:1fr 1fr;border:3px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff}
 .role-toggle button{font:inherit;font-weight:700;padding:11px;border:0;background:transparent;cursor:pointer}
