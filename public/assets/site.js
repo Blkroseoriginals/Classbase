@@ -79,6 +79,9 @@
 
   // Simple client-side validation. With Supabase configured, valid forms are handed to auth-pages.js.
   document.querySelectorAll('form[data-validate]').forEach((form) => {
+    form.querySelector('[name=terms]')?.addEventListener('change', (e) => {
+      if (e.target.checked) e.target.closest('.consent').classList.remove('invalid');
+    });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       let ok = true;
@@ -91,7 +94,10 @@
         if (!valid) ok = false;
       });
       const terms = form.querySelector('[name=terms]');
-      if (terms && !terms.checked) { ok = false; terms.closest('label').style.color = '#B3261E'; }
+      if (terms) {
+        terms.closest('.consent').classList.toggle('invalid', !terms.checked);
+        if (!terms.checked) ok = false;
+      }
       if (!ok) { form.querySelector('.invalid input, .invalid select')?.focus(); return; }
       // Live accounts: assets/auth-pages.js signs the teacher or student in.
       if (form.dataset.auth && window.CB && window.CB.live) {
