@@ -248,6 +248,11 @@ select 'and read back (data:image/jpeg;base64,AAAA):', student_cover();
 select student_set_cover('data:image/svg+xml;base64,AAAA');  -- error: check constraint
 select student_set_cover('https://example.com/x.jpg');  -- error: check constraint
 select count(*) from student_covers;  -- error: permission denied
+-- Hub colors
+select 'colors are saved (t):', student_set_colors('{"side": "#1b2a5c", "bg": "#ddf7e4"}');
+select 'and read back (#1b2a5c, #ddf7e4):', student_colors() ->> 'side', student_colors() ->> 'bg';
+select student_set_colors('{"top": "red;}"}');  -- error: check constraint
+select student_set_colors('{"other": "#ffffff"}');  -- error: check constraint
 select 'signed out (f, t):', set_config('request.headers', '{}', false) is null or student_set_cover('preset:1'), student_cover() is null;
 reset role; set role authenticated; set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
 select 'someone else sees no covers (0):', count(*) from student_covers;
