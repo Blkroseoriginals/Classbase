@@ -87,3 +87,7 @@ The full flow (sign up → setup wizard → hub → login cards → gradebook �
 - Stripe checkout and webhooks that set `teachers.status`.
 - Connect `/admin/` to the database and add the admin console's tables.
 - Export a class and delete a class or student from the hub, with a deletion receipt.
+
+## View as Student
+
+The button on Student View opens `/student/?as=<student>&class=<class>`. `view_as_student()` checks that the student is in one of the signed-in teacher's classes, then returns what the student's own functions return. It uses a session that is deleted before the call ends and never sends its token, so the page is read-only. Needs `20261223050000_view_as_student.sql`.

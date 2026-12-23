@@ -186,6 +186,7 @@ label.f input{border:2.5px solid var(--line);border-radius:12px;padding:10px 12p
 </head>
 <body>
 <style>
+.view-as{display:flex;align-items:center;justify-content:center;gap:8px 16px;flex-wrap:wrap;padding:8px 14px;background:#141414;color:#fff;font-size:15px}.view-as .btn{background:#fff;color:#141414;min-height:36px;padding:4px 14px;box-shadow:none}
 .portal{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
 .portal.mini{grid-template-columns:72px minmax(0,1fr)}
 .sb{background:var(--side,var(--g) url(/assets/brand/chalkboard-texture.webp) 0 0/1024px 1024px repeat);color:var(--side-t,var(--chalk));border-right:3px solid var(--k);padding:16px 12px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;overflow:auto}
@@ -200,6 +201,7 @@ label.f input{border:2.5px solid var(--line);border-radius:12px;padding:10px 12p
 .sb .foot{margin-top:auto;display:grid;gap:8px}
 .sb .foot svg{width:20px;height:20px;flex:none}
 .sb .foot button{display:flex;align-items:center;gap:10px;background:transparent;border:2.5px solid color-mix(in srgb,currentColor 40%,transparent);color:inherit;border-radius:12px;padding:8px 10px;font-weight:700;cursor:pointer;min-height:42px}
+@media(min-width:861px){.view-as{height:52px;flex-wrap:nowrap}.view-as+.portal .sb{height:calc(100vh - 52px)}}
 .mini .sb .lbl,.mini .sb .hi{display:none}.mini .sb .brand span.t{display:none}.mini .sb nav a{justify-content:center}.mini .sb .foot button{justify-content:center}
 .pmain{padding:18px clamp(14px,3vw,32px) 60px;background:var(--pbg,var(--bg));transition:background .2s}
 .topline{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-18px calc(-1*clamp(14px,3vw,32px)) 22px;padding:12px clamp(14px,3vw,32px);background:var(--top,var(--y));color:var(--top-t,var(--k));border-bottom:3px solid var(--k);position:sticky;top:0;z-index:6}
@@ -326,7 +328,10 @@ input[type=range]{width:100%;accent-color:var(--g);height:30px}
 /* Live accounts: students sign in on /login.html with class code, first name and PIN.
    Without Supabase configured, this page runs its built-in sample preview. */
 let ME=null;
-if(window.CB&&CB.live){ME=CB.studentToken()?await CB.studentMe().catch(()=>null):null;if(!ME){location.replace('/login.html?role=student');await new Promise(()=>{})}}
+// ?as=<student>&class=<class>: a signed-in teacher looking at this student's hub, read-only.
+const Q=new URLSearchParams(location.search),VIEW=Q.has('as');
+if(VIEW&&window.CB&&CB.live){ME=await CB.viewAsStudent(Q.get('as'),Q.get('class')).catch(()=>null);if(!ME){location.replace('/teacher/#studentview');await new Promise(()=>{})}}
+else if(window.CB&&CB.live){ME=CB.studentToken()?await CB.studentMe().catch(()=>null):null;if(!ME){location.replace('/login.html?role=student');await new Promise(()=>{})}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const I={hallpass:'<path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M10 7h4M9.5 14l2 2 3.5-4"/>',home:'<path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',camera:'<path d="M4 7h4l2-3h4l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',feed:'<path d="M4 5h16v11H8l-4 4z"/>',classwork:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',warmups:'<path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/>',slides:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',resources:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>',arcade:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5M15 11h.01M18 14h.01"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',social:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',bg:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>',col:'<path d="M15 6l-6 6 6 6"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>'};
@@ -568,8 +573,8 @@ function login(){return `<div class="login"><form class="box" id="loginF"><div c
 
 function render(){const root=$('root');if(!S.signed){root.innerHTML=login();return}
 const k=V[location.hash.slice(1)]?location.hash.slice(1):'home';
-root.innerHTML=`<div class="portal ${S.mini?'mini':''} ${skin(S.colors).cls}" style="${skin(S.colors).style}"><aside class="sb" id="sb" aria-label="Hub sidebar"><div class="brand">${logo}<span class="t">OmniChalk</span></div><div class="hi">Student Hub</div><nav aria-label="Hub menu">${TABS.filter(([id])=>id!=='hallpass'||HallPass.on()).map(([id,n])=>`<a href="#${id}" ${id===k?'aria-current="page"':''} title="${n}">${ic(id)}<span class="lbl">${n}</span>${id==='feed'&&S.feed.some(f=>f.unread)?'<span class="dot lbl" style="margin-left:auto"></span>':''}</a>`).join('')}</nav>
-<div class="foot"><button id="bgBtn">${ic('bg')}<span class="lbl">Change colors</span></button><button id="miniBtn" aria-label="Collapse sidebar">${ic('col')}<span class="lbl">Collapse sidebar</span></button><button id="out">${ic('out')}<span class="lbl">Sign out</span></button></div></aside>
+root.innerHTML=`${VIEW?`<div class="view-as" role="status"><span>Viewing as <b>${esc(S.name)}</b> · Nothing you do here is saved.</span><a class="btn sm" href="/teacher/#studentview">Back to Teacher Hub</a></div>`:''}<div class="portal ${S.mini?'mini':''} ${skin(S.colors).cls}" style="${skin(S.colors).style}"><aside class="sb" id="sb" aria-label="Hub sidebar"><div class="brand">${logo}<span class="t">OmniChalk</span></div><div class="hi">Student Hub</div><nav aria-label="Hub menu">${TABS.filter(([id])=>id!=='hallpass'||HallPass.on()).map(([id,n])=>`<a href="#${id}" ${id===k?'aria-current="page"':''} title="${n}">${ic(id)}<span class="lbl">${n}</span>${id==='feed'&&S.feed.some(f=>f.unread)?'<span class="dot lbl" style="margin-left:auto"></span>':''}</a>`).join('')}</nav>
+<div class="foot"><button id="bgBtn">${ic('bg')}<span class="lbl">Change colors</span></button><button id="miniBtn" aria-label="Collapse sidebar">${ic('col')}<span class="lbl">Collapse sidebar</span></button><button id="out">${ic('out')}<span class="lbl">${VIEW?'Back to Teacher Hub':'Sign out'}</span></button></div></aside>
 <main class="pmain"><div class="topline"><button class="btn sm mtoggle" id="menu">Menu</button><button class="av" id="photoBtn2" aria-label="Profile settings" title="Your profile" style="background:var(--l);color:var(--k);border-color:var(--k);cursor:pointer;width:40px;height:40px;flex:none">${face()}</button><span class="cls">${esc(CLASSNAME)}</span>${S.seat?`<button type="button" class="chip seat-chip" id="seatBtn2" title="Your seat in the seating chart">Seat ${S.seat}</button>`:''}<span class="grow"></span>${HallPass.chip()}<span class="chip pts">★ ${S.pts} pts</span>${themeBtn()}</div>${ME&&!LIVE_TABS.has(k)?'<div class="box pad" style="margin-bottom:18px;border-style:dashed"><b>Sample page.</b> Your teacher hasn\u2019t connected this part yet.</div>':''}${V[k]()}${ME?'':'<p class="note">Prototype with sample student data, modeled on the Mr. F Hub student side. Nothing here is saved.</p>'}</main></div>`}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
@@ -582,7 +587,7 @@ document.addEventListener('input',e=>{if(e.target.id==='cOwn')colorSet(e.target.
 document.addEventListener('click',e=>{if(!ME&&e.target.closest('#cvTpl')){e.preventDefault();modal(`<h2>Cover template</h2><p>In the real hub this downloads to the student\u2019s device.</p><img src="/assets/cover-template.png" alt="Template, 1200 by 300 pixels" style="width:100%;border:3px solid var(--line)">`);$('dlg').classList.add('wide');return}
 const cp=e.target.closest('[data-cpart]');if(cp&&pick){pick.part=cp.dataset.cpart;colorShow();if(cp.tagName==='BUTTON')$('cParts').querySelector('[aria-pressed=true]').focus();return}
 const t=e.target.closest('button');if(!t)return;const d=t.dataset;
-if(t.id==='out'){if(ME){CB.studentSignOut().then(()=>location.replace('/login.html?role=student'));return}S.signed=false;render()}
+if(t.id==='out'){if(VIEW){location.href='/teacher/#studentview';return}if(ME){CB.studentSignOut().then(()=>location.replace('/login.html?role=student'));return}S.signed=false;render()}
 if(t.id==='menu')$('sb').classList.toggle('open');
 if(t.id==='themeBtn'){const th=isDark()?'light':'dark';document.documentElement.dataset.theme=th;try{localStorage.setItem('oc-theme',th)}catch(e){}t.setAttribute('aria-label',isDark()?'Switch to light mode':'Switch to dark mode')}
 if(t.id==='miniBtn'){S.mini=!S.mini;render()}
