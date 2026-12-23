@@ -251,6 +251,20 @@
   async function removeStudentCover(studentId) {
     check(await sb.from('student_covers').delete().eq('student_id', studentId));
   }
+  // Photos students sent in: [{student_id, pending, updated_at}] from every class.
+  async function pendingPhotos() {
+    return check(await sb.from('student_photos').select('student_id,pending,updated_at').not('pending', 'is', null).order('updated_at').limit(60));
+  }
+  async function approvedPhotos(classId) {
+    return check(await sb.from('student_photos').select('student_id,approved,students!inner(enrollments!inner(class_id))').eq('students.enrollments.class_id', classId).not('approved', 'is', null));
+  }
+  // False when the student changed or removed the photo after the teacher saw it.
+  async function reviewPhoto(p, ok) {
+    return check(await sb.rpc('review_student_photo', { p_student: p.student_id, p_seen: p.updated_at, p_ok: ok }));
+  }
+  async function removeStudentPhoto(studentId) {
+    check(await sb.from('student_photos').delete().eq('student_id', studentId));
+  }
   async function resetPins(classId, studentIds, onlyMissing) {
     return check(await sb.rpc('reset_student_pins', { p_class: classId, p_students: studentIds || null, p_only_missing: !!onlyMissing }));
   }
@@ -479,6 +493,7 @@
       data.seatKey = seat && seat.seat_key || null;
       data.room = seat && seat.room || null;   // tables only, no classmates
       data.cover = await c.rpc('student_cover').then(r => r.data, () => null) || null;
+      data.photo = await c.rpc('student_photo').then(r => r.data, () => null) || null;
       data.colors = await c.rpc('student_colors').then(r => r.data, () => null) || null;
       data.files = await c.rpc('student_work').then(r => r.data, () => null) || {};   // by assignment id: directions, body, file
     }
@@ -505,6 +520,11 @@
     const c = studentClient();
     if (!c || !check(await c.rpc('student_set_colors', { p_colors: colors }))) throw new Error('You were signed out. Sign in again.');
   }
+  // Sends a photo to the teacher for approval, or removes it with null.
+  async function studentSetPhoto(photo) {
+    const c = studentClient();
+    if (!c || !check(await c.rpc('student_set_photo', { p_photo: photo }))) throw new Error('You were signed out. Sign in again.');
+  }
   // cover: 'preset:0', a JPEG data URL, or null for the default
   async function studentSetCover(cover) {
     const c = studentSb();
@@ -526,9 +546,9 @@
     live, sb, friendly,
     session, signUp, signIn, google, providers, resetPassword, updatePassword, signOut,
     account, requireTeacher, requireOwner, teacherProfile, saveSetup,
-    loadHub, saveScore, addAssignment, updateAssignment, deleteAssignment, saveSection, sortSections, deleteSection, addStudents, removeStudent, studentCover, removeStudentCover, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken, saveQCategory, deleteQCategory, saveQuestion, deleteQuestion, saveCfa, deleteCfa, saveSeating, googleApi, uploadAssignmentFile,
+    loadHub, saveScore, addAssignment, updateAssignment, deleteAssignment, saveSection, sortSections, deleteSection, addStudents, removeStudent, studentCover, removeStudentCover, pendingPhotos, approvedPhotos, reviewPhoto, removeStudentPhoto, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken, saveQCategory, deleteQCategory, saveQuestion, deleteQuestion, saveCfa, deleteCfa, saveSeating, googleApi, uploadAssignmentFile,
     loadSubs, saveSubPlan, createSubPass, renewSubPass, revokeSubPass, deleteSubPass, subPreview, subView, subSaveNote,
     hallOpen, hallDecide, hallLog,
-    studentToken, studentSignIn, studentMe, studentHall, studentTurnIn, studentTakeBack, studentSetCover, studentSetColors, studentSignOut,
+    studentToken, studentSignIn, studentMe, studentHall, studentTurnIn, studentTakeBack, studentSetCover, studentSetColors, studentSetPhoto, studentSignOut,
   };
 })();

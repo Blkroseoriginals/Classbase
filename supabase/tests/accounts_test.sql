@@ -253,8 +253,20 @@ select 'colors are saved (t):', student_set_colors('{"side": "#1b2a5c", "bg": "#
 select 'and read back (#1b2a5c, #ddf7e4):', student_colors() ->> 'side', student_colors() ->> 'bg';
 select student_set_colors('{"top": "red;}"}');  -- error: check constraint
 select student_set_colors('{"other": "#ffffff"}');  -- error: check constraint
+-- Profile photos
+select 'photo waits for the teacher (t, waiting only):', student_set_photo('data:image/jpeg;base64,AAAA');
+select student_photo();
+select student_set_photo('https://example.com/x.jpg');  -- error: check constraint
+select review_student_photo(gen_random_uuid(), now(), true);  -- error: permission denied
 select 'signed out (f, t):', set_config('request.headers', '{}', false) is null or student_set_cover('preset:1'), student_cover() is null;
 reset role; set role authenticated; set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
 select 'someone else sees no covers (0):', count(*) from student_covers;
+reset role; create temp table ph as select student_id, updated_at from student_photos; grant select on ph to authenticated; set role authenticated;
+select 'or photos, and can''t approve one (0, f):', (select count(*) from student_photos), (select review_student_photo(student_id, updated_at, true) from ph);
 set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+update student_photos set approved = pending;  -- error: permission denied
+select 'an old look approves nothing (f):', review_student_photo(student_id, updated_at - interval '1 second', true) from ph;
+select 'their teacher approves it (t, then approved, nothing waiting):', review_student_photo(student_id, updated_at, true) from ph;
+select approved, pending, declined from student_photos;
+select 'and can remove it (1):', count(*) from (select 1 from student_photos) x; delete from student_photos;
 with d as (delete from student_covers returning 1) select 'their teacher can remove it (1):', count(*) from d;
