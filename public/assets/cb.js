@@ -167,9 +167,9 @@
       sb.from('seating_charts').select('class_id,layout,seats').eq('teacher_id', uid).then(check),
     ]);
     const ids = classes.map((c) => c.id);
-    let enrollments = [], categories = [], assignments = [], submissions = [], points = [], sections = [], copies = [];
+    let enrollments = [], categories = [], assignments = [], submissions = [], points = [], sections = [], copies = [], ratings = [];
     if (ids.length) {
-      [enrollments, categories, assignments, submissions, points, sections, copies] = await Promise.all([
+      [enrollments, categories, assignments, submissions, points, sections, copies, ratings] = await Promise.all([
         fetchAll(() => sb.from('enrollments').select('class_id,seat_index,students(id,first_name,last_name,avatar_color,pin_set_at)').in('class_id', ids).eq('status', 'active').order('student_id')),
         fetchAll(() => sb.from('grade_categories').select('id,class_id,name,weight,sort_order').in('class_id', ids).order('sort_order')),
         fetchAll(() => sb.from('assignments').select('id,class_id,category_id,title,description,points_possible,due_at,kind,published,section_id,file,sort_order,created_at').in('class_id', ids).order('created_at')),
@@ -177,9 +177,10 @@
         fetchAll(() => sb.from('student_points').select('student_id,class_id,points,points_today').in('class_id', ids)),
         fetchAll(() => sb.from('course_sections').select('id,class_id,name,sort_order').in('class_id', ids).order('sort_order').order('created_at').order('id')),
         fetchAll(() => sb.from('assignment_copies').select('assignment_id,student_id,url,assignments!inner(class_id)').in('assignments.class_id', ids).order('assignment_id').order('student_id')),
+        fetchAll(() => sb.from('skill_ratings').select('id,class_id,student_id,code,title,stars,note').in('class_id', ids).order('id')),
       ]);
     }
-    return { account: acct, me, settings, ranks, rewards, schedules, links, qcats, questions, cfas, seating, skills, classes, enrollments, categories, assignments, submissions, points, sections, copies };
+    return { account: acct, me, settings, ranks, rewards, schedules, links, qcats, questions, cfas, seating, skills, classes, enrollments, categories, assignments, submissions, points, sections, copies, ratings };
   }
 
   // v: number = graded score, 'late', null = missing, '' = not graded yet
@@ -413,6 +414,15 @@
     check(await sb.from('cfas').delete().eq('id', id));
   }
 
+  // Star ratings (0 to 5) on standards and topics. student is empty for the whole class.
+  async function saveRating(r) {
+    const row = { ...(r.id ? { id: r.id } : {}), class_id: r.cls, student_id: r.student || null, code: r.code, title: r.title, stars: r.stars, note: r.note, updated_at: new Date().toISOString() };
+    return check(await sb.from('skill_ratings').upsert(row).select('id').single());
+  }
+  async function deleteRating(id) {
+    check(await sb.from('skill_ratings').delete().eq('id', id));
+  }
+
   // Substitutes: the teacher's sub plan, one-day links and the notes subs leave.
   // Subs have no account. subView and subSaveNote go by the token in their link.
   async function loadSubs() {
@@ -596,7 +606,7 @@
     live, sb, friendly,
     session, signUp, signIn, google, providers, resetPassword, updatePassword, signOut,
     account, requireTeacher, requireOwner, teacherProfile, saveSetup,
-    loadHub, saveScore, addAssignment, updateAssignment, deleteAssignment, saveSection, sortSections, deleteSection, saveRubrics, addStudents, removeStudent, studentCover, removeStudentCover, pendingPhotos, approvedPhotos, reviewPhoto, setStudentPhoto, removeStudentPhoto, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken, saveQCategory, deleteQCategory, saveQuestion, deleteQuestion, saveCfa, deleteCfa, saveSeating, googleApi, uploadAssignmentFile,
+    loadHub, saveScore, addAssignment, updateAssignment, deleteAssignment, saveSection, sortSections, deleteSection, saveRubrics, addStudents, removeStudent, studentCover, removeStudentCover, pendingPhotos, approvedPhotos, reviewPhoto, setStudentPhoto, removeStudentPhoto, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken, saveQCategory, deleteQCategory, saveQuestion, deleteQuestion, saveCfa, deleteCfa, saveRating, deleteRating, saveSeating, googleApi, uploadAssignmentFile,
     loadSubs, saveSubPlan, createSubPass, renewSubPass, revokeSubPass, deleteSubPass, subPreview, subView, subSaveNote,
     hallOpen, hallDecide, hallLog,
     viewAsStudent, studentToken, studentSignIn, studentMe, studentRefresh, studentHall, studentTurnIn, studentTakeBack, studentSetCover, studentSetColors, studentSetPhoto, studentSignOut,
