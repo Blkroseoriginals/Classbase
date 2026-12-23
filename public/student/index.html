@@ -216,6 +216,9 @@ label.f input{border:2.5px solid var(--line);border-radius:12px;padding:10px 12p
 .mini .sb .lbl,.mini .sb .hi{display:none}.mini .sb .brand span.t{display:none}.mini .sb nav a{justify-content:center}.mini .sb .foot button{justify-content:center}
 .pmain{padding:18px clamp(14px,3vw,32px) 60px;background:var(--pbg,var(--bg));transition:background .2s}
 .topline{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-18px calc(-1*clamp(14px,3vw,32px)) 22px;padding:12px clamp(14px,3vw,32px);background:var(--top,var(--y));color:var(--top-t,var(--k));border-bottom:3px solid var(--k);position:sticky;top:0;z-index:6}
+/* Big screens: the page stops growing at 1400px and stays centered. The top bar's color still runs edge to edge. */
+.pmain>:not(.topline){max-width:1400px;margin-inline:auto!important}
+@media(min-width:1200px){.topline{padding-inline:max(32px,calc(32px + (100% - 1400px)/2))}}
 .topline .grow{flex:1}
 a.btn,a.chip{color:var(--ink);text-decoration:none}
 .day-track i[style*="--soft"]{color:var(--ink)}.topline .cls{font-family:'Chalk Accent',cursive;font-size:19px;font-weight:700;line-height:1.2}
