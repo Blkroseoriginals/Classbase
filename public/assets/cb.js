@@ -514,14 +514,27 @@
   // The teacher's read-only look at one student's hub, in the shape studentMe() returns. From here on
   // this page can't save anything as the student.
   async function viewAsStudent(studentId, classId) {
-    if (!(await sb.auth.getSession()).data.session) return null;
-    const v = check(await sb.rpc('view_as_student', { p_student: studentId, p_class: classId }));
+    const { session } = (await sb.auth.getSession()).data;
+    if (!session) return null;
+    const [v, classes] = await Promise.all([
+      sb.rpc('view_as_student', { p_student: studentId, p_class: classId }).then(check),
+      viewAsClasses(session.user.id).catch(() => []),   // without the lists the page still opens, just without the menus
+    ]);
     if (!v || !v.me) return null;
     const stop = async () => { throw new Error('You’re viewing as a student, so nothing is saved.'); };
     for (const k of ['studentTurnIn', 'studentTakeBack', 'studentSetCover', 'studentSetColors', 'studentSetPhoto', 'studentSignOut']) window.CB[k] = stop;
     window.CB.studentHall = async (action) => (action ? stop() : { ...v.hall, now: new Date().toISOString() });
     const seat = v.seat || {};
-    return { ...v.me, seat: seat.seat || null, seatKey: seat.seat_key || null, room: seat.room || null, cover: v.cover, photo: v.photo, colors: v.colors, files: v.files || {} };
+    return { ...v.me, seat: seat.seat || null, seatKey: seat.seat_key || null, room: seat.room || null, cover: v.cover, photo: v.photo, colors: v.colors, files: v.files || {}, classes };
+  }
+  // The teacher's classes with their students, for the menus: [{id, name, students: [{id, name}]}]
+  async function viewAsClasses(uid) {
+    const list = check(await sb.from('classes').select('id,name').eq('teacher_id', uid).is('archived_at', null).order('sort_order'));
+    if (!list.length) return [];
+    const rows = await fetchAll(() => sb.from('enrollments').select('class_id,students(id,first_name,last_name)').in('class_id', list.map((c) => c.id)).eq('status', 'active').order('class_id').order('student_id'));
+    return list.map((c) => ({ ...c, students: rows.filter((r) => r.class_id === c.id && r.students)
+      .map((r) => ({ id: r.students.id, name: [r.students.first_name, r.students.last_name].filter(Boolean).join(' ') }))
+      .sort((a, b) => a.name.localeCompare(b.name)) })).filter((c) => c.students.length);
   }
 
   // Turn work in, or take it back to keep editing. studentTurnIn returns 'submitted' or 'late'.
