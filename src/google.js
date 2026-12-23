@@ -18,7 +18,7 @@ export const SERVICES = {
   // drive.file: only files Omnichalk itself creates. It can't see the rest of the Drive.
   drive: ['https://www.googleapis.com/auth/drive.file'],
   calendar: [
-    'https://www.googleapis.com/auth/calendar.events.readonly',
+    'https://www.googleapis.com/auth/calendar.events.owned.readonly',
     'https://www.googleapis.com/auth/calendar.app.created',
   ],
 };
