@@ -29,4 +29,4 @@ Database tests: `scripts/test-db.sh` (needs local PostgreSQL binaries).
 
 ## Deploy
 
-Pushing to `main` deploys through Cloudflare Workers Builds once the repo is connected in the Cloudflare dashboard. Manual deploy: `npx wrangler deploy`.
+Pushing to `main` deploys through Cloudflare Workers Builds. This needs the "Cloudflare Workers and Pages" GitHub App to have access to this repository (GitHub > Settings > Applications > Repository access). If pushes stop starting builds, check that list first. Manual deploy: `npx wrangler deploy`.
