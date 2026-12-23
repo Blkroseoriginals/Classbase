@@ -56,6 +56,19 @@ begin
 end;
 $$;
 
-revoke execute on function public.student_photo(), public.student_set_photo(text), public.review_student_photo(uuid, timestamptz, boolean) from public, anon, authenticated;
+-- A photo the teacher picks shows right away and replaces anything waiting.
+create or replace function public.teacher_set_student_photo(p_student uuid, p_photo text)
+returns boolean language plpgsql volatile security definer set search_path = '' as $$
+begin
+  if p_photo is null or not public.owns_student(p_student) then
+    return false;
+  end if;
+  insert into public.student_photos (student_id, approved) values (p_student, p_photo)
+  on conflict (student_id) do update set approved = excluded.approved, pending = null, declined = false, updated_at = clock_timestamp();
+  return true;
+end;
+$$;
+
+revoke execute on function public.student_photo(), public.student_set_photo(text), public.review_student_photo(uuid, timestamptz, boolean), public.teacher_set_student_photo(uuid, text) from public, anon, authenticated;
 grant execute on function public.student_photo(), public.student_set_photo(text) to anon, authenticated;
-grant execute on function public.review_student_photo(uuid, timestamptz, boolean) to authenticated;
+grant execute on function public.review_student_photo(uuid, timestamptz, boolean), public.teacher_set_student_photo(uuid, text) to authenticated;

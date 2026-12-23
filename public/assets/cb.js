@@ -262,6 +262,9 @@
   async function reviewPhoto(p, ok) {
     return check(await sb.rpc('review_student_photo', { p_student: p.student_id, p_seen: p.updated_at, p_ok: ok }));
   }
+  async function setStudentPhoto(studentId, photo) {
+    if (!check(await sb.rpc('teacher_set_student_photo', { p_student: studentId, p_photo: photo }))) throw new Error('That student is not in your classes.');
+  }
   async function removeStudentPhoto(studentId) {
     check(await sb.from('student_photos').delete().eq('student_id', studentId));
   }
@@ -546,7 +549,7 @@
     live, sb, friendly,
     session, signUp, signIn, google, providers, resetPassword, updatePassword, signOut,
     account, requireTeacher, requireOwner, teacherProfile, saveSetup,
-    loadHub, saveScore, addAssignment, updateAssignment, deleteAssignment, saveSection, sortSections, deleteSection, addStudents, removeStudent, studentCover, removeStudentCover, pendingPhotos, approvedPhotos, reviewPhoto, removeStudentPhoto, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken, saveQCategory, deleteQCategory, saveQuestion, deleteQuestion, saveCfa, deleteCfa, saveSeating, googleApi, uploadAssignmentFile,
+    loadHub, saveScore, addAssignment, updateAssignment, deleteAssignment, saveSection, sortSections, deleteSection, addStudents, removeStudent, studentCover, removeStudentCover, pendingPhotos, approvedPhotos, reviewPhoto, setStudentPhoto, removeStudentPhoto, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken, saveQCategory, deleteQCategory, saveQuestion, deleteQuestion, saveCfa, deleteCfa, saveSeating, googleApi, uploadAssignmentFile,
     loadSubs, saveSubPlan, createSubPass, renewSubPass, revokeSubPass, deleteSubPass, subPreview, subView, subSaveNote,
     hallOpen, hallDecide, hallLog,
     studentToken, studentSignIn, studentMe, studentHall, studentTurnIn, studentTakeBack, studentSetCover, studentSetColors, studentSetPhoto, studentSignOut,

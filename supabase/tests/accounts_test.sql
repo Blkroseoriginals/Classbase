@@ -263,10 +263,13 @@ reset role; set role authenticated; set request.jwt.claim.sub = '22222222-2222-2
 select 'someone else sees no covers (0):', count(*) from student_covers;
 reset role; create temp table ph as select student_id, updated_at from student_photos; grant select on ph to authenticated; set role authenticated;
 select 'or photos, and can''t approve one (0, f):', (select count(*) from student_photos), (select review_student_photo(student_id, updated_at, true) from ph);
+select 'or set one (f):', teacher_set_student_photo(student_id, 'data:image/jpeg;base64,BBBB') from ph;
 set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
 update student_photos set approved = pending;  -- error: permission denied
 select 'an old look approves nothing (f):', review_student_photo(student_id, updated_at - interval '1 second', true) from ph;
 select 'their teacher approves it (t, then approved, nothing waiting):', review_student_photo(student_id, updated_at, true) from ph;
 select approved, pending, declined from student_photos;
+select 'and can change it (t, BBBB):', teacher_set_student_photo(student_id, 'data:image/jpeg;base64,BBBB') from ph;
+select approved from student_photos;
 select 'and can remove it (1):', count(*) from (select 1 from student_photos) x; delete from student_photos;
 with d as (delete from student_covers returning 1) select 'their teacher can remove it (1):', count(*) from d;
