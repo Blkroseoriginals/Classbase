@@ -11,7 +11,7 @@
     },
     drive: {
       name: 'Google Drive', bg: 'var(--y)',
-      pitch: 'Save your gradebooks as Google Sheets in an Omnichalk folder.',
+      pitch: 'Give each student their own copy of an assignment file, and save gradebooks as Google Sheets.',
       access: 'Omnichalk can only open files it made. It can’t see the rest of your Drive.',
     },
     calendar: {

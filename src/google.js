@@ -27,6 +27,7 @@ const HOSTS = ['omnichalk.com', 'www.omnichalk.com', 'localhost', '127.0.0.1'];
 const CALLBACK = '/api/google/callback';
 const STATE_MINUTES = 15;
 const MAX_BODY = 1_000_000;
+const MAX_FILE = 10 * 1024 * 1024;
 
 class ApiError extends Error {
   constructor(status, message, code) {
@@ -120,6 +121,10 @@ function supabase(env, jwt) {
     save: (r) => call('POST', '/rest/v1/google_connections?on_conflict=teacher_id,service', r, 'resolution=merge-duplicates,return=minimal'),
     setMeta: (uid, service, meta) => call('PATCH', row(uid, service), { meta }, 'return=minimal'),
     remove: (uid, service) => call('DELETE', row(uid, service), undefined, 'return=minimal'),
+    assignment: async (id) => (await call('GET', `/rest/v1/assignments?id=eq.${id}&select=id,class_id,title,file,published`))[0],
+    roster: (classId) => call('GET', `/rest/v1/enrollments?class_id=eq.${classId}&status=eq.active&select=student_id,students(first_name,last_name)&order=student_id`),
+    copies: (id) => call('GET', `/rest/v1/assignment_copies?assignment_id=eq.${id}&select=student_id`),
+    saveCopies: (rows) => call('POST', '/rest/v1/assignment_copies?on_conflict=assignment_id,student_id', rows, 'resolution=ignore-duplicates,return=minimal'),
   };
 }
 
@@ -152,9 +157,10 @@ function googleClient(service, accessToken) {
     if (allow.includes(r.status)) return null;
     if (r.ok) return r.status === 204 ? null : r.json();
     const e = (await r.json().catch(() => ({}))).error || {};
-    console.error('google', service, r.status, e.status, e.message);
+    const reason = ((e.errors || [])[0] || {}).reason || '';
+    console.error('google', service, r.status, e.status, reason, e.message);
     if (r.status === 401) throw reconnect(service);
-    if (r.status === 429) throw new ApiError(429, 'Google is busy right now. Wait a minute and try again.', 'busy');
+    if (r.status === 429 || /RateLimitExceeded$/.test(reason)) throw new ApiError(429, 'Google is busy right now. Wait a minute and try again.', 'busy');
     if (r.status === 403) throw new ApiError(403, `Google wouldn’t allow that. Your school’s Google admin may need to approve Omnichalk for ${NAMES[service]}.`, 'forbidden');
     if (r.status === 404) throw new ApiError(404, 'Google couldn’t find that. It may have been deleted.', 'missing');
     throw new ApiError(502, `${NAMES[service]} didn’t answer. Try again in a minute.`, 'google');
@@ -171,7 +177,7 @@ async function open(ctx, service) {
     console.error('google token', body.error, body.error_description);
     throw new ApiError(502, `${NAMES[service]} didn’t answer. Try again in a minute.`, 'google');
   }
-  return { api: googleClient(service, body.access_token), meta: conn.meta || {} };
+  return { api: googleClient(service, body.access_token), token: body.access_token, email: conn.google_email || '', meta: conn.meta || {} };
 }
 
 // ------------------------------------------------------------------ actions
@@ -294,6 +300,16 @@ async function link(ctx) {
 }
 
 const DRIVE = 'https://www.googleapis.com/drive/v3/files';
+const FOLDER = 'application/vnd.google-apps.folder';
+
+// The "Omnichalk" folder in the teacher's Drive. Made again if they deleted it.
+async function mainFolder(ctx, api, meta) {
+  const found = meta.folder && await api(`${DRIVE}/${meta.folder}?fields=id,trashed`, { allow: [404] });
+  if (found && !found.trashed) return meta.folder;
+  const { id } = await api(`${DRIVE}?fields=id`, { method: 'POST', body: { name: 'Omnichalk', mimeType: FOLDER } });
+  await ctx.db.setMeta(ctx.uid, 'drive', { ...meta, folder: id });
+  return id;
+}
 
 async function driveFiles(ctx) {
   const { api, meta } = await open(ctx, 'drive');
@@ -317,12 +333,7 @@ async function saveGradebook(ctx) {
     throw new ApiError(400, 'There’s no gradebook to save yet.');
   }
   const { api, meta } = await open(ctx, 'drive');
-  let folder = meta.folder;
-  const found = folder && await api(`${DRIVE}/${folder}?fields=id,trashed`, { allow: [404] });
-  if (!found || found.trashed) {
-    folder = (await api(`${DRIVE}?fields=id`, { method: 'POST', body: { name: 'Omnichalk', mimeType: 'application/vnd.google-apps.folder' } })).id;
-    await ctx.db.setMeta(ctx.uid, 'drive', { ...meta, folder });
-  }
+  const folder = await mainFolder(ctx, api, meta);
   const boundary = `omnichalk-${crypto.randomUUID()}`;
   const file = { name: str(name, 150) || 'Gradebook', mimeType: 'application/vnd.google-apps.spreadsheet', parents: [folder] };
   const body = [
@@ -334,6 +345,119 @@ async function saveGradebook(ctx) {
     method: 'POST', body, headers: { 'content-type': `multipart/related; boundary=${boundary}` },
   });
   return { file: saved };
+}
+
+// ------------------------------------------------------- assignment files
+
+// What a teacher can attach, and the Google file it turns into. Google puts each page of a PDF,
+// or a picture, into a Doc, so students can type around it.
+const DOC = 'application/vnd.google-apps.document', SHEET = 'application/vnd.google-apps.spreadsheet', SLIDES = 'application/vnd.google-apps.presentation';
+const IMPORTS = {
+  docx: ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', DOC],
+  doc: ['application/msword', DOC],
+  odt: ['application/vnd.oasis.opendocument.text', DOC],
+  rtf: ['application/rtf', DOC],
+  txt: ['text/plain', DOC],
+  pdf: ['application/pdf', DOC],
+  png: ['image/png', DOC],
+  jpg: ['image/jpeg', DOC],
+  jpeg: ['image/jpeg', DOC],
+  pptx: ['application/vnd.openxmlformats-officedocument.presentationml.presentation', SLIDES],
+  ppt: ['application/vnd.ms-powerpoint', SLIDES],
+  xlsx: ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', SHEET],
+  xls: ['application/vnd.ms-excel', SHEET],
+  csv: ['text/csv', SHEET],
+};
+
+// Saves the teacher's file as a Google Doc, Sheet or Slides in its own folder. The body is the
+// file itself and x-file-name its name.
+async function assignmentFile(ctx) {
+  let full = '';
+  try { full = str(decodeURIComponent(ctx.request.headers.get('x-file-name') || ''), 200); } catch { /* unreadable name */ }
+  const [, base, ext] = /^(.*)\.([a-z0-9]+)$/i.exec(full) || [];
+  const kind = ext && Object.hasOwn(IMPORTS, ext.toLowerCase()) && IMPORTS[ext.toLowerCase()];
+  if (!kind) throw new ApiError(400, 'That kind of file won’t work. Use Word, PowerPoint, Excel, PDF, a picture or plain text.', 'type');
+  const tooBig = () => new ApiError(413, 'That file is too big. The limit is 10 MB.', 'size');
+  if (+ctx.request.headers.get('content-length') > MAX_FILE) throw tooBig();
+  const bytes = await ctx.request.arrayBuffer();
+  if (!bytes.byteLength) throw new ApiError(400, 'That file is empty.');
+  if (bytes.byteLength > MAX_FILE) throw tooBig();
+
+  const { api, token, meta } = await open(ctx, 'drive');
+  const name = str(base, 150) || 'Assignment';
+  const parent = await mainFolder(ctx, api, meta);
+  const folder = (await api(`${DRIVE}?fields=id`, { method: 'POST', body: { name, mimeType: FOLDER, parents: [parent] } })).id;
+  // Resumable upload: Google's one-step upload is only for files up to 5 MB.
+  const begun = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,webViewLink', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json; charset=UTF-8', 'x-upload-content-type': kind[0] },
+    body: JSON.stringify({ name, mimeType: kind[1], parents: [folder] }),
+  });
+  const to = begun.ok && begun.headers.get('location');
+  if (!to || new URL(to).hostname !== 'www.googleapis.com') {
+    console.error('google drive upload', begun.status);
+    throw new ApiError(502, 'Google Drive didn’t take the file. Try again in a minute.', 'google');
+  }
+  const saved = await fetch(to, { method: 'PUT', headers: { 'content-type': kind[0] }, body: bytes });
+  if (!saved.ok) {
+    console.error('google drive convert', saved.status, (await saved.text()).slice(0, 300));
+    throw new ApiError(400, 'Google couldn’t open that file. Try saving it again, or as a PDF.', 'convert');
+  }
+  const f = await saved.json();
+  return { file: { id: f.id, name: f.name, url: f.webViewLink } };
+}
+
+// Lets anyone with the link open the file, because students don't sign in to Google here. Some
+// schools don't allow that, so then only people in the teacher's own school can.
+async function shareLink(api, fileId, role, email) {
+  const url = `${DRIVE}/${fileId}/permissions?fields=id`;
+  try {
+    await api(url, { method: 'POST', body: { type: 'anyone', role, allowFileDiscovery: false } });
+  } catch (e) {
+    const domain = email.split('@')[1] || '';
+    if (e.code !== 'forbidden' || !domain || /^(gmail|googlemail)\.com$/i.test(domain)) throw e;
+    await api(url, { method: 'POST', body: { type: 'domain', domain, role, allowFileDiscovery: false } });
+  }
+}
+
+const COPY_BATCH = 8;   // up to 4 calls each, and a Worker request may make only 50
+
+// Gives every student in the class who doesn't have one yet their own copy. The hub calls it
+// again until `left` is 0. For a view-only file, it shares the one file.
+async function copies(ctx) {
+  const id = str(ctx.input.assignment, 36);
+  if (!/^[0-9a-f-]{36}$/i.test(id)) throw new ApiError(400, 'Pick an assignment first.');
+  const a = await ctx.db.assignment(id);
+  if (!a || !a.file) throw new ApiError(404, 'That assignment has no file.', 'missing');
+  const { api, email } = await open(ctx, 'drive');
+  if (a.file.mode === 'view') {
+    await shareLink(api, a.file.id, 'reader', email);
+    return { made: [], left: 0 };
+  }
+  const have = new Set((await ctx.db.copies(id)).map((c) => c.student_id));
+  const need = (await ctx.db.roster(a.class_id)).filter((e) => e.students && !have.has(e.student_id));
+  const done = [];
+  let failed = null;
+  const one = async (e) => {
+    // First name and last initial, as in the rest of the hub.
+    const who = [e.students.first_name, e.students.last_name && `${e.students.last_name[0]}.`].filter(Boolean).join(' ');
+    const f = await api(`${DRIVE}/${a.file.id}/copy?fields=id,webViewLink`, { method: 'POST', body: { name: `${str(a.title, 150)} - ${who}` } });
+    try {
+      await shareLink(api, f.id, 'writer', email);
+    } catch (err) {
+      await api(`${DRIVE}/${f.id}`, { method: 'DELETE' }).catch(() => {});   // a copy nobody can open is only clutter
+      throw err;
+    }
+    done.push({ assignment_id: id, student_id: e.student_id, file_id: f.id, url: f.webViewLink });
+  };
+  const batch = need.slice(0, COPY_BATCH);
+  for (let i = 0; i < batch.length && !failed; i += 4) {
+    const results = await Promise.allSettled(batch.slice(i, i + 4).map(one));
+    failed = (results.find((r) => r.status === 'rejected') || {}).reason || null;
+  }
+  if (done.length) await ctx.db.saveCopies(done);
+  if (failed && !done.length) throw failed;
+  return { made: done.map((d) => ({ student_id: d.student_id, url: d.url })), left: need.length - done.length };
 }
 
 const CALENDAR = 'https://www.googleapis.com/calendar/v3/calendars';
@@ -388,6 +512,8 @@ const ROUTES = {
   'POST link': link,
   'GET files': driveFiles,
   'POST gradebook': saveGradebook,
+  'POST assignment-file': assignmentFile,
+  'POST copies': copies,
   'GET events': events,
   'POST due-dates': dueDates,
 };
@@ -406,14 +532,14 @@ export async function handleGoogle(request, env) {
     const jwt = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
     if (!jwt) throw new ApiError(401, 'Log in again to use Google Workspace.', 'login');
     let input = {};
-    if (request.method === 'POST') {
+    if (request.method === 'POST' && run !== assignmentFile) {
       const text = await request.text();
       if (text.length > MAX_BODY) throw new ApiError(413, 'That’s too much to send at once.');
       try { input = JSON.parse(text) || {}; } catch { throw new ApiError(400, 'Send JSON.'); }
     }
     const db = supabase(env, jwt);
     const uid = await db.user();
-    return json(200, await run({ env, url, origin: url.origin, uid, db, input }));
+    return json(200, await run({ env, request, url, origin: url.origin, uid, db, input }));
   } catch (e) {
     if (e instanceof ApiError) return json(e.status, { error: e.message, code: e.code });
     console.error('google', e);

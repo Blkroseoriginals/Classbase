@@ -167,18 +167,19 @@
       sb.from('seating_charts').select('class_id,layout,seats').eq('teacher_id', uid).then(check),
     ]);
     const ids = classes.map((c) => c.id);
-    let enrollments = [], categories = [], assignments = [], submissions = [], points = [], sections = [];
+    let enrollments = [], categories = [], assignments = [], submissions = [], points = [], sections = [], copies = [];
     if (ids.length) {
-      [enrollments, categories, assignments, submissions, points, sections] = await Promise.all([
+      [enrollments, categories, assignments, submissions, points, sections, copies] = await Promise.all([
         fetchAll(() => sb.from('enrollments').select('class_id,seat_index,students(id,first_name,last_name,avatar_color,pin_set_at)').in('class_id', ids).eq('status', 'active').order('student_id')),
         fetchAll(() => sb.from('grade_categories').select('id,class_id,name,weight,sort_order').in('class_id', ids).order('sort_order')),
-        fetchAll(() => sb.from('assignments').select('id,class_id,category_id,title,description,points_possible,due_at,kind,published,section_id,sort_order,created_at').in('class_id', ids).order('created_at')),
+        fetchAll(() => sb.from('assignments').select('id,class_id,category_id,title,description,points_possible,due_at,kind,published,section_id,file,sort_order,created_at').in('class_id', ids).order('created_at')),
         fetchAll(() => sb.from('submissions').select('assignment_id,student_id,status,score,feedback,body,submitted_at,assignments!inner(class_id)').in('assignments.class_id', ids).order('id')),
         fetchAll(() => sb.from('student_points').select('student_id,class_id,points,points_today').in('class_id', ids)),
         fetchAll(() => sb.from('course_sections').select('id,class_id,name,sort_order').in('class_id', ids).order('sort_order').order('created_at').order('id')),
+        fetchAll(() => sb.from('assignment_copies').select('assignment_id,student_id,url,assignments!inner(class_id)').in('assignments.class_id', ids).order('assignment_id').order('student_id')),
       ]);
     }
-    return { account: acct, me, settings, ranks, rewards, schedules, links, qcats, questions, cfas, seating, skills, classes, enrollments, categories, assignments, submissions, points, sections };
+    return { account: acct, me, settings, ranks, rewards, schedules, links, qcats, questions, cfas, seating, skills, classes, enrollments, categories, assignments, submissions, points, sections, copies };
   }
 
   // v: number = graded score, 'late', null = missing, '' = not graded yet
@@ -199,10 +200,10 @@
 
   // Assignments. due is 'YYYY-MM-DD' or empty. Unpublished ones are saved for later: only the teacher sees them.
   const dueAt = (day) => (day ? new Date(day + 'T23:59:00').toISOString() : null);
-  async function addAssignment(classId, { title, description, categoryId, points, due, sectionId, published }) {
+  async function addAssignment(classId, { title, description, categoryId, points, due, sectionId, published, file }) {
     return check(await sb.from('assignments').insert({
       class_id: classId, title, description: description || '', category_id: categoryId || null, points_possible: points,
-      due_at: dueAt(due), section_id: sectionId || null, published: published !== false,
+      due_at: dueAt(due), section_id: sectionId || null, published: published !== false, file: file || null,
     }).select('id').single());
   }
   // Changes only the fields it is given.
@@ -215,6 +216,7 @@
     if ('sectionId' in f) row.section_id = f.sectionId || null;
     if ('due' in f) row.due_at = dueAt(f.due);
     if ('published' in f) row.published = f.published;
+    if ('file' in f) row.file = f.file || null;
     return check(await sb.from('assignments').update(row).eq('id', id).select('id').single());
   }
   async function deleteAssignment(id) {
@@ -241,6 +243,31 @@
     return check(await sb.from('enrollments').update({ status: 'removed' }).eq('class_id', classId).eq('student_id', studentId));
   }
 
+  // The picture a student put across their Home. Only they and their teacher can open it.
+  async function studentCover(studentId) {
+    const row = check(await sb.from('student_covers').select('cover').eq('student_id', studentId).maybeSingle());
+    return row && row.cover;
+  }
+  async function removeStudentCover(studentId) {
+    check(await sb.from('student_covers').delete().eq('student_id', studentId));
+  }
+  // Photos students sent in: [{student_id, pending, updated_at}] from every class.
+  async function pendingPhotos() {
+    return check(await sb.from('student_photos').select('student_id,pending,updated_at').not('pending', 'is', null).order('updated_at').limit(60));
+  }
+  async function approvedPhotos(classId) {
+    return check(await sb.from('student_photos').select('student_id,approved,students!inner(enrollments!inner(class_id))').eq('students.enrollments.class_id', classId).not('approved', 'is', null));
+  }
+  // False when the student changed or removed the photo after the teacher saw it.
+  async function reviewPhoto(p, ok) {
+    return check(await sb.rpc('review_student_photo', { p_student: p.student_id, p_seen: p.updated_at, p_ok: ok }));
+  }
+  async function setStudentPhoto(studentId, photo) {
+    if (!check(await sb.rpc('teacher_set_student_photo', { p_student: studentId, p_photo: photo }))) throw new Error('That student is not in your classes.');
+  }
+  async function removeStudentPhoto(studentId) {
+    check(await sb.from('student_photos').delete().eq('student_id', studentId));
+  }
   async function resetPins(classId, studentIds, onlyMissing) {
     return check(await sb.rpc('reset_student_pins', { p_class: classId, p_students: studentIds || null, p_only_missing: !!onlyMissing }));
   }
@@ -290,6 +317,22 @@
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(data.error || friendly()), { code: data.code });
     return data;
+  }
+
+  // Sends a file to the teacher's Google Drive as a Doc, Sheet or Slides. Returns { id, name, url }.
+  async function uploadAssignmentFile(file) {
+    const s = await session();
+    let r;
+    try {
+      r = await fetch('/api/google/assignment-file', {
+        method: 'POST',
+        headers: { authorization: 'Bearer ' + (s ? s.access_token : ''), 'content-type': 'application/octet-stream', 'x-file-name': encodeURIComponent(file.name) },
+        body: file,
+      });
+    } catch (e) { throw new Error(friendly(e)); }
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(data.error || friendly()), { code: data.code });
+    return data.file;
   }
 
   // schedules: [{ id?, name, main, days: [weekday 0-6], dates: ['YYYY-MM-DD'], blocks: [[label, start, end, what]] }].
@@ -452,6 +495,10 @@
       data.seat = seat && seat.seat ? seat.seat : null;
       data.seatKey = seat && seat.seat_key || null;
       data.room = seat && seat.room || null;   // tables only, no classmates
+      data.cover = await c.rpc('student_cover').then(r => r.data, () => null) || null;
+      data.photo = await c.rpc('student_photo').then(r => r.data, () => null) || null;
+      data.colors = await c.rpc('student_colors').then(r => r.data, () => null) || null;
+      data.files = await c.rpc('student_work').then(r => r.data, () => null) || {};   // by assignment id: directions, body, file
     }
     return data;
   }
@@ -462,6 +509,33 @@
     if (!c) return null;
     const fn = { request: 'student_hall_request', cancel: 'student_hall_cancel', back: 'student_hall_return' }[action] || 'student_hall_pass';
     return check(await c.rpc(fn, action === 'request' ? { p_destination: destination } : {}));
+  }
+
+  // Turn work in, or take it back to keep editing. studentTurnIn returns 'submitted' or 'late'.
+  async function studentTurnIn(assignmentId, body) {
+    const c = studentSb();
+    const st = c && check(await c.rpc('student_turn_in', { p_assignment: assignmentId, p_body: body || '' }));
+    if (!st) throw new Error('You were signed out. Sign in again.');
+    return st;
+  }
+  // colors: {side, top, bg}, each '#rrggbb'. Leave one out to keep its original color.
+  async function studentSetColors(colors) {
+    const c = studentClient();
+    if (!c || !check(await c.rpc('student_set_colors', { p_colors: colors }))) throw new Error('You were signed out. Sign in again.');
+  }
+  // Sends a photo to the teacher for approval, or removes it with null.
+  async function studentSetPhoto(photo) {
+    const c = studentClient();
+    if (!c || !check(await c.rpc('student_set_photo', { p_photo: photo }))) throw new Error('You were signed out. Sign in again.');
+  }
+  // cover: 'preset:0', a JPEG data URL, or null for the default
+  async function studentSetCover(cover) {
+    const c = studentSb();
+    if (!c || !check(await c.rpc('student_set_cover', { p_cover: cover }))) throw new Error('You were signed out. Sign in again.');
+  }
+  async function studentTakeBack(assignmentId) {
+    const c = studentSb();
+    if (!c || !check(await c.rpc('student_take_back', { p_assignment: assignmentId }))) throw new Error('This can\u2019t be taken back. Ask your teacher.');
   }
 
   async function studentSignOut() {
@@ -475,9 +549,9 @@
     live, sb, friendly,
     session, signUp, signIn, google, providers, resetPassword, updatePassword, signOut,
     account, requireTeacher, requireOwner, teacherProfile, saveSetup,
-    loadHub, saveScore, addAssignment, updateAssignment, deleteAssignment, saveSection, sortSections, deleteSection, addStudents, removeStudent, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken, saveQCategory, deleteQCategory, saveQuestion, deleteQuestion, saveCfa, deleteCfa, saveSeating, googleApi,
+    loadHub, saveScore, addAssignment, updateAssignment, deleteAssignment, saveSection, sortSections, deleteSection, addStudents, removeStudent, studentCover, removeStudentCover, pendingPhotos, approvedPhotos, reviewPhoto, setStudentPhoto, removeStudentPhoto, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken, saveQCategory, deleteQCategory, saveQuestion, deleteQuestion, saveCfa, deleteCfa, saveSeating, googleApi, uploadAssignmentFile,
     loadSubs, saveSubPlan, createSubPass, renewSubPass, revokeSubPass, deleteSubPass, subPreview, subView, subSaveNote,
     hallOpen, hallDecide, hallLog,
-    studentToken, studentSignIn, studentMe, studentHall, studentSignOut,
+    studentToken, studentSignIn, studentMe, studentHall, studentTurnIn, studentTakeBack, studentSetCover, studentSetColors, studentSetPhoto, studentSignOut,
   };
 })();

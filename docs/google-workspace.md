@@ -5,7 +5,7 @@ Teachers connect Google Classroom, Drive and Calendar in **Teacher Hub → Googl
 | Service | What teachers can do | Google permissions |
 | --- | --- | --- |
 | Classroom | Import a class roster, then check for new students later. Copies names only and never removes anyone. | `classroom.courses.readonly`, `classroom.rosters.readonly` |
-| Drive | Save a class gradebook as a Google Sheet in an "Omnichalk" folder. | `drive.file` (only files Omnichalk made) |
+| Drive | Save a class gradebook as a Google Sheet in an "Omnichalk" folder. Attach a file to an assignment and give each student their own copy. | `drive.file` (only files Omnichalk made) |
 | Calendar | See the next two weeks, and send upcoming due dates to an "Omnichalk due dates" calendar. Sending again updates the same events. | `calendar.events.owned.readonly`, `calendar.app.created` |
 
 ## How it works
@@ -15,6 +15,14 @@ Teachers connect Google Classroom, Drive and Calendar in **Teacher Hub → Googl
 - The Worker reads the database as the signed-in teacher, so there is no service_role key.
 - Disconnecting deletes the stored token. Google can only revoke all of an account's permissions together, so the revoke happens when that account's last connection is removed.
 - Changing the Google client secret makes every teacher reconnect.
+
+## Assignment files
+
+- The teacher picks a file in the assignment form. `POST /api/google/assignment-file` turns it into a Google Doc, Sheet or Slides in its own folder, and the assignment remembers it (`assignments.file`).
+- Once the assignment is visible to students, the Teacher Hub calls `POST /api/google/copies` until every student has a copy (`assignment_copies`), eight at a time because a Worker request on the free plan may make only 50 calls. It runs again whenever the hub loads, so new students get theirs.
+- Students don't sign in to Google, so each copy opens for anyone with its link. If the school blocks that, it falls back to anyone in the teacher's Google domain. Students only ever see the link to their own copy.
+- Turning work in doesn't lock the copy. The files stay in the teacher's Drive if the assignment is deleted.
+- Needs `20261223010000_assignment_files.sql`. Run it before deploying the site, because the Teacher Hub reads the new column and table when it loads.
 
 ## Turning it on
 

@@ -6,19 +6,21 @@ import { handleGoogle, SERVICES } from '../src/google.js';
 const env = { SUPABASE_URL: 'https://db.test', SUPABASE_PUBLISHABLE_KEY: 'pk', GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'shh' };
 const A = '11111111-1111-1111-1111-111111111111', B = '22222222-2222-2222-2222-222222222222';
 const CLASS = '33333333-3333-3333-3333-333333333333';
-let rows, calls, google, tokenReply;
+let rows, calls, google, tokenReply, db;
 
 const reply = (status, body) => new Response(body === undefined ? null : JSON.stringify(body), { status });
 
 beforeEach(() => {
-  rows = []; calls = []; google = {}; tokenReply = null;
+  rows = []; calls = []; google = {}; tokenReply = null; db = {};
   globalThis.fetch = async (input, init = {}) => {
     const url = new URL(input), method = init.method || 'GET';
-    const body = typeof init.body === 'string' ? init.body : init.body && Object.fromEntries(init.body);
+    const body = typeof init.body === 'string' ? init.body : init.body instanceof URLSearchParams ? Object.fromEntries(init.body) : init.body;
     calls.push({ method, url, body });
     if (url.host === 'db.test') {
       const uid = { 'Bearer a': A, 'Bearer b': B }[init.headers.authorization];
       if (url.pathname === '/auth/v1/user') return uid ? reply(200, { id: uid }) : reply(401, {});
+      const table = db[`${method} ${url.pathname.split('/').pop()}`];
+      if (table) return reply(200, table(url, body && JSON.parse(body)));
       const mine = (r) => r.teacher_id === uid && ['teacher_id', 'service'].every((k) => !url.searchParams.get(k) || url.searchParams.get(k) === `eq.${r[k]}`);
       if (method === 'GET') return reply(200, rows.filter(mine));
       if (method === 'POST') { const r = JSON.parse(body); rows = rows.filter((x) => !(x.teacher_id === r.teacher_id && x.service === r.service)).concat(r); return reply(201); }
@@ -119,6 +121,80 @@ test('gradebook makes the folder once and escapes formulas', async () => {
   assert.equal((await api('gradebook', { name: 'P1', rows: rowsIn })).status, 200);
   assert.equal(folders, 1);
   assert.ok(upload.includes(`"'=HYPERLINK(""x"")",-1.5`));
+});
+
+async function upload(name, bytes = 'hello') {
+  const r = await handleGoogle(new Request('https://omnichalk.com/api/google/assignment-file', { method: 'POST', headers: { authorization: 'Bearer a', 'x-file-name': encodeURIComponent(name) }, body: bytes }), env);
+  return { status: r.status, body: await r.json() };
+}
+
+test('an attached file becomes a Google file in its own folder', async () => {
+  await connect('drive');
+  const made = [];
+  google['POST /drive/v3/files'] = (u, b) => { made.push(JSON.parse(b)); return reply(200, { id: `folder-${made.length}` }); };
+  google['POST /upload/drive/v3/files'] = (u, b) => { made.push(JSON.parse(b)); return new Response(null, { status: 200, headers: { location: 'https://www.googleapis.com/upload/session' } }); };
+  google['PUT /upload/session'] = () => reply(200, { id: 'tmpl', name: 'Lab résumé', webViewLink: 'https://docs.google.com/document/d/tmpl/edit' });
+  const r = await upload('Lab résumé.DOCX');
+  assert.deepEqual(r.body.file, { id: 'tmpl', name: 'Lab résumé', url: 'https://docs.google.com/document/d/tmpl/edit' });
+  assert.deepEqual(made.map((m) => [m.name, m.parents]), [['Omnichalk', undefined], ['Lab résumé', ['folder-1']], ['Lab résumé', ['folder-2']]]);
+  assert.equal(made[2].mimeType, 'application/vnd.google-apps.document');
+  assert.equal(rows[0].meta.folder, 'folder-1');
+  assert.equal((await upload('virus.exe')).body.code, 'type');
+  assert.equal((await upload('x.constructor')).body.code, 'type');
+  assert.equal((await upload('big.pdf', new Uint8Array(10 * 1024 * 1024 + 1))).body.code, 'size');
+});
+
+const WORK = '44444444-4444-4444-4444-444444444444';
+function classOf(n, mode = 'copy') {
+  const saved = [];
+  db['GET assignments'] = () => [{ id: WORK, class_id: CLASS, title: 'Lab', file: { id: 'tmpl', mode } }];
+  db['GET enrollments'] = () => Array.from({ length: n }, (_, i) => ({ student_id: `s${i}`, students: { first_name: `Kid${i}`, last_name: 'Lopez' } }));
+  db['GET assignment_copies'] = () => saved;
+  db['POST assignment_copies'] = (u, b) => { saved.push(...b); return null; };
+  let c = 0;
+  google['POST /drive/v3/files/tmpl/copy'] = (u, b) => { const id = `c${c++}`; return reply(200, { id, webViewLink: `https://docs.google.com/document/d/${id}/edit`, name: JSON.parse(b).name }); };
+  return saved;
+}
+const shared = (status, reason) => (u, b) => reply(status, status === 200 ? { id: 'p' } : { error: { errors: [{ reason }] } });
+
+test('every student gets one copy, a few at a time, under the call limit', async () => {
+  await connect('drive');
+  const saved = classOf(20);
+  for (let i = 0; i < 20; i++) google[`POST /drive/v3/files/c${i}/permissions`] = shared(200);
+  const left = [];
+  do { calls = []; left.push((await api('copies', { assignment: WORK })).body.left); assert.ok(calls.length <= 50, `${calls.length} calls`); } while (left.at(-1));
+  assert.deepEqual(left, [12, 4, 0]);
+  assert.equal(new Set(saved.map((s) => s.student_id)).size, 20);
+  const copy = calls.find((c) => c.url.pathname.endsWith('/copy'));
+  assert.match(JSON.parse(copy.body).name, /^Lab - Kid\d+ L\.$/);
+  assert.deepEqual(JSON.parse(calls.find((c) => c.url.pathname.endsWith('/permissions')).body), { type: 'anyone', role: 'writer', allowFileDiscovery: false });
+  calls = [];
+  assert.deepEqual((await api('copies', { assignment: WORK })).body, { made: [], left: 0 });
+  assert.ok(!calls.some((c) => c.url.pathname.endsWith('/copy')));
+});
+
+test('schools that block link sharing fall back to their own domain, others clean up', async () => {
+  await connect('drive');
+  let saved = classOf(1);
+  google['POST /drive/v3/files/c0/permissions'] = (u, b) => (JSON.parse(b).type === 'domain' ? shared(200)() : shared(403, 'publishOutNotPermitted')());
+  assert.equal((await api('copies', { assignment: WORK })).body.made.length, 1);
+  assert.equal(JSON.parse(calls.filter((c) => c.url.pathname.endsWith('/permissions')).at(-1).body).domain, 'school.org');
+
+  saved = classOf(1);
+  let deleted = 0;
+  google['DELETE /drive/v3/files/c0'] = () => { deleted++; return reply(204); };
+  google['POST /drive/v3/files/c0/permissions'] = shared(403, 'sharingRateLimitExceeded');
+  assert.equal((await api('copies', { assignment: WORK })).body.code, 'busy');
+  assert.equal(deleted, 1);
+  assert.equal(saved.length, 0);
+});
+
+test('a view-only file is shared once, for reading', async () => {
+  await connect('drive');
+  classOf(3, 'view');
+  google['POST /drive/v3/files/tmpl/permissions'] = shared(200);
+  assert.deepEqual((await api('copies', { assignment: WORK })).body, { made: [], left: 0 });
+  assert.equal(JSON.parse(calls.at(-1).body).role, 'reader');
 });
 
 test('due dates update instead of duplicating', async () => {

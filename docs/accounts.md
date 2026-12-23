@@ -49,7 +49,7 @@ The admin console's billing, invoice, support and email tables (see `docs/admin-
 
 ### Privacy choices
 
-- Students: first name, last name, a color, and a hashed PIN. No email, birthday or photo.
+- Students: first name, last name, a color, and a hashed PIN. No email or birthday. A cover picture and a profile photo are optional; a profile photo shows only after the teacher approves it, and only the student and their teacher can read either one.
 - Students sign in without an email or a Supabase Auth user, which also avoids Auth's per-IP sign-up limits on school networks where a whole class shares one IP address.
 - Deleting a student, class or teacher deletes their data with it (`on delete cascade`).
 - Hall passes: a destination from a fixed list and times, never a typed reason. Only the class's teacher can read them, not the owner role.
