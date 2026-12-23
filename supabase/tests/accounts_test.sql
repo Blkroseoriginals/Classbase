@@ -273,3 +273,12 @@ select 'and can change it (t, BBBB):', teacher_set_student_photo(student_id, 'da
 select approved from student_photos;
 select 'and can remove it (1):', count(*) from (select 1 from student_photos) x; delete from student_photos;
 with d as (delete from student_covers returning 1) select 'their teacher can remove it (1):', count(*) from d;
+-- View as Student
+reset role; create temp table va as select e.student_id, e.class_id from enrollments e join students s on s.id = e.student_id join classes c on c.id = e.class_id where s.first_name = 'Mateo' and c.join_code = 'ABC234'; grant select on va to authenticated, anon;
+create temp table sess as select count(*) n from student_sessions; grant select on sess to authenticated; set role authenticated;
+select 'teacher views as Mateo (Mateo, t, t):', v->'me'->'student'->>'first_name', jsonb_typeof(v->'me'->'work') = 'array', v->'hall'->>'on' is not null from (select view_as_student(student_id, class_id) v from va) q;
+select 'no way to act as the student after (t):', current_student_id() is null;
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+select 'someone else''s student (t):', view_as_student(student_id, class_id) is null from va;
+reset role; select 'and no session is left behind (t):', (select count(*) from student_sessions) = n from sess;
+set role anon; select view_as_student(student_id, class_id) from va;  -- error: permission denied

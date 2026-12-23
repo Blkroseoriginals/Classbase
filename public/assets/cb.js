@@ -519,6 +519,20 @@
     return check(await c.rpc(fn, action === 'request' ? { p_destination: destination } : {}));
   }
 
+  // The teacher's read-only look at one student's hub, in the shape studentMe() returns. From here on
+  // this page can't save anything as the student.
+  async function viewAsStudent(studentId, classId) {
+    if (!(await sb.auth.getSession()).data.session) return null;
+    const v = check(await sb.rpc('view_as_student', { p_student: studentId, p_class: classId }));
+    if (!v || !v.me) return null;
+    window.CB.studentRefresh = async () => null;
+    const stop = async () => { throw new Error('You’re viewing as a student, so nothing is saved.'); };
+    for (const k of ['studentTurnIn', 'studentTakeBack', 'studentSetCover', 'studentSetColors', 'studentSetPhoto', 'studentSignOut']) window.CB[k] = stop;
+    window.CB.studentHall = async (action) => (action ? stop() : { ...v.hall, now: new Date().toISOString() });
+    const seat = v.seat || {};
+    return { ...v.me, seat: seat.seat || null, seatKey: seat.seat_key || null, room: seat.room || null, cover: v.cover, photo: v.photo, colors: v.colors, files: v.files || {} };
+  }
+
   // Turn work in, or take it back to keep editing. studentTurnIn returns 'submitted' or 'late'.
   async function studentTurnIn(assignmentId, body) {
     const c = studentSb();
@@ -560,6 +574,6 @@
     loadHub, saveScore, addAssignment, updateAssignment, deleteAssignment, saveSection, sortSections, deleteSection, addStudents, removeStudent, studentCover, removeStudentCover, pendingPhotos, approvedPhotos, reviewPhoto, setStudentPhoto, removeStudentPhoto, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken, saveQCategory, deleteQCategory, saveQuestion, deleteQuestion, saveCfa, deleteCfa, saveSeating, googleApi, uploadAssignmentFile,
     loadSubs, saveSubPlan, createSubPass, renewSubPass, revokeSubPass, deleteSubPass, subPreview, subView, subSaveNote,
     hallOpen, hallDecide, hallLog,
-    studentToken, studentSignIn, studentMe, studentRefresh, studentHall, studentTurnIn, studentTakeBack, studentSetCover, studentSetColors, studentSetPhoto, studentSignOut,
+    viewAsStudent, studentToken, studentSignIn, studentMe, studentRefresh, studentHall, studentTurnIn, studentTakeBack, studentSetCover, studentSetColors, studentSetPhoto, studentSignOut,
   };
 })();
