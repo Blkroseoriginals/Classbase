@@ -7,8 +7,8 @@
 import Anthropic from '@anthropic-ai/sdk';
 
 const ALLOWED_HOSTS = ['omnichalk.com', 'www.omnichalk.com', 'localhost', '127.0.0.1'];
-const FILE_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif'];
-const MAX_B64 = 14_000_000; // about 10 MB of file
+export const FILE_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+export const MAX_B64 = 14_000_000; // about 10 MB of file
 const MAX_TEXT = 60_000;
 
 const SYSTEM = `You read school bell schedules and school-year calendars for teachers of every grade level, from preschool to high school, and turn them into structured data.
@@ -61,14 +61,14 @@ const SCHEMA = {
   additionalProperties: false,
 };
 
-function json(status, body) {
+export function json(status, body) {
   return new Response(JSON.stringify(body), {
     status,
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
   });
 }
 
-function fromThisSite(request) {
+export function fromThisSite(request) {
   const origin = request.headers.get('origin');
   if (!origin) return false;
   try {
@@ -79,7 +79,7 @@ function fromThisSite(request) {
 }
 
 // The import costs money to run, so only signed-in teachers can use it.
-async function signedIn(request, env) {
+export async function signedIn(request, env) {
   const auth = request.headers.get('authorization') || '';
   const url = String(env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
   const key = String(env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY || '').trim();
@@ -90,7 +90,7 @@ async function signedIn(request, env) {
 
 const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const clip = (s, n) => String(s || '').trim().slice(0, n);
+export const clip = (s, n) => String(s || '').trim().slice(0, n);
 const toMin = (t) => +t.slice(0, 2) * 60 + +t.slice(3);
 
 // Keep only well-formed values, so the hub never has to trust the model's output.

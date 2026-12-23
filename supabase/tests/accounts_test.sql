@@ -298,3 +298,14 @@ insert into grade_categories (class_id, name) select class_id, 'Not mine' from r
 reset role; reset request.jwt.claim.sub; set role anon;
 select set_config('request.headers', json_build_object('x-student-token', student_sign_in('ABC234','Mateo', (select pin from pins where first_name='Mateo'))->>'token')::text, false) is not null as mateo_signed_in;
 select 'student sees the new name and percentage, unchanged by the other teacher (Labs, 60):', w->>'category', w->>'weight' from jsonb_array_elements(student_me()->'work') w where w->>'title' = 'Poster';
+-- Star ratings: the class's own teacher only, 0 to 5
+reset role; reset request.jwt.claim.sub; set role authenticated; set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+insert into skill_ratings (class_id, title, stars) select class_id, 'Fractions', 0 from va;
+insert into skill_ratings (class_id, student_id, title, stars) select class_id, student_id, 'Decimals', 5 from va;
+insert into skill_ratings (class_id, title, stars) select class_id, 'Too many', 6 from va;  -- error: check constraint
+select 'teacher sees both ratings (2):', count(*) from skill_ratings;
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+select 'another teacher sees none (0):', count(*) from skill_ratings;
+insert into skill_ratings (class_id, title, stars) select class_id, 'Not mine', 1 from va;  -- error: row-level security
+reset role; reset request.jwt.claim.sub; set role anon;
+select count(*) from skill_ratings;  -- error: permission denied

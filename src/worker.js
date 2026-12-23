@@ -10,6 +10,7 @@
 import { handleChalke } from './chalke.js';
 import { handleGoogle } from './google.js';
 import { handleBellImport } from './bell-import.js';
+import { handleStandardsImport } from './standards-import.js';
 
 function isSecretKey(key) {
   if (key.startsWith('sb_secret_')) return true;
@@ -54,6 +55,7 @@ export default {
     if (pathname === '/api/chalke') return handleChalke(request, env);
     if (pathname.startsWith('/api/google/')) return handleGoogle(request, env);
     if (pathname === '/api/bell-import') return handleBellImport(request, env);
+    if (pathname === '/api/standards-import') return handleStandardsImport(request, env);
     return env.ASSETS.fetch(request);
   },
 };
