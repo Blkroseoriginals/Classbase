@@ -159,6 +159,13 @@ label.f input{border:2.5px solid var(--line);border-radius:12px;padding:10px 12p
 .pans button .sh{font-size:24px}.pans button.dim{opacity:.35}.pans button.wrong{opacity:.6;text-decoration:line-through}.pans button.right{outline:4px solid var(--line);outline-offset:3px}
 .pfb{font-weight:700;font-size:18px}
 @media(max-width:640px){.pans{grid-template-columns:1fr}}
+/* hall pass */
+.hp-big{text-align:center;padding:34px 20px}.hp-big h2{font-size:clamp(28px,5vw,44px)}.hp-big .btn{background:#fff;color:var(--k);border-color:var(--k);box-shadow:3px 3px 0 var(--k)}.hp-big .hp-back{background:var(--y);font-size:20px;padding:14px 34px}
+.hp-clock{font-family:'Papernotes';font-size:clamp(56px,12vw,96px);line-height:1.1}
+.hp-places{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:16px}
+.hp-places button{min-height:84px;border:3px solid var(--line);border-radius:16px;font-weight:700;font-size:19px;color:var(--k);box-shadow:4px 4px 0 var(--line);cursor:pointer}
+.hp-places button:disabled{opacity:.6}
+#hpChip[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -258,6 +265,7 @@ input[type=range]{width:100%;accent-color:var(--g);height:30px}
 <script src="/assets/vendor/supabase-2.120.1.js"></script>
 <script src="/assets/cb.js"></script>
 <script src="/assets/seating.js"></script>
+<script src="/assets/hall-pass-student.js"></script>
 <script type="module">
 {
 /* Live accounts: students sign in on /login.html with class code, first name and PIN.
@@ -266,8 +274,8 @@ let ME=null;
 if(window.CB&&CB.live){ME=CB.studentToken()?await CB.studentMe().catch(()=>null):null;if(!ME){location.replace('/login.html?role=student');await new Promise(()=>{})}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const I={home:'<path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',feed:'<path d="M4 5h16v11H8l-4 4z"/>',classwork:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',warmups:'<path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/>',slides:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',resources:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>',arcade:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5M15 11h.01M18 14h.01"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',social:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',bg:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>',col:'<path d="M15 6l-6 6 6 6"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>'};
-const TABS=[['home','Home'],['feed','Feed'],['classwork','Classwork'],['warmups','Warm ups'],['slides','Slide decks'],['calendar','Calendar'],['resources','Resources'],['arcade','Arcade'],['profile','Profile'],['social','Social Media']];
+const I={hallpass:'<path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M10 7h4M9.5 14l2 2 3.5-4"/>',home:'<path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',feed:'<path d="M4 5h16v11H8l-4 4z"/>',classwork:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',warmups:'<path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/>',slides:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',resources:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>',arcade:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5M15 11h.01M18 14h.01"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',social:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',bg:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>',col:'<path d="M15 6l-6 6 6 6"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>'};
+const TABS=[['home','Home'],['feed','Feed'],['classwork','Classwork'],['warmups','Warm ups'],['slides','Slide decks'],['hallpass','Hall pass'],['calendar','Calendar'],['resources','Resources'],['arcade','Arcade'],['profile','Profile'],['social','Social Media']];
 const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
 const COLS=['var(--y)','var(--m)','var(--l)','var(--p)','#9ED8FF','#FFB38A'];
 const RANKS=[[0,'Rookie'],[150,'Explorer'],[350,'Achiever'],[650,'Pro'],[1000,'Legend']];
@@ -295,7 +303,7 @@ const groups={};ME.work.forEach(w=>{(groups[w.category]??=[]).push([w.title,dueT
 SECTIONS.length=0;Object.entries(groups).forEach(([n,items])=>SECTIONS.push({n,items}));
 if(!SECTIONS.length)SECTIONS.push({n:'Classwork',items:[]});
 S.section=1;S.open={0:true};S.teacher=ME.teacher.call_me}
-const LIVE_TABS=new Set(['home','classwork']);
+const LIVE_TABS=new Set(['home','classwork','hallpass']);
 const avatar=(n,c)=>`<span class="av" style="background:${c||'var(--y)'}">${esc(n.split(' ').map(w=>w[0]).join(''))}</span>`;
 function toast(t){const p=$('pop');p.textContent=t;p.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>p.classList.remove('on'),1800)}
 function modal(h){const d=$('dlg');d.classList.remove('wide');d.innerHTML=h+'<div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn" data-close>Close</button></div>';d.showModal()}
@@ -368,6 +376,8 @@ V.profile=()=>{const r=rankOf(S.pts);return `<div class="head"><div><h1>Profile 
 V.social=()=>`<div class="head"><div><h1>Social Media</h1><p>Your class's design feed. Posts go live after Mr. F checks them. No direct messages.</p></div><button class="btn y" id="newPost">New post</button></div>
 <div class="gallery">${S.social.map(s=>`<div class="box tile"><div class="art" style="background:${s.c}"><span class="sticker">${esc(s.t)}</span></div><div class="bd"><div class="acts" style="justify-content:space-between"><b>${esc(s.t)}</b>${s.st==='Posted'?`<span>♥ ${s.likes}</span>`:`<span class="chip" style="background:var(--p);color:var(--k)">${s.st}</span>`}</div></div></div>`).join('')}${[['Mateo R.','Coffee cup mockup','var(--m)',31],['Sofia T.','Zine cover','var(--y)',18],['Noah F.','Skate deck pattern','#FFB38A',27]].map(x=>`<div class="box tile"><div class="art" style="background:${x[2]}"><span class="sticker">${x[1]}</span></div><div class="bd"><div class="acts" style="justify-content:space-between"><b>${x[0]}</b><span>♥ ${x[3]}</span></div></div></div>`).join('')}</div>`;
 
+V.hallpass=()=>HallPass.view();
+
 const mqDark=matchMedia('(prefers-color-scheme: dark)');
 const isDark=()=>document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':mqDark.matches;
 mqDark.addEventListener('change',()=>{const b=$('themeBtn');if(b)b.setAttribute('aria-label',isDark()?'Switch to light mode':'Switch to dark mode')});
@@ -378,9 +388,9 @@ function login(){return `<div class="login"><form class="box" id="loginF"><div c
 
 function render(){const root=$('root');if(!S.signed){root.innerHTML=login();return}
 const k=V[location.hash.slice(1)]?location.hash.slice(1):'home';
-root.innerHTML=`<div class="portal ${S.mini?'mini':''}"><aside class="sb" id="sb" aria-label="Hub sidebar"><div class="brand">${logo}<span class="t">OmniChalk</span></div><div class="hi">Student Hub</div><nav aria-label="Hub menu">${TABS.map(([id,n])=>`<a href="#${id}" ${id===k?'aria-current="page"':''} title="${n}">${ic(id)}<span class="lbl">${n}</span>${id==='feed'&&S.feed.some(f=>f.unread)?'<span class="dot lbl" style="margin-left:auto"></span>':''}</a>`).join('')}</nav>
+root.innerHTML=`<div class="portal ${S.mini?'mini':''}"><aside class="sb" id="sb" aria-label="Hub sidebar"><div class="brand">${logo}<span class="t">OmniChalk</span></div><div class="hi">Student Hub</div><nav aria-label="Hub menu">${TABS.filter(([id])=>id!=='hallpass'||HallPass.on()).map(([id,n])=>`<a href="#${id}" ${id===k?'aria-current="page"':''} title="${n}">${ic(id)}<span class="lbl">${n}</span>${id==='feed'&&S.feed.some(f=>f.unread)?'<span class="dot lbl" style="margin-left:auto"></span>':''}</a>`).join('')}</nav>
 <div class="foot"><button id="bgBtn">${ic('bg')}<span class="lbl">Change background</span></button><button id="miniBtn" aria-label="Collapse sidebar">${ic('col')}<span class="lbl">Collapse sidebar</span></button><button id="out">${ic('out')}<span class="lbl">Sign out</span></button></div></aside>
-<main class="pmain" style="--pbg:${S.bg||'var(--bg)'}"><div class="topline"><button class="btn sm mtoggle" id="menu">Menu</button><span class="cls">${esc(CLASSNAME)}</span>${S.seat?`<button type="button" class="chip seat-chip" id="seatBtn2" title="Your seat in the seating chart">Seat ${S.seat}</button>`:''}<span class="grow"></span><span class="chip pts">★ ${S.pts} pts</span>${themeBtn()}<button class="av" id="photoBtn2" aria-label="Profile settings" style="background:var(--r);color:#fff;border-color:var(--k);cursor:pointer;width:40px;height:40px">${esc(INI)}</button></div>${ME&&!LIVE_TABS.has(k)?'<div class="box pad" style="margin-bottom:18px;border-style:dashed"><b>Sample page.</b> Your teacher hasn\u2019t connected this part yet.</div>':''}${V[k]()}${ME?'':'<p class="note">Prototype with sample student data, modeled on the Mr. F Hub student side. Nothing here is saved.</p>'}</main></div>`}
+<main class="pmain" style="--pbg:${S.bg||'var(--bg)'}"><div class="topline"><button class="btn sm mtoggle" id="menu">Menu</button><span class="cls">${esc(CLASSNAME)}</span>${S.seat?`<button type="button" class="chip seat-chip" id="seatBtn2" title="Your seat in the seating chart">Seat ${S.seat}</button>`:''}<span class="grow"></span>${HallPass.chip()}<span class="chip pts">★ ${S.pts} pts</span>${themeBtn()}<button class="av" id="photoBtn2" aria-label="Profile settings" style="background:var(--r);color:#fff;border-color:var(--k);cursor:pointer;width:40px;height:40px">${esc(INI)}</button></div>${ME&&!LIVE_TABS.has(k)?'<div class="box pad" style="margin-bottom:18px;border-style:dashed"><b>Sample page.</b> Your teacher hasn\u2019t connected this part yet.</div>':''}${V[k]()}${ME?'':'<p class="note">Prototype with sample student data, modeled on the Mr. F Hub student side. Nothing here is saved.</p>'}</main></div>`}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
@@ -423,6 +433,7 @@ if(d.fav!==undefined){S.fav=+d.fav;render();toast('Favorite work updated on your
 if(t.id==='restoreFav'){S.fav=-1;render()}
 if(t.id==='newPost')modal('<h2>New post</h2><label class="f">Title<input></label><label class="f">Image<input type="file" accept="image/*"></label><label class="f">Caption<textarea></textarea></label><button class="btn y" data-close>Send for approval</button>');
 });
+HallPass.init({live:!!ME,esc,render,on:!(ME&&ME.settings&&(ME.settings.hidden_tabs||[]).includes('hallpass')),teacher:ME?ME.teacher.call_me:'Mr. F'});
 render();
 }
 </script>

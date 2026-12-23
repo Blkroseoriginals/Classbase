@@ -172,3 +172,47 @@ select count(*) from course_sections;  -- error: permission denied
 reset role; set role authenticated; set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
 delete from course_sections;
 select 'deleting a section keeps its assignments (1, 0):', count(*), count(section_id) from assignments where title = 'Saved for later';
+-- Hall passes
+reset role; reset request.jwt.claim.sub; set role anon;
+select 'signed-out visitor gets nothing (t, t):', set_config('request.headers', '', false) is not null, student_hall_pass() is null;
+select set_config('request.headers', json_build_object('x-student-token', student_sign_in('ABC234','Mateo', (select pin from pins where first_name='Mateo'))->>'token')::text, false) is not null as mateo_signed_in;
+select 'no pass yet, feature on (t, t):', student_hall_pass()->>'on', student_hall_pass()->>'pass' is null;
+select student_hall_request('The moon');  -- error: check constraint
+select 'student asks (requested, Bathroom):', p->>'status', p->>'destination' from (select student_hall_request('Bathroom')->'pass' p) q;
+select 'asking twice keeps the first (Bathroom):', student_hall_request('Water')->'pass'->>'destination';
+select 'cannot sign back in before approval (requested):', student_hall_return()->'pass'->>'status';
+select count(*) from hall_passes;  -- error: permission denied
+select hall_pass_open();  -- error: permission denied
+reset role; set role authenticated; set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+select 'someone else sees no passes (0, 0):', (select count(*) from hall_passes), jsonb_array_length(hall_pass_open()->'passes');
+reset role; create temp table hp as select id from hall_passes; grant select on hp to anon, authenticated; set role authenticated;
+select hall_pass_decide((select id from hp), 'approve');  -- error: already changed (not theirs)
+set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+select 'teacher sees the request (1, Mateo):', jsonb_array_length(o), o->0->>'first_name' from (select hall_pass_open()->'passes' o) q;
+update hall_passes set status = 'denied';  -- error: permission denied
+select hall_pass_decide((select id from hp), 'approve');
+select hall_pass_decide((select id from hp), 'deny');  -- error: already changed
+reset role; update hall_passes set left_at = now() - interval '7 minutes', requested_at = now() - interval '8 minutes'; set role anon;
+select 'student is out, cancel does nothing (out):', student_hall_cancel()->'pass'->>'status';
+select 'student signs back in (returned):', student_hall_return()->'pass'->>'status';
+reset role; set role authenticated;
+select 'log has the time away (returned, student, 7):', status, returned_by, round(extract(epoch from returned_at - left_at) / 60) from hall_passes;
+select hall_pass_decide((select id from hp), 'back');  -- error: already changed
+reset role; set role anon;
+select 'asks again (requested):', student_hall_request('Nurse')->'pass'->>'status';
+reset role; update hall_passes set requested_at = now() - interval '61 minutes' where status = 'requested'; set role authenticated;
+select 'unanswered request drops off after an hour (0):', jsonb_array_length(hall_pass_open()->'passes');
+select 'and is logged as expired (1):', count(*) from hall_passes where status = 'expired';
+reset role; insert into hall_passes (teacher_id, class_id, student_id, destination, status, requested_at, left_at) select teacher_id, class_id, student_id, 'Office', 'out', now() - interval '20 hours', now() - interval '20 hours' from hall_passes limit 1; set role anon;
+select 'yesterday''s open pass does not block a new one (requested):', student_hall_request('Water')->'pass'->>'status';
+reset role; set role authenticated;
+select 'and is logged with no time (no_return, t):', status, returned_at is null from hall_passes where destination = 'Office';
+select hall_pass_decide(id, 'approve') from hall_passes where status = 'requested';
+select hall_pass_decide(id, 'back') from hall_passes where status = 'out';
+select 'teacher marks a student back (teacher):', returned_by from hall_passes where destination = 'Water';
+update hub_settings set hidden_tabs = array_append(hidden_tabs, 'hallpass') where teacher_id = auth.uid();
+reset role; set role anon;
+select 'turned off in My tabs (false):', student_hall_pass()->>'on';
+select student_hall_request('Bathroom');  -- error: teacher isn't using hall passes
+reset role; set role authenticated;
+update hub_settings set hidden_tabs = array_remove(hidden_tabs, 'hallpass') where teacher_id = auth.uid();
