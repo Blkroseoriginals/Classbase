@@ -167,17 +167,18 @@
       sb.from('seating_charts').select('class_id,layout,seats').eq('teacher_id', uid).then(check),
     ]);
     const ids = classes.map((c) => c.id);
-    let enrollments = [], categories = [], assignments = [], submissions = [], points = [];
+    let enrollments = [], categories = [], assignments = [], submissions = [], points = [], sections = [];
     if (ids.length) {
-      [enrollments, categories, assignments, submissions, points] = await Promise.all([
+      [enrollments, categories, assignments, submissions, points, sections] = await Promise.all([
         fetchAll(() => sb.from('enrollments').select('class_id,seat_index,students(id,first_name,last_name,avatar_color,pin_set_at)').in('class_id', ids).eq('status', 'active').order('student_id')),
         fetchAll(() => sb.from('grade_categories').select('id,class_id,name,weight,sort_order').in('class_id', ids).order('sort_order')),
-        fetchAll(() => sb.from('assignments').select('id,class_id,category_id,title,description,points_possible,due_at,kind,sort_order,created_at').in('class_id', ids).order('created_at')),
+        fetchAll(() => sb.from('assignments').select('id,class_id,category_id,title,description,points_possible,due_at,kind,published,section_id,sort_order,created_at').in('class_id', ids).order('created_at')),
         fetchAll(() => sb.from('submissions').select('assignment_id,student_id,status,score,feedback,body,submitted_at,assignments!inner(class_id)').in('assignments.class_id', ids).order('id')),
         fetchAll(() => sb.from('student_points').select('student_id,class_id,points,points_today').in('class_id', ids)),
+        fetchAll(() => sb.from('course_sections').select('id,class_id,name,sort_order').in('class_id', ids).order('sort_order').order('created_at').order('id')),
       ]);
     }
-    return { account: acct, me, settings, ranks, rewards, schedules, links, qcats, questions, cfas, seating, skills, classes, enrollments, categories, assignments, submissions, points };
+    return { account: acct, me, settings, ranks, rewards, schedules, links, qcats, questions, cfas, seating, skills, classes, enrollments, categories, assignments, submissions, points, sections };
   }
 
   // v: number = graded score, 'late', null = missing, '' = not graded yet
@@ -196,11 +197,40 @@
     return check(await sb.from('submissions').upsert(row, { onConflict: 'assignment_id,student_id' }));
   }
 
-  async function addAssignment(classId, { title, categoryId, points, due }) {
+  // Assignments. due is 'YYYY-MM-DD' or empty. Unpublished ones are saved for later: only the teacher sees them.
+  const dueAt = (day) => (day ? new Date(day + 'T23:59:00').toISOString() : null);
+  async function addAssignment(classId, { title, description, categoryId, points, due, sectionId, published }) {
     return check(await sb.from('assignments').insert({
-      class_id: classId, title, category_id: categoryId || null, points_possible: points,
-      due_at: due ? new Date(due + 'T23:59:00').toISOString() : null,
-    }).select('id,class_id,category_id,title,points_possible,due_at,kind,sort_order,created_at').single());
+      class_id: classId, title, description: description || '', category_id: categoryId || null, points_possible: points,
+      due_at: dueAt(due), section_id: sectionId || null, published: published !== false,
+    }).select('id').single());
+  }
+  // Changes only the fields it is given.
+  async function updateAssignment(id, f) {
+    const row = {};
+    if ('title' in f) row.title = f.title;
+    if ('description' in f) row.description = f.description;
+    if ('categoryId' in f) row.category_id = f.categoryId || null;
+    if ('points' in f) row.points_possible = f.points;
+    if ('sectionId' in f) row.section_id = f.sectionId || null;
+    if ('due' in f) row.due_at = dueAt(f.due);
+    if ('published' in f) row.published = f.published;
+    return check(await sb.from('assignments').update(row).eq('id', id).select('id').single());
+  }
+  async function deleteAssignment(id) {
+    check(await sb.from('assignments').delete().eq('id', id));
+  }
+
+  // Course Planner sections: a class's units or topics. Deleting one keeps its assignments.
+  async function saveSection(x) {
+    const row = { ...(x.id ? { id: x.id } : {}), class_id: x.classId, name: x.name, sort_order: x.sort || 0 };
+    return check(await sb.from('course_sections').upsert(row).select('id').single());
+  }
+  async function sortSections(classId, list) {
+    check(await sb.from('course_sections').upsert(list.map((x, i) => ({ id: x.id, class_id: classId, name: x.name, sort_order: i + 1 }))));
+  }
+  async function deleteSection(id) {
+    check(await sb.from('course_sections').delete().eq('id', id));
   }
 
   async function addStudents(classId, names) {
@@ -426,7 +456,7 @@
     live, sb, friendly,
     session, signUp, signIn, google, providers, resetPassword, updatePassword, signOut,
     account, requireTeacher, requireOwner, teacherProfile, saveSetup,
-    loadHub, saveScore, addAssignment, addStudents, removeStudent, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken, saveQCategory, deleteQCategory, saveQuestion, deleteQuestion, saveCfa, deleteCfa, saveSeating, googleApi,
+    loadHub, saveScore, addAssignment, updateAssignment, deleteAssignment, saveSection, sortSections, deleteSection, addStudents, removeStudent, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken, saveQCategory, deleteQCategory, saveQuestion, deleteQuestion, saveCfa, deleteCfa, saveSeating, googleApi,
     loadSubs, saveSubPlan, createSubPass, renewSubPass, revokeSubPass, deleteSubPass, subPreview, subView, subSaveNote,
     studentToken, studentSignIn, studentMe, studentSignOut,
   };

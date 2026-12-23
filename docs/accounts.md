@@ -11,7 +11,7 @@ Until the two Supabase settings are added in Cloudflare, the site stays in previ
 | Teacher sign-up | `/signup.html` creates an account with email and password, or with Google. Every new teacher starts a 30-day free trial with no card. |
 | Teacher log in | `/login.html` with email and password or Google, plus Forgot password (email link to `/reset.html`). |
 | Setup wizard | `/setup/` needs a signed-in teacher, pre-fills their name, saves progress on the device, and on Finish saves profile, classes (with class codes), students, tabs and grading settings to the database in one transaction. Running it again updates classes with the same code instead of duplicating them. |
-| Teacher Hub, live tabs | Today, Course Planner (assignments on their due dates), Assignment Submissions (read and grade work), Roster, Grades, Praises / Demerits, Gamification (rank ladder), My tabs and Plan & billing read and write the teacher's real data. Other tabs still show sample data under a "Sample data" banner. |
+| Teacher Hub, live tabs | Today, Course Planner (assignments on their due dates, grouped into sections; saved ones stay hidden from students until they have a date), Assignment Submissions (read and grade work), Roster, Grades, Praises / Demerits, Gamification (rank ladder), My tabs and Plan & billing read and write the teacher's real data. Other tabs still show sample data under a "Sample data" banner. |
 | Roster | Add students by pasting names. **Login cards** makes 4-digit PINs and shows them once for printing; **New PIN** resets one student. PINs are stored only as bcrypt hashes. |
 | Gradebook | New assignment (title, category, points, due date). Type a score, `M` for missing or `L` for late; each change saves. Grades use the class's category weights. |
 | Points | Praise / demerit buttons write `behavior_events`; totals and ranks are calculated from them. |
@@ -31,7 +31,7 @@ Until the two Supabase settings are added in Cloudflare, the site stays in previ
 
 ### Tables
 
-`teachers` (one per auth user, same id), `teacher_admin_notes` (owner only), `hub_settings`, `rank_levels`, `classes`, `students`, `enrollments`, `grade_categories`, `assignments`, `submissions`, `behavior_skills`, `behavior_events`, `student_sessions`, `student_sign_in_failures`, `audit_log`, and the view `student_points`.
+`teachers` (one per auth user, same id), `teacher_admin_notes` (owner only), `hub_settings`, `rank_levels`, `classes`, `students`, `enrollments`, `grade_categories`, `course_sections`, `assignments`, `submissions`, `behavior_skills`, `behavior_events`, `student_sessions`, `student_sign_in_failures`, `audit_log`, and the view `student_points`.
 
 The admin console's billing, invoice, support and email tables (see `docs/admin-console.md` on the admin console branch) are not in this migration. They should come as a second migration that builds on `teachers.role`, `teachers.status` and `public.is_owner()`.
 
