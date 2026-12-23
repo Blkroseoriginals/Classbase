@@ -216,3 +216,40 @@ select 'turned off in My tabs (false):', student_hall_pass()->>'on';
 select student_hall_request('Bathroom');  -- error: teacher isn't using hall passes
 reset role; set role authenticated;
 update hub_settings set hidden_tabs = array_remove(hidden_tabs, 'hallpass') where teacher_id = auth.uid();
+-- Assignment files and turning work in
+reset role; create temp table af as select a.id, a.class_id from assignments a join classes c on c.id = a.class_id where c.join_code = 'ABC234' and a.published order by a.created_at limit 1; grant select on af to anon, authenticated;
+delete from submissions where assignment_id = (select id from af); set role authenticated; set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+update assignments set description = 'Read page 4', due_at = now() + interval '1 day', file = '{"id":"tmpl-000001","name":"Worksheet","url":"https://docs.google.com/document/d/tmpl-000001/edit","mode":"copy"}' where id = (select id from af);
+update assignments set file = '{"id":"tmpl-000001","name":"x","url":"javascript:alert(1)","mode":"copy"}' where id = (select id from af);  -- error: check constraint
+insert into assignment_copies (assignment_id, student_id, file_id, url) select (select id from af), s.id, 'copy-' || left(s.id::text, 8), 'https://docs.google.com/document/d/copy-' || s.first_name || '/edit' from students s join enrollments e on e.student_id = s.id where e.class_id = (select class_id from af);
+select 'teacher sees every copy (t):', count(*) = (select count(*) from enrollments where class_id = (select class_id from af)) from assignment_copies;
+delete from assignment_copies;  -- error: permission denied
+set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+select 'someone else sees no copies (0):', count(*) from assignment_copies;
+insert into assignment_copies select (select id from af), (select id from students limit 1), 'copy-9999999', 'https://docs.google.com/x';  -- error: row-level security
+reset role; reset request.jwt.claim.sub; set role anon;
+select 'signed out: nothing (t):', set_config('request.headers', '', false) is not null and student_work() is null and student_turn_in((select id from af)) is null;
+select set_config('request.headers', json_build_object('x-student-token', student_sign_in('ABC234','Mateo', (select pin from pins where first_name='Mateo'))->>'token')::text, false) is not null as mateo_signed_in;
+select count(*) from assignment_copies;  -- error: permission denied
+select 'student gets directions and only their own copy (Read page 4, copy-Mateo):', w->>'directions', w->'file'->>'url' from (select student_work()->(select id::text from af) w) q;
+select 'no template or classmate links (f, f):', student_work()::text like '%tmpl-000001%', student_work()::text like '%copy-Ava%';
+select 'turned in (submitted):', student_turn_in((select id from af), 'My answer');
+select 'and the hub shows it (submitted, My answer):', (select x->>'status' from jsonb_array_elements(student_me()->'work') x where x->>'id' = (select id::text from af)), student_work()->(select id::text from af)->>'body';
+select 'taken back (t, f):', student_take_back((select id from af)), student_take_back((select id from af));
+select student_turn_in((select id from assignments where title = 'Saved for later'));  -- error: not in this class / taken down
+reset role; update assignments set due_at = now() - interval '1 day' where id = (select id from af); set role anon;
+select 'after the due date (late):', student_turn_in((select id from af));
+reset role; update submissions set status = 'graded', score = 5, graded_at = now() where assignment_id = (select id from af); set role anon;
+select student_turn_in((select id from af));  -- error: already graded
+select 'graded work stays (f):', student_take_back((select id from af));
+-- Student covers (Mateo is still signed in)
+select 'no cover, then one is saved (t, t):', student_cover() is null, student_set_cover('data:image/jpeg;base64,AAAA');
+select 'and read back (data:image/jpeg;base64,AAAA):', student_cover();
+select student_set_cover('data:image/svg+xml;base64,AAAA');  -- error: check constraint
+select student_set_cover('https://example.com/x.jpg');  -- error: check constraint
+select count(*) from student_covers;  -- error: permission denied
+select 'signed out (f, t):', set_config('request.headers', '{}', false) is null or student_set_cover('preset:1'), student_cover() is null;
+reset role; set role authenticated; set request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+select 'someone else sees no covers (0):', count(*) from student_covers;
+set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+with d as (delete from student_covers returning 1) select 'their teacher can remove it (1):', count(*) from d;
