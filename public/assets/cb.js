@@ -388,6 +388,17 @@
   async function subView(token) { return check(await subSb().rpc('sub_view', { p_token: token })); }
   async function subSaveNote(token, notes) { return check(await subSb().rpc('sub_save_note', { p_token: token, p_notes: notes })); }
 
+  // Hall passes. hallOpen: { now, passes } waiting or out right now. hallLog: every pass since a date, newest first.
+  async function hallOpen() { return check(await sb.rpc('hall_pass_open')); }
+  async function hallDecide(id, action) { return check(await sb.rpc('hall_pass_decide', { p_id: id, p_action: action })); }
+  async function hallLog(since) {
+    const uid = (await session()).user.id;
+    return fetchAll(() => sb.from('hall_passes')
+      .select('id,class_id,student_id,destination,status,requested_at,left_at,returned_at,returned_by,students(first_name,last_name,avatar_color),classes(name)')
+      .eq('teacher_id', uid).gte('requested_at', since).in('status', ['out', 'returned', 'no_return', 'denied'])
+      .order('requested_at', { ascending: false }).order('id'));
+  }
+
   // Signed-in teacher's access token, for the Worker endpoints that need one.
   async function accessToken() {
     const s = await session();
@@ -445,6 +456,14 @@
     return data;
   }
 
+  // Hall pass from the student's side. Each call returns { on, now, pass }, or null once signed out.
+  async function studentHall(action, destination) {
+    const c = studentSb();
+    if (!c) return null;
+    const fn = { request: 'student_hall_request', cancel: 'student_hall_cancel', back: 'student_hall_return' }[action] || 'student_hall_pass';
+    return check(await c.rpc(fn, action === 'request' ? { p_destination: destination } : {}));
+  }
+
   async function studentSignOut() {
     const c = studentSb();
     if (c) await c.rpc('student_sign_out').then(() => {}, () => {});
@@ -458,6 +477,7 @@
     account, requireTeacher, requireOwner, teacherProfile, saveSetup,
     loadHub, saveScore, addAssignment, updateAssignment, deleteAssignment, saveSection, sortSections, deleteSection, addStudents, removeStudent, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken, saveQCategory, deleteQCategory, saveQuestion, deleteQuestion, saveCfa, deleteCfa, saveSeating, googleApi,
     loadSubs, saveSubPlan, createSubPass, renewSubPass, revokeSubPass, deleteSubPass, subPreview, subView, subSaveNote,
-    studentToken, studentSignIn, studentMe, studentSignOut,
+    hallOpen, hallDecide, hallLog,
+    studentToken, studentSignIn, studentMe, studentHall, studentSignOut,
   };
 })();

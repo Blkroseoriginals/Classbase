@@ -17,6 +17,7 @@ Until the two Supabase settings are added in Cloudflare, the site stays in previ
 | Points | Praise / demerit buttons write `behavior_events`; totals and ranks are calculated from them. |
 | Student log in | `/login.html` → I'm a student: class code, first name (plus last initial if two students share a name) and PIN. Five wrong PINs lock that student for 15 minutes; 40 failed tries on one class code in 10 minutes pause that code briefly. Sessions last 12 hours and end when the tab closes. |
 | Student Hub | Home and Classwork show the student's real assignments, scores, grade and points. Other tabs are sample pages. |
+| Hall Pass | Students ask from the Student Hub; a pop-up on every Teacher Hub tab approves or denies. Time away runs from Approve to the student's **I'm back** (or the teacher's **Mark back**), on the database clock. Unanswered requests end after an hour; a pass still open after 12 hours is logged as "Didn't sign back in" with no time. Hiding the tab in My tabs turns requests off. Hubs check for changes every few seconds. |
 | Substitutes | **Sub Plans** saves the teacher's plan. **Subs** makes a private link for one sub and one date and keeps the notes subs leave. The sub opens `/sub/#<token>` with no account and sees the shared classes' plans, schedule, seating chart, roster and assignments. Grades and points are off unless the teacher ticks them for that sub. |
 | Trial | The sidebar and Plan & billing show days left. When the trial ends without a plan, the teacher can still read everything but can't save changes, and student sign-in pauses. Nothing is deleted. |
 | Owner | `teachers.role = 'owner'` can read and write every row. `/assets/admin-guard.js` sends anyone else away from `/admin/`. |
@@ -31,7 +32,7 @@ Until the two Supabase settings are added in Cloudflare, the site stays in previ
 
 ### Tables
 
-`teachers` (one per auth user, same id), `teacher_admin_notes` (owner only), `hub_settings`, `rank_levels`, `classes`, `students`, `enrollments`, `grade_categories`, `course_sections`, `assignments`, `submissions`, `behavior_skills`, `behavior_events`, `student_sessions`, `student_sign_in_failures`, `audit_log`, and the view `student_points`.
+`teachers` (one per auth user, same id), `teacher_admin_notes` (owner only), `hub_settings`, `rank_levels`, `classes`, `students`, `enrollments`, `grade_categories`, `course_sections`, `assignments`, `submissions`, `behavior_skills`, `behavior_events`, `hall_passes`, `student_sessions`, `student_sign_in_failures`, `audit_log`, and the view `student_points`.
 
 The admin console's billing, invoice, support and email tables (see `docs/admin-console.md` on the admin console branch) are not in this migration. They should come as a second migration that builds on `teachers.role`, `teachers.status` and `public.is_owner()`.
 
@@ -40,7 +41,7 @@ The admin console's billing, invoice, support and email tables (see `docs/admin-
 - A teacher reads and writes only rows that belong to them (`teacher_id = auth.uid()`, directly or through their classes).
 - Writes also need `teacher_can_write()`: trial not ended, or status active, comped or past due.
 - `role`, `status`, `plan`, `trial_ends_at` and the other billing columns can only be changed by the owner or the server (trigger `protect_teacher_columns`).
-- Students have no Supabase Auth account. `student_sign_in()` checks the PIN and returns a random token; the page sends it as the `x-student-token` header and `current_student_id()` turns it into a student id for the policies. Students can read only their own row, their classes, published assignments, their own submissions and points, and their teacher's rank ladder. They can't write anything yet; turning work in will go through a function.
+- Students have no Supabase Auth account. `student_sign_in()` checks the PIN and returns a random token; the page sends it as the `x-student-token` header and `current_student_id()` turns it into a student id for the policies. Students can read only their own row, their classes, published assignments, their own submissions and points, and their teacher's rank ladder. The only thing they can write is their own hall pass, through `student_hall_request()`, `student_hall_cancel()` and `student_hall_return()`; turning work in will also go through a function.
 - `students.pin_hash` and the lockout columns aren't granted to API roles at all, so no query can read them.
 - Owner notes are in a separate table only the owner can read.
 
@@ -51,6 +52,7 @@ The admin console's billing, invoice, support and email tables (see `docs/admin-
 - Students: first name, last name, a color, and a hashed PIN. No email, birthday or photo.
 - Students sign in without an email or a Supabase Auth user, which also avoids Auth's per-IP sign-up limits on school networks where a whole class shares one IP address.
 - Deleting a student, class or teacher deletes their data with it (`on delete cascade`).
+- Hall passes: a destination from a fixed list and times, never a typed reason. Only the class's teacher can read them, not the owner role.
 - Resetting PINs writes to `audit_log`.
 
 ## Turning it on (Tyler)
