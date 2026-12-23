@@ -503,6 +503,14 @@
     return data;
   }
 
+  // Just the assignments, for a Student Hub that stays open: { id, work, files }, or null once signed out.
+  async function studentRefresh() {
+    const c = studentSb();
+    if (!c) return null;
+    const [me, files] = await Promise.all([c.rpc('student_me').then(check), c.rpc('student_work').then(check)]);
+    return me && { id: me.student.id, work: me.work, files: files || {} };
+  }
+
   // Hall pass from the student's side. Each call returns { on, now, pass }, or null once signed out.
   async function studentHall(action, destination) {
     const c = studentSb();
@@ -520,12 +528,12 @@
   }
   // colors: {side, top, bg}, each '#rrggbb'. Leave one out to keep its original color.
   async function studentSetColors(colors) {
-    const c = studentClient();
+    const c = studentSb();
     if (!c || !check(await c.rpc('student_set_colors', { p_colors: colors }))) throw new Error('You were signed out. Sign in again.');
   }
   // Sends a photo to the teacher for approval, or removes it with null.
   async function studentSetPhoto(photo) {
-    const c = studentClient();
+    const c = studentSb();
     if (!c || !check(await c.rpc('student_set_photo', { p_photo: photo }))) throw new Error('You were signed out. Sign in again.');
   }
   // cover: 'preset:0', a JPEG data URL, or null for the default
@@ -552,6 +560,6 @@
     loadHub, saveScore, addAssignment, updateAssignment, deleteAssignment, saveSection, sortSections, deleteSection, addStudents, removeStudent, studentCover, removeStudentCover, pendingPhotos, approvedPhotos, reviewPhoto, setStudentPhoto, removeStudentPhoto, resetPins, givePoints, saveTabs, saveRanks, saveRewards, saveSchedules, saveLinks, accessToken, saveQCategory, deleteQCategory, saveQuestion, deleteQuestion, saveCfa, deleteCfa, saveSeating, googleApi, uploadAssignmentFile,
     loadSubs, saveSubPlan, createSubPass, renewSubPass, revokeSubPass, deleteSubPass, subPreview, subView, subSaveNote,
     hallOpen, hallDecide, hallLog,
-    studentToken, studentSignIn, studentMe, studentHall, studentTurnIn, studentTakeBack, studentSetCover, studentSetColors, studentSetPhoto, studentSignOut,
+    studentToken, studentSignIn, studentMe, studentRefresh, studentHall, studentTurnIn, studentTakeBack, studentSetCover, studentSetColors, studentSetPhoto, studentSignOut,
   };
 })();

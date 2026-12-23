@@ -258,6 +258,11 @@ select.sel{border:2.5px solid var(--line);border-radius:12px;padding:10px 12px;b
 /* Active Classroom: plain cards on the chalkboard keep dark green text in light and dark mode */
 #boardGrid>.box:not([style*="background"]){background:#FFFDF7;color:#0F3D33}
 #boardGrid>.box:not([style*="background"]) h3{color:#0F3D33}
+#boardGrid:fullscreen{overflow:auto;align-content:start}
+.wkb .day{background:#fff;color:#0F3D33;border:3px solid #141414;border-radius:14px;min-height:120px}
+.wkb .day.on{background:var(--y);color:var(--k)}
+.wkb .ev{color:var(--k);border-color:#141414}
+.bd-txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:20px;line-height:1.5}
 /* seating (room drawing styles live in /assets/seating.css) */
 .st-wrap{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:16px;align-items:start}
 .st-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
@@ -862,8 +867,15 @@ V.sotm=()=>{const top=[...DB[state.p]].sort((a,b)=>b.pts-a.pts).slice(0,5);retur
 <div class="grid g21"><div class="box pad"><h2>Shortlist</h2><div class="list" style="margin-top:8px">${top.map((s,i)=>`<div class="li">${avatar(s)}<div class="nm">${esc(s.name)}<div class="sub">${s.pts} points · ${rank(s.pts)}</div></div><button class="btn sm ${i?'':'y'}" data-win="${s.id}">Choose</button></div>`).join('')}</div></div>
 <div class="grid" style="align-content:start"><div class="box pad" style="background:var(--b);color:#fff"><h2>Past winners</h2>${[['November','Camila H.'],['October','Mateo R.'],['September','Zoe L.']].map(w=>`<div class="li" style="border-color:#ffffff33"><span class="nm">${w[1]}</span><span>${w[0]}</span></div>`).join('')}</div><div class="box pad"><h2>When you pick</h2><p style="margin:6px 0 0">The winner gets a badge on their profile, a post on the class feed and a printable certificate.</p></div></div></div>`};
 
+// Weekly planner on the board: the same week as Course Planner, read out for the class. No grades or student names.
+const WEEK_TXT={'Warm-up: kerning':'Look at the logo on the board. What looks off about the spacing? Write two sentences.','Warm-up: hierarchy':'What do you notice first on this flyer, and why?','Warm-up: grids':'Where would you put the headline on a 3-column grid? Explain your choice.','Type poster work time':'Finish your layout, then trade with a partner for feedback.'};
+const boardWeek=()=>{const mon=planMon(),f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'}),warm=a=>/warm|bell ?(work|ringer)|do now/i.test(a.cat+' '+a.t);
+const days=LIVE?[0,1,2,3,4].map(i=>{const d=planDay(mon,i);return {n:DAYN[i+1]+' '+d.getDate(),on:isoDay(d)===isoDay(),ev:(i===4?[4,5,6]:[i]).flatMap(j=>dueOn(planDay(mon,j)).sort((a,b)=>warm(b)-warm(a)).map(a=>[a.t,secCol(a),a.i,(j>4?DAYN[(j+1)%7]+' · ':'')+a.cat]))}}):WEEK.map((d,i)=>({n:d[0],on:i===3,ev:d[1].map(e=>[e[0],e[1],e[0],''])}));
+return `<div class="box pad wkb" style="grid-column:1/-1"><div class="sec" style="flex-wrap:wrap"><h3>Weekly planner${LIVE?' · '+f(mon)+' to '+f(planDay(mon,4)):''}</h3>${LIVE?`<div class="acts"><button class="btn sm y" data-wk="-1" aria-label="Previous week">←</button><button class="btn sm y" data-wk="0" ${state.wk?'':'disabled'}>This week</button><button class="btn sm y" data-wk="1" aria-label="Next week">→</button></div>`:''}</div><div class="week">${days.map(d=>`<div class="day ${d.on?'on':''}"><h3>${d.n}${d.on?' · today':''}</h3>${d.ev.map(e=>`<button class="ev" style="background:${e[1]}" data-board="${esc(e[2])}">${esc(e[0])}${e[3]?`<small>${esc(e[3])}</small>`:''}</button>`).join('')||'<div class="sub">Nothing due</div>'}</div>`).join('')}</div></div>`};
+function boardDlg(k){const a=LIVE?ASSIGN[k]:{t:k,desc:WEEK_TXT[k]};if(!a)return;modal(`<h2>${esc(a.t)}</h2>${LIVE?`<p>${esc(a.cat)} · due ${esc(a.due)}</p>`:''}<div class="bd-txt">${esc(a.desc||'No directions yet. Add them in Course Planner.')}</div>${LIVE?`<div class="acts" style="margin-top:16px">${a.file?fileLink(a.file.url,'Open file','y'):''}<button class="btn sm" data-pl="edit" data-id="${a.id}">Edit</button></div>`:''}`);$('dlg').classList.add('wide')}
 V.active=()=>`<div class="head"><div><h1>Active Classroom</h1><p>The board you put on the projector. Students see polls and the picker on their own screens too.</p></div><button class="btn r" id="present">Present on board</button></div>
 <div class="box" style="background:var(--g) url(/assets/brand/chalkboard-texture.webp) center/1024px 1024px;color:var(--chalk);padding:20px;display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))" id="boardGrid">
+${boardWeek()}
 <div class="box pad" style="grid-column:span 2;background:var(--y);color:var(--k)"><div class="hand" style="font-size:20px">Today's agenda</div><h2 style="font-size:28px;margin-top:6px">Type poster work time</h2><p style="margin:6px 0 0">1. Warm-up: grids (5 min) · 2. Critique pairs · 3. Final edits · 4. Exit ticket</p></div>
 <div class="box pad" style="text-align:center"><h3>Dice</h3><div class="timer" id="die" style="margin:10px 0">4</div><button class="btn sm y" id="roll">Roll</button></div>
 <div class="box pad"><h3>Live poll</h3><p style="margin:6px 0">Which headline font fits the poster?</p>${[['Serif',11],['Sans',8],['Script',3]].map(o=>`<div style="display:grid;grid-template-columns:60px minmax(0,1fr) 28px;gap:8px;align-items:center;margin-top:6px"><b>${o[0]}</b><div class="bar"><i style="width:${o[1]/22*100}%;background:var(--b)"></i></div><b>${o[1]}</b></div>`).join('')}</div>
@@ -1094,7 +1106,7 @@ V.sitepages=()=>`<div class="head"><div><h1>Site Pages</h1><p>Change the heading
 
 /* ---- My tabs: each teacher picks the features they use ---- */
 const LOCK=new Set(['today','students','grades','features','billing']);
-const LINK={hallpass:'Hall pass',behavior:'Points on Home and Profile',warmups:'Warm ups',games:'Arcade (join live games)',qbank:'Arcade',feed:'Feed',calendar:'Calendar',resources:'Resources',active:'Slide decks',gamification:'Profile ranks and badges',submissions:'Classwork',cfas:'My CFAs on Home',sitepages:'Page headings'};
+const LINK={hallpass:'Hall pass',behavior:'Points on Home and Profile',warmups:'Warm ups',games:'Arcade (join live games)',qbank:'Arcade',feed:'Feed',calendar:'Calendar',resources:'Resources',active:'Slide decks, weekly planner on Classwork',gamification:'Profile ranks and badges',submissions:'Classwork',cfas:'My CFAs on Home',sitepages:'Page headings'};
 const PRESETS={Everything:[],Essentials:['active','warmups','todo','hallpass','submissions','cfas','insights','sotm','gamification','games','qbank','calendar','subplans','subs','school','resources','google','sitepages'],'Behavior and games':['submissions','cfas','insights','subplans','subs','school','resources','google','sitepages','planner'],'Grades and data':['active','sotm','gamification','games','qbank','feed','sitepages','resources']};
 let HID=new Set(),NAMES={};
 try{HID=new Set(JSON.parse(localStorage.getItem('cb-hidden')||'[]'));NAMES=JSON.parse(localStorage.getItem('cb-names')||'{}')}catch{}
@@ -1168,7 +1180,7 @@ const LIVE_TABS=new Set(['today','planner','submissions','students','grades','be
 function render(){getPhotos();const v=(location.hash.slice(1)||'today');const k=V[v]?v:'today';
 $('nav').innerHTML=NAV.map((g,gi)=>{const items=g[1].filter(([id])=>!HID.has(id));if(!items.length)return '';const open=!NAV_SHUT.has(g[0]);return `<button type="button" class="grp" data-grp="${esc(g[0])}" aria-expanded="${open}" aria-controls="grp${gi}"><span>${g[0]}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="grp-items" id="grp${gi}" ${open?'':'hidden'}>`+items.map(([id,n])=>`<a href="#${id}" ${id===k?'aria-current="page"':''}>${icon(id)}${esc(NAMES[id]||n)}${id==='hallpass'?HallPass.badge():id==='students'&&PENDING.length?`<span class="alert-n" style="margin-left:auto" title="Photos waiting for you">${PENDING.length}</span>`:''}</a>`).join('')+'</div>'}).join('');
 renderTabbar(k);$('periods').innerHTML=PERIODS.map(p=>`<button aria-pressed="${p.id===state.p}" data-p="${p.id}">${p.name}</button>`).join('');dayline();
-$('view').innerHTML=(LIVE&&!LIVE_TABS.has(k)?'<div class="box pad" style="margin-bottom:18px;border-style:dashed"><b>Sample data.</b> This tab isn\u2019t connected to your account yet, so changes here aren\u2019t saved.</div>':'')+V[k]();if(NAMES[k]){const h=$('view').querySelector('h1');if(h)h.textContent=NAMES[k]}if($('side').classList.contains('open'))sideOpen(false);}
+$('view').innerHTML=(LIVE&&!LIVE_TABS.has(k)?'<div class="box pad" style="margin-bottom:18px;border-style:dashed"><b>Sample data.</b> '+(k==='active'?'The weekly planner below is live. The rest of this board':'This tab')+' isn\u2019t connected to your account yet, so changes here aren\u2019t saved.</div>':'')+V[k]();if(NAMES[k]){const h=$('view').querySelector('h1');if(h)h.textContent=NAMES[k]}if($('side').classList.contains('open'))sideOpen(false);}
 addEventListener('hashchange',()=>{render();scrollTo(0,0);if(location.hash==='#students')getPending()});
 
 /* modal helper */
@@ -1185,6 +1197,7 @@ if(d.p){state.p=d.p;state.sel.clear();state.sv=null;state.stSel=null;state.stPic
 if(t.id==='pickBtn'){const r=DB[state.p];const s=r[Math.floor(Math.random()*r.length)];modal(`<h2>Picked</h2><div style="display:flex;gap:14px;align-items:center;margin-top:14px">${avatar(s)}<div style="font-family:'Papernotes';font-size:30px">${esc(s.name)}</div></div>`)}
 if(d.wk!==undefined){state.wk=+d.wk?(state.wk||0)+ +d.wk:0;render();return}
 if(d.asg){asgDlg(+d.asg);return}
+if(d.board!==undefined){boardDlg(d.board);return}
 if(d.work){workDlg(+d.work);return}
 if(d.gst){gradeDlg(d.gas,d.gst);return}
 if(LIVE&&d.grade){const q=QUEUE[d.grade];gradeDlg(q[4],q[3]);return}
